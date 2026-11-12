@@ -73,8 +73,13 @@ compiler holds each argument through later-argument evaluation and the call,
 then releases those holds while preserving integer, boolean, floating and owned
 class results. C and LLVM O0/O2 controls pass in all three native pipelines,
 including nil arguments, nine-argument calls and observable cleanup order.
-Explicit `borrow[...]` parameters and borrowed result contracts remain
-unsupported by native amd64.
+Automatic class calls support `borrow[...]`, `take[...]` and `borrow(parameter)`
+results. Temporary arguments stay owned by the caller; returned aliases are
+secured before cleanup when their source expires. Reassigned borrowed parameters
+hold an entry reference on every path. C/LLVM O0/O2 controls pass across all three
+pipelines, including forwarding, nils, stack arguments and temporary field reads.
+Discarded class parameters now have independent cleanup homes. Results borrowed
+without a named source and manual class ownership remain explicitly unsupported.
 
 Native raw lanes (`9811170`) cover all 64 single-result operations at
 8/16/32/64 bits: unary bit operations, wrapping and saturating arithmetic,
