@@ -46,6 +46,13 @@ LLVM O0/O2 controls pass too. Live integer/FP values, operand order, stack
 alignment and volatile-register clobbers are covered. Typed callable values
 and managed-runtime callback support remain separate work.
 
+Scalar signatures can exceed eight parameters. Independent C and LLVM O0/O2
+controls pass for GP, FP and stack arguments in all three pipelines, including
+mixed eighteen-argument exports and private stack calls. Exported integer
+parameters retain the canonical 64-bit slots declared by generated C headers;
+booleans use C `_Bool`. The thirty-home frame and 248-byte conservative call-chain
+bounds remain, including hidden result storage. General stack growth is unfinished.
+
 Native raw lanes (`9811170`) cover all 64 single-result operations at
 8/16/32/64 bits: unary bit operations, wrapping and saturating arithmetic,
 zero-safe division/remainder, masked shifts and unsigned min/max. Three
@@ -57,8 +64,8 @@ Existing record, comparison, frozen-bootstrap, Darwin fixpoint and mld
 controls remain accepted.
 
 Native checked lanes cover all 28 operations at 8/16/32/64 bits through direct
-value/failure destructuring. All three pipelines pass an independent wide-integer
-C oracle and LLVM amd64/ARM64 O0/O2 controls. Cases cover overflow, truncated
+value/failure destructuring. All three pipelines and the fresh third-generation
+compiler pass an independent wide-integer C oracle and LLVM amd64/ARM64 O0/O2 controls. Cases cover overflow, truncated
 operands, zero divisors, invalid shift counts, local/global stores, branches,
 loops, discards, conversions and operand order. General tuple storage and
 multi-result function ABIs remain unfinished.
@@ -89,7 +96,8 @@ and failed/timed-out harnesses remain explicit gaps.
 From the compiler checkout, use `tests/toolchain/amd64_record_locals_test.sh`
 with a freshly built compiler, explicit ELF linker and supported execution
 runner. Also use `tests/toolchain/amd64_indirect_calls_test.sh` for callbacks and
-`tests/toolchain/amd64_bits_test.sh` for integer/CRC primitives, and
+`tests/toolchain/amd64_bits_test.sh` for integer/CRC primitives,
+`tests/toolchain/amd64_wide_arguments_test.sh` for scalar argument/stack boundaries, and
 `tests/toolchain/amd64_division_test.sh` for checked arithmetic diagnostics.
 Use `AMD64_BITS_ARM_CONTROL=1` on Darwin ARM64 for the LLVM ARM controls, and
 `tests/toolchain/darwin_arm64_crc_wide_test.sh` for native ARM/C comparisons.
