@@ -128,6 +128,9 @@ Register-only full-width SSE2 move; existing opcode values remain stable.
 ### const MOVLoad:int64
 ### const MOVStore:int64
 ### const LEA:int64
+### const CALLReg:int64
+CALLReg calls the 64-bit address in destination. Long mode gives this form
+an implicit 64-bit operand size; only REX.B is needed for extended registers.
 ### const IMULReg:int64
 ### const DIVReg:int64
 ### const IDIVReg:int64

@@ -1,7 +1,7 @@
 # Compiler findings and current limits
 
 These are the useful results of the compiler reliability work through commit
-`b5e860b`. The compiler's TODO.md remains the authority for unfinished work.
+`9d9d97e`. The compiler's TODO.md remains the authority for unfinished work.
 
 ## Correctness
 
@@ -20,12 +20,19 @@ and SysV foreign data-record calls. Private nested records use child pointers;
 C aggregates use their separate inline layout. Copying preserves null-child
 provenance and the validated ownership/alias rules.
 
-At this checkpoint the three native pipelines and the fresh third-generation
+At the nested-record checkpoint, the three native pipelines and the fresh third-generation
 compiler produce the same 162 record outputs. All 45 LLVM reference executions,
 49 rejection controls and ten broader native suites pass. The 105 original
 comparison controls retain their previously accepted identities/transitions.
 Frozen bootstrap compatibility, the Darwin ARM64 normalised second/third
 compiler fixpoint and native mld's frozen image comparisons pass.
+
+The raw-callback slice (`9d9d97e`) adds native `CALLReg` encoding and
+`rawCallFn` in freestanding basic/minimal mode. C, Meh and assembly callbacks
+pass in all three pipelines and with the fresh third-generation compiler;
+LLVM O0/O2 controls pass too. Live integer/FP values, operand order, stack
+alignment and volatile-register clobbers are covered. Typed callable values
+and managed-runtime callback support remain separate work.
 
 Linux amd64 still defaults to LLVM. Native heap/owned runtime values, general
 calls and stack handling, fresh runtime/stdlib providers and Linux compiler
@@ -44,7 +51,8 @@ and failed/timed-out harnesses remain explicit gaps.
 
 From the compiler checkout, use `tests/toolchain/amd64_record_locals_test.sh`
 with a freshly built compiler, explicit ELF linker and supported execution
-runner. The script contains the maintained C/LLVM comparisons and unsupported
+runner. Also use `tests/toolchain/amd64_indirect_calls_test.sh` for callbacks.
+The record script contains the maintained C/LLVM comparisons and unsupported
 shape controls. Use `scripts/selfhost-lib.sh` through the existing self-hosting
 gates for compiler fixpoints, and the release checklist for platform acceptance.
 Keep generated output in temporary or ignored build directories. Optimisation
