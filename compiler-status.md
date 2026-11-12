@@ -1,7 +1,7 @@
 # Compiler findings and current limits
 
-These are the useful results of the compiler reliability work through commit
-`a67bb9b`. The compiler's TODO.md remains the authority for unfinished work.
+These are verified compiler findings. The compiler's TODO.md remains the
+authority for unfinished work.
 
 ## Correctness
 
@@ -53,8 +53,15 @@ pipelines and the fresh third-generation compiler pass independent C and LLVM
 O0/O2 controls, including truncation, operand order and live integer/FP values.
 Unsigned register MUL supplies both product halves; implicit-register proofs
 are tested. The 86,498-instruction corpus matches independent assemblers.
-Checked tuple results remain unfinished. Existing record,
-comparison, frozen-bootstrap, Darwin fixpoint and mld controls remain accepted.
+Existing record, comparison, frozen-bootstrap, Darwin fixpoint and mld
+controls remain accepted.
+
+Native checked lanes cover all 28 operations at 8/16/32/64 bits through direct
+value/failure destructuring. All three pipelines pass an independent wide-integer
+C oracle and LLVM amd64/ARM64 O0/O2 controls. Cases cover overflow, truncated
+operands, zero divisors, invalid shift counts, local/global stores, branches,
+loops, discards, conversions and operand order. General tuple storage and
+multi-result function ABIs remain unfinished.
 
 Checked integer division/remainder supports dynamic and zero divisors in
 freestanding basic/minimal mode. The native fatal handler (`c72ebed`) needs no
