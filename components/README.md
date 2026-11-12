@@ -1,0 +1,33 @@
+# Compiler component guides
+
+Guides moved from the compiler checkout. Commands run from its root unless stated otherwise. Source links point to the sibling meh compiler checkout.
+The compiler retains its four basic guides, wishlist and implementation TODOs. Builds do not require this documentation checkout.
+
+- [editors/vscode/README.md](editors/vscode/README.md)
+- [ennui/README.md](ennui/README.md)
+- [examples/build/hierarchy/README.md](examples/build/hierarchy/README.md)
+- [stdlib/amd64/README.md](stdlib/amd64/README.md)
+- [stdlib/amd64obj/README.md](stdlib/amd64obj/README.md)
+- [stdlib/appletools/README.md](stdlib/appletools/README.md)
+- [stdlib/arm64/README.md](stdlib/arm64/README.md)
+- [stdlib/arm64obj/README.md](stdlib/arm64obj/README.md)
+- [stdlib/big/README.md](stdlib/big/README.md)
+- [stdlib/darwinlink/README.md](stdlib/darwinlink/README.md)
+- [stdlib/elfobj/README.md](stdlib/elfobj/README.md)
+- [stdlib/floatbits/README.md](stdlib/floatbits/README.md)
+- [stdlib/macho/README.md](stdlib/macho/README.md)
+- [stdlib/macholink/README.md](stdlib/macholink/README.md)
+- [stdlib/object/README.md](stdlib/object/README.md)
+- [stdlib/object/dwarf/README.md](stdlib/object/dwarf/README.md)
+- [stdlib/object/encl/README.md](stdlib/object/encl/README.md)
+- [stdlib/platform/README.md](stdlib/platform/README.md)
+- [stdlib/tar/README.md](stdlib/tar/README.md)
+- [tests/baseline/README.md](tests/baseline/README.md)
+- [tests/capabilities/README.md](tests/capabilities/README.md)
+- [tests/crypto/README.md](tests/crypto/README.md)
+- [tests/meh-test/README.md](tests/meh-test/README.md)
+- [tests/pooka/README.md](tests/pooka/README.md)
+- [tools/mas/README.md](tools/mas/README.md)
+- [tools/meh-tools/README.md](tools/meh-tools/README.md)
+- [tools/mld/README.md](tools/mld/README.md)
+- [tools/mob/README.md](tools/mob/README.md)

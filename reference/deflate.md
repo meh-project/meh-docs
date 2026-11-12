@@ -26,20 +26,15 @@ byte-aligned after the block.
 StoredRange writes data[start:blockEnd] as stored blocks, splitting ranges
 above DEFLATE's 65535-byte limit and aligning each block's length fields.
 ### fn LengthCodeIndex(length:int64) int64
-
 ### fn DistCodeIndex(distance:int64) int64
 DistCodeIndex finds the distance code index for a distance.
 ### fn MatchHashShort(value:int64) int64
-
 ### fn MatchHashLong(value:int64) int64
-
 ### fn MatchInsert(items:uint64, pos:int64, blockEnd:int64, headItems:uint64, prevItems:uint64)
-
 ### fn MatchInsertRange(items:uint64, start:int64, end:int64, blockEnd:int64, headItems:uint64, prevItems:uint64)
 Insert an accepted match's interior without a call and two tail checks per
 byte. Keep table updates in their original order, including hash collisions.
 ### fn MatchLength(items:uint64, pos:int64, candidate:int64, maxMatch:int64) int64
-
 ### fn MatchRange(data:list:byte, start:int64, blockEnd:int64, head:list:byte, prev:list:byte, scratch:DeflateScratch)
 MatchRange uses direct four-byte and retained seven-byte candidates, rather
 than traversing a hash chain. It keeps lazy selection, repeat distances and
@@ -80,7 +75,6 @@ code lengths at maxLen (15 for literal/distance trees, 7 for the code-length
 tree) with zlib's overflow redistribution. Returns the code length and
 bit-reversed code for each symbol.
 ### fn HuffmanSymbol(symbols:list:byte, index:int64) int64
-
 ### fn HuffmanBuildLong(table:list:byte, symbols:list:byte, counts:list:int64) list:byte
 Extend the primary table only when long codes exist. Each root prefix gets
 a subtable sized for its longest suffix, plus one packed offset/width word.
@@ -96,21 +90,15 @@ data/position/accumulator/bits are at 8/16/24/32, and the tree table is at
 24 with list items at 24. A negative sentinel leaves the reader primed for
 Huffman.decode's complete long-code and error handling.
 ### fn ByteValues() list:byte
-
 ### fn LengthBase() list:int64
 Length bases and extra bits for length codes 257-285 (RFC 1951 3.2.5).
 ### fn LengthExtra() list:int64
-
 ### fn DistBase() list:int64
-
 ### fn DistExtra() list:int64
-
 ### fn FixedLitLengths() list:int64
 Fixed Huffman code lengths: literals/lengths per RFC 1951 3.2.6.
 ### fn FixedDistLengths() list:int64
-
 ### fn InflateStored(br:BitReader, out:list:byte, limit:int64) error
-
 ### fn InflateBitsFast(braddr:uint64, n:int64) int64
 InflateBitsFast consumes only the bytes required from the input buffer.
 An exhausted buffer leaves the checked reader in charge.
@@ -138,23 +126,23 @@ Gunzip decodes a concatenated RFC 1952 gzip stream.
 ### fn GunzipLimit(data:list:byte, limit:int64) list:byte, error
 GunzipLimit decodes concatenated gzip members with an exact output limit.
 ### fn Capacity(data:list:byte) int64
-
 ### fn Blocks(data:list:byte, w:BitWriter)
-
 ### fn QuickMatch(data:list:byte, start:int64, blockEnd:int64, table:list:byte) int64
 QuickMatch looks for an exact repeated three-byte sequence in small samples
 at the beginning, middle and end of a block. It is only a fast path for
 blocks that would otherwise become stored blocks: a miss skips the expensive
 hash-chain matcher, while a hit leaves the existing compressor unchanged.
 ### fn ResetHashTable(table:list:byte)
-
 ### fn ResetLongHashTable(table:list:byte)
-
 ### fn Block(data:list:byte, start:int64, blockEnd:int64, head:list:byte, prev:list:byte, scratch:DeflateScratch, w:BitWriter, bfinal:int64, lbase:list:int64, lextra:list:int64, dbase:list:int64, dextra:list:int64)
-
 ### fn Gzip(data:list:byte) list:byte
 Gzip encodes data as an RFC 1952 gzip stream.
+## Methods
 
+### Bits(BitReader, n:int64) int64
+Bits provides a standard-library operation.
+### Error(BitReader) error
+Error provides a standard-library operation.
 ## Types
 
 ### DynTrees
@@ -165,7 +153,6 @@ DeflateScratch owns the reusable token and frequency buffers for one
 compressor. Keeping these lists alive across blocks avoids repeatedly
 allocating the same per-block working storage.
 ### BitWriter
-
 ### BitReader
 BitReader reads gzip's LSB-first bit stream from a byte slice.
 ### Huffman
@@ -173,14 +160,3 @@ Huffman holds a canonical Huffman code: per-length counts and the symbols
 in canonical order, built from a list of code lengths. decode reads one
 symbol, returning -1 and setting err on failure or when the bit reader has
 already recorded an error.
-
-## Methods
-
-### Bits(BitReader, n:int64) int64
-Bits provides a standard-library operation.
-### Error(BitReader) error
-Error provides a standard-library operation.
-
-The shared engine retains the field order used by raw fast-decoding helpers.
-`ReadDynamicTrees` validates trees without decoding block contents. Gzip
-streaming uses the same primitives through its compatibility facades.

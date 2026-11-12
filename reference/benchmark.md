@@ -26,4 +26,5 @@ values use a fixed three-decimal millisecond representation.
 ### Bench
 A Bench times named steps. The runner constructs one per benchmark
 function; report() prints the collected table.
+Step spans use the runtime's monotonic nanosecond counter.
 timeCommand returns [elapsed nanoseconds, peak RSS in KiB, exit status].

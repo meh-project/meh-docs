@@ -7,6 +7,9 @@ Nil returns the all-zero nil UUID.
 ### fn Parse(text:string) UUID, error
 Parse accepts canonical hyphenated UUID text with either hexadecimal case.
 Braced and unhyphenated forms are rejected to preserve one textual form.
+### fn FromBytes(data:list:byte) UUID, error
+FromBytes constructs a UUID from exactly sixteen octets. The returned UUID
+owns fixed fields rather than retaining the caller's slice.
 ### fn New() UUID, error
 New returns a cryptographically random version-4 UUID with RFC variant
 bits. Randomness failures are returned to the caller unchanged.
@@ -17,9 +20,6 @@ bits. Randomness failures are returned to the caller unchanged.
 NewV7 returns a time-ordered RFC 9562 version-7 UUID. Its first six octets
 encode the Unix timestamp in milliseconds; the remaining bits are drawn
 from the operating system CSPRNG.
-### fn FromBytes(data:list:byte) UUID, error
-FromBytes constructs a UUID from exactly sixteen octets. The returned UUID
-owns fixed fields rather than retaining the caller's slice.
 ## Methods
 
 ### String(UUID) string

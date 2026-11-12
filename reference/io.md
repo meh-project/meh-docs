@@ -32,9 +32,11 @@ accumulated in memory.
 ### Reader
 Reader reads bytes into buf and returns the number of bytes read. Existing
 os readers also trim buf; consumers use the returned count for adapters
-that retain the backing length.
+that retain the backing length. A positive count remains valid when an
+error is returned with it; consumers process those bytes before the error.
 ### Writer
-Writer writes the bytes in buf and reports the number written.
+Writer writes the bytes in buf and reports the number written, including
+bytes successfully written before a returned error.
 ### DiscardWriter
 DiscardWriter accepts every byte written to it.
 ### Closer

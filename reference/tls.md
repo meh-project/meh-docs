@@ -3,14 +3,10 @@
 ## Functions
 
 ### fn TlsServer(conn:net.Conn, config:TlsServerConfig) SecureConn, error
-TlsServer performs a server handshake over an established TCP connection,
-allowing protocols such as SMTP to upgrade with STARTTLS. It takes ownership
-of conn and closes it on failure. It applies the configured handshake timeout
-and clears that deadline on success; callers must set application deadlines.
-The caller must finish plaintext framing before invoking it, without consuming
-any following TLS bytes into a plaintext buffer. Listener acceptance uses the
-same entry point and retains its existing behaviour.
-
+TlsServer upgrades an established connection using the configured server
+credentials. It takes ownership of conn and closes it on failure. On success
+the handshake deadline is cleared; callers must set application deadlines.
+Callers must finish plaintext framing before invoking this function.
 ### fn ListenTLS(host:string, port:int64, backlog:int64, config:TlsServerConfig) TlsListener, error
 ListenTLS provides a standard-library operation.
 ### fn NewTlsCredentialsFromDER(certificateDER:list:list:byte, privateKeyDER:list:byte) TlsCredentials, error

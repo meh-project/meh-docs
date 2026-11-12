@@ -7,6 +7,7 @@ The compiler builds and installs independently of this repository.
 - [Getting started](getting-started.md), [tutorial](tutorial/index.md) and [library reference](reference/index.md)
 - [Raw memory](raw-memory.md), [script support](script-support.md), [TLS](tls.md) and [security requirements](security.md)
 - [Project goals](goals.md), [backend guide](darwin-arm64-backend.md) and [release checklist](RELEASING.md)
+- [Component guides](components/README.md) and [current compiler findings](compiler-status.md)
 - [Release history](changelog/historical.md), [v0.75.0](changelog/v0.75.0.md) and [v0.76.0](changelog/v0.76.0.md)
 
 Keep `meh`, `meh-docs`, `meh-tests`, `meh-bench` and `meh-bootstrap` as sibling
@@ -17,7 +18,8 @@ investigations outside this repository.
 
 ## Standard-library reference
 
-Generate the reference from matching compiler and standard-library sources:
+The current reference matches compiler/stdlib revision `b5e860b`. Generate it
+from matching compiler and standard-library sources:
 
 ```sh
 mehc build scripts/generate-reference.meh --stdlib ../meh/stdlib -o /tmp/meh-reference

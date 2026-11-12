@@ -1,0 +1,51 @@
+# Compiler findings and current limits
+
+These are the useful results of the compiler reliability work through commit
+`b5e860b`. The compiler's TODO.md remains the authority for unfinished work.
+
+## Correctness
+
+Float32 declarations retain the established widened storage; explicit float32
+conversions still round through binary32. Shared branch declarations are checked
+against the analysed binding type before hoisting, using existing assignment
+rules. LLVM C boundaries preserve declared narrow signed/unsigned results and
+canonical boolean exports. Script-binding, branch-outcome and direct C controls
+pass for the repaired cases.
+
+## Native amd64
+
+The native backend supports bounded scalar programmes and freestanding basic
+records, including nested private addresses, independent copies, owned results
+and SysV foreign data-record calls. Private nested records use child pointers;
+C aggregates use their separate inline layout. Copying preserves null-child
+provenance and the validated ownership/alias rules.
+
+At this checkpoint the three native pipelines and the fresh third-generation
+compiler produce the same 162 record outputs. All 45 LLVM reference executions,
+49 rejection controls and ten broader native suites pass. The 105 original
+comparison controls retain their previously accepted identities/transitions.
+Frozen bootstrap compatibility, the Darwin ARM64 normalised second/third
+compiler fixpoint and native mld's frozen image comparisons pass.
+
+Linux amd64 still defaults to LLVM. Native heap/owned runtime values, general
+calls and stack handling, fresh runtime/stdlib providers and Linux compiler
+self-hosting remain incomplete. These bounded results do not establish full
+native programme support, LLVM performance parity or a 2 GB build capability.
+
+## Open acceptance gates
+
+ARM64's full LLVM call-contract optimisation exceeded its existing timeout;
+that is not a functional pass. Linux coroutine worker-count coverage, provider
+cache/invalidation and isolated installation, WASI analysis, the supported-host
+matrix and the constrained 2 GB cold build remain outstanding. Missing hosts
+and failed/timed-out harnesses remain explicit gaps.
+
+## Useful reproduction entry points
+
+From the compiler checkout, use `tests/toolchain/amd64_record_locals_test.sh`
+with a freshly built compiler, explicit ELF linker and supported execution
+runner. The script contains the maintained C/LLVM comparisons and unsupported
+shape controls. Use `scripts/selfhost-lib.sh` through the existing self-hosting
+gates for compiler fixpoints, and the release checklist for platform acceptance.
+Keep generated output in temporary or ignored build directories. Optimisation
+work follows completion of the missing native functionality.

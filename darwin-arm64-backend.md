@@ -221,7 +221,7 @@ Measure correctness, runtime, memory and code size before changing helper shape.
 
 ## Shared architecture and linker boundaries
 
-The [arm64 module](https://github.com/meh-project/meh/blob/v0.76.0/stdlib/arm64/README.md) owns instruction encoding,
+The [arm64 module](components/stdlib/arm64/README.md) owns instruction encoding,
 decoding, validation, formatting and field fixups. Compiler allocation and
 ownership stay in the compiler. Layout/relaxation and format-specific relocation
 records belong to consumers and object writers. Unknown instructions must

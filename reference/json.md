@@ -55,6 +55,7 @@ Set stores val under key, replacing an existing value or appending it.
 Append adds val to the end of an array value; no-op otherwise.
 ## Types
 
+### JsonKind
 ### JsonKeyValue
 JsonKeyValue is one object member, keeping the key order stable.
 ### JsonValue

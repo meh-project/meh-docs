@@ -22,6 +22,8 @@ returned once the complete document has been consumed and on every
 subsequent call.
 ## Types
 
+### TokenKind
+TokenKind identifies the structural events returned by Decoder.Next.
 ### Name
 Name is an XML name split into its source prefix, local part and resolved
 namespace URI. A name without a prefix has an empty prefix.

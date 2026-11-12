@@ -1,4 +1,12 @@
-Cortex A76-specific instructions to support:
+# ARM64 instruction research
+
+This is a proposal inventory, not a statement of implemented instruction or CPU
+profiles. At compiler revision `9351206`, the CLI accepts `generic` and
+`cortex-a76` CPU policies; the levels sketched below are research names. Consult
+the [ARM64 component guide](components/stdlib/arm64/README.md) and source for
+implemented encodings and validation.
+
+Cortex A76-specific instructions to investigate:
 | Instruction family | Why it could matter |
 |---|---|
 | **LSE atomics** (`CAS`, `SWP`, `LDADD`, etc.) | Very useful for your atomics/channels/runtime. Avoids LL/SC retry loops in many cases. |

@@ -40,10 +40,10 @@ GetStream sends a GET request and returns its streaming response body.
 ### fn GetStreamWithStore(url:string, store:crypto.TrustStore) Response, error
 GetStreamWithStore sends a GET request with an explicit HTTPS trust store.
 ### fn ServeConnection(conn:Connection, handler:fn:ResponseWriter;Request>error)
-ServeConnection serves HTTP/1.1 requests synchronously on an accepted
-connection and owns the stream. Applications may obtain its direct peer
-address, configure deadlines and enforce connection limits before passing
-it to HTTP.
+ServeConnection serves HTTP/1.1 requests on an accepted connection until it
+closes or request framing requires closure. It runs synchronously and owns
+the connection. Applications may obtain the direct peer address, configure
+deadlines and enforce connection limits before handing the stream to HTTP.
 ### fn Serve(listener:net.Listener, handler:fn:ResponseWriter;Request>error) error
 Serve accepts HTTP/1.1 connections from listener and dispatches each
 request to handler. Connections are processed concurrently with Meh

@@ -11,6 +11,8 @@ Returns an error describing the first failure; help never fails.
 
 ### Command
 Command is one subcommand with its options, arguments and help text.
+### Kind
+The kind of an option: flag is boolean, the rest carry a value.
 ### ArgParser
 ArgParser parses command-line arguments against declared options,
 positionals and commands. Options, positionals and commands are stored in

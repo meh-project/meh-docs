@@ -27,4 +27,5 @@ backslash escapes and raw-quoted runs (no escapes), with whitespace and
 line comments skipped between tokens.
 Token kinds are int64 codes chosen by the caller; the defaults are 1..4 and
 kind 0 always marks the end of input. Configure with addOperator, addQuote,
-addRawQuote and addComment before the first scan().
+addRawQuote and addComment before the first scan(). C-style block comments
+are opt-in through setBlockComments; their error token uses kind -1.

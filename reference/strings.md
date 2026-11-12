@@ -1,36 +1,5 @@
 # strings
 
-## Builder
-
-`new strings.Builder` creates an empty byte builder. `Append(string)` and
-`AppendBytes([]byte)` append exact bytes. `AppendValues(values...)` renders
-adjacent values without adding a separator; `AppendFormat(template, values...)`
-uses the same placeholders, format specifications and colour tokens as
-`format()`. These methods return an error for unsupported values, collection
-cycles, excessive nesting or size overflow. A failed call preserves the
-previous content.
-
-`Grow(additional)` reserves space and returns an error for a negative or
-overflowing size. `Len()` and `Cap()` report bytes. `String()` returns an
-independent snapshot. `Reset()` clears the content and retains capacity.
-
-Lists and maps default to `format()`'s quoted strings, comma and space
-separators, square or curly brackets, and sorted map entries. The fluent
-setters `ListSeparator(text)`, `MapSeparator(text)`,
-`KeyValueSeparator(text)`, `ListBrackets(open, close)`,
-`MapBrackets(open, close)` and `QuoteStrings(enabled)` change collection
-rendering for that builder, including collections in `AppendFormat`.
-Byte slices append their raw bytes.
-
-```meh
-@inc strings
-
-b = new strings.Builder
-_ = b.Append("values: ")
-_ = b.AppendValues(["a", "b"])
-println("{}", b.String()) // values: ["a", "b"]
-```
-
 ## Functions
 
 ### fn IsSpace(b:byte) bool
@@ -73,11 +42,12 @@ overflowing result length returns an empty string.
 Repeat returns s repeated n times. A negative or overflowing length returns
 an empty string.
 ### fn Quote(value:string) string
-Quote returns a lossless double-quoted string literal, using short escapes
-for common controls and hexadecimal escapes for other control bytes.
+Quote returns a double-quoted, lossless string literal. It uses familiar
+short escapes for common controls and \xNN for every other control byte.
+Non-ASCII UTF-8 bytes are preserved unchanged.
 ### fn Unquote(value:string) string, error
-Unquote decodes Quote's literal form and rejects malformed escapes, other
-quote styles and unescaped control bytes.
+Unquote decodes the string-literal form emitted by Quote. Other quote
+styles, malformed escapes and unescaped control bytes are rejected.
 ### fn Substring(s:string, lo:int64, count:int64) string
 Substring returns count bytes of s starting at byte offset lo, clamped to
 the string bounds.
@@ -157,3 +127,39 @@ RegexReplace is the compatibility spelling for regex.Replace.
 Strlen returns the byte length of s.
 ### fn Strcmp(s:string, t:string) int32
 Strcmp compares s and t byte-wise, returning -1, 0 or 1.
+## Methods
+
+### Grow(Builder, additional:int64) error
+Grow reserves room for additional bytes.
+### Len(Builder) int64
+Len reports the number of accumulated bytes.
+### Cap(Builder) int64
+Cap reports the backing buffer's byte capacity.
+### String(Builder) string
+String returns an independent snapshot.
+### Reset(Builder)
+Reset clears the content and retains the backing buffer.
+### Append(Builder, value:string) error
+Append adds text without a separator.
+### AppendBytes(Builder, value:list:byte) error
+AppendBytes adds exact bytes without text conversion.
+### AppendValues(Builder, values:...any) error
+AppendValues renders adjacent values without separators between them.
+### AppendFormat(Builder, template:string, values:...any) error
+AppendFormat renders a template directly into a byte buffer.
+### ListSeparator(Builder, value:string) Builder
+ListSeparator changes the delimiter between list elements.
+### MapSeparator(Builder, value:string) Builder
+MapSeparator changes the delimiter between map entries.
+### KeyValueSeparator(Builder, value:string) Builder
+KeyValueSeparator changes the delimiter between a map key and value.
+### ListBrackets(Builder, open:string, close:string) Builder
+ListBrackets changes the opening and closing text around lists.
+### MapBrackets(Builder, open:string, close:string) Builder
+MapBrackets changes the opening and closing text around maps.
+### QuoteStrings(Builder, enabled:bool) Builder
+QuoteStrings controls quoting of strings inside collections.
+## Types
+
+### Builder
+Builder accumulates bytes and renders values with configurable collections.

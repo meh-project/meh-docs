@@ -154,17 +154,16 @@ Ed25519Sign signs message using the deterministic Ed25519 construction.
 ### fn NewTrustStore() TrustStore
 NewTrustStore returns an empty TrustStore.
 ### fn AESBlockEncrypt(key:list:byte, block:list:byte) list:byte
-AESBlockEncrypt encrypts a single 16-byte block with AES using key. Invalid
-inputs or missing CPU AES/polynomial-multiply support return an empty slice.
+AESBlockEncrypt encrypts one 16-byte block. Invalid inputs or missing CPU
+AES/polynomial-multiply support return an empty slice.
 ### fn AESGCMSeal(key:list:byte, nonce:list:byte, aad:list:byte, plaintext:list:byte) list:byte
-AESGCMSeal encrypts plaintext with AES-GCM using a 16-, 24- or 32-byte key and
-returns ciphertext concatenated with the 16-byte authentication tag. An
-invalid key length, empty nonce or missing CPU AES/polynomial-multiply
-support returns an empty slice.
+AESGCMSeal encrypts plaintext using a 16-, 24- or 32-byte key and returns
+ciphertext followed by a 16-byte tag. An invalid key, empty nonce or missing
+CPU AES/polynomial-multiply support returns an empty slice.
 ### fn AESGCMOpen(key:list:byte, nonce:list:byte, aad:list:byte, sealed:list:byte) list:byte, error
-AESGCMOpen authenticates and decrypts a sealed value produced by
-AESGCMSeal, returning an error when the tag does not match or CPU
-AES/polynomial-multiply support is unavailable. There is no software fallback.
+AESGCMOpen authenticates and decrypts a sealed value. Invalid inputs,
+authentication failure or missing CPU AES/polynomial-multiply support
+return an error and no plaintext.
 ### fn AES128GCMSeal(key:list:byte, nonce:list:byte, aad:list:byte, plaintext:list:byte) list:byte
 AES128GCMSeal is AESGCMSeal with a 128-bit key; an invalid key length
 returns an empty slice.
@@ -308,13 +307,17 @@ IsSet reports whether the value is a constructed SET.
 ### Child(DerValue, index:int64) DerValue
 Child returns the child at index, or nil when out of range.
 ### AddDER(TrustStore, data:list:byte) error
-AddDER parses a DER-encoded certificate and adds it to the roots.
+AddDER parses a DER-encoded certificate and adds it to the roots unless
+an identical certificate is already present.
 ### AddPEM(TrustStore, text:string) error
-AddPEM parses every CERTIFICATE block in the PEM text and adds the
-decoded certificates to the roots.
+AddPEM parses every CERTIFICATE block in the PEM text and adds unique
+decoded certificates to the roots. Platform bundles interleave comments
+and textual certificate dumps between blocks, so anything outside the
+markers is ignored. A block that decodes or parses is skipped rather than
+discarding the whole bundle; only an unterminated block is a hard error.
 ### LoadFileSystem(TrustStore, store:fs.FileSystem, paths:list:string) error
 LoadFileSystem reads each path from the fs.FileSystem and adds every
-PEM certificate it contains to the roots.
+unique PEM certificate it contains to the roots.
 ### Verify(TrustStore, leaf:X509Certificate, intermediates:list:X509Certificate, now:int64) bool
 Verify reports whether leaf chains to a root in the store via the
 intermediates and is valid at the epoch now.
@@ -374,6 +377,7 @@ ECDSAField describes a standard-library data type.
 ### Ed25519PrivatePoint
 Complete extended Edwards addition, RFC 8032 section 5.1.4. Private
 multiplication always executes 256 double/add/selected rounds.
+### RsaModulus
 ### MLKEM1024PublicKey
 MLKEM1024PublicKey is an encoded ML-KEM-1024 encapsulation key.
 ### MLKEM1024PrivateKey
@@ -414,7 +418,7 @@ TrustStore owns an explicit set of certificate roots. Loading is separated
 from storage so the same parser works with generated embedded assets and
 configured files on disk.
 ### AESKey
-AESKey holds the expanded round keys for AES-128, AES-192 or AES-256 encryption.
+AESKey holds the expanded round keys for hardware AES-128, AES-192 or AES-256.
 ### Sha256
 Sha256 and Sha512 provide an incremental interface.  The retained input is
 intentionally private; it keeps the API useful immediately while the

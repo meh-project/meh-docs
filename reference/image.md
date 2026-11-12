@@ -68,6 +68,10 @@ must be non-negative; an empty rectangle has either dimension equal to zero.
 ### Config
 Config describes image dimensions before pixel allocation. Codecs return it
 from DecodeConfig so applications can choose an allocation limit first.
+### PixelFormat
+PixelFormat identifies the byte layout of a caller-owned surface. RGBA8 and
+BGRA8 store straight alpha; the Premultiplied variants store channels no
+greater than alpha.
 ### Surface
 Surface describes caller-owned pixel storage. Its explicit dimensions,
 stride and PixelFormat make it the boundary for codecs and foreign graphics

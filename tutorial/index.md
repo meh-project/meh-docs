@@ -7,10 +7,13 @@ expression to modules, concurrency and the build system.
 ## Before you begin
 
 Install the compiler and check that it runs by following
-[Getting started](../getting-started.md). Each example is intended to be saved
-as a `.meh` file and checked with `mehc check` in its directory or `mehc check
-file.meh`; several files can be checked together. Build one with `mehc build
-file.meh`. Compile-time code needs a build to evaluate its `@build` block.
+[Getting started](../getting-started.md). Save complete programmes as `.meh`
+files and use `mehc check file.meh`, then `mehc build file.meh`. Several files
+can be checked together. Continuation fragments use declarations or values
+introduced earlier in the lesson; signatures, directory trees and deliberate
+rejections illustrate syntax rather than standalone programmes. Examples with
+imports, embedded assets or foreign code need the accompanying files described
+in their lesson. Compile-time code needs a build to evaluate its `@build` block.
 
 The lessons are deliberately shorter and friendlier than the specification.
 Use the specification for exact rules, and [the memory guide](../memory.md)

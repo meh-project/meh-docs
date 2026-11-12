@@ -2,9 +2,6 @@
 
 ## Functions
 
-### fn Hex(data:list:byte) string
-Hex returns lowercase hexadecimal, preserving leading zero bytes.
-
 ### fn U16LE(data:list:byte, at:int64) int64, error
 U16LE reads a checked little-endian 16-bit value.
 ### fn U16BE(data:list:byte, at:int64) int64, error
@@ -21,6 +18,8 @@ PutU16BE writes a checked big-endian 16-bit value.
 PutU32LE writes a checked little-endian 32-bit value.
 ### fn PutU32BE(data:list:byte, at:int64, value:int64) error
 PutU32BE writes a checked big-endian 32-bit value.
+### fn Hex(data:list:byte) string
+Hex returns lowercase hexadecimal, preserving leading zero bytes.
 ### fn Equal(a:list:byte, b:list:byte) bool
 Equal reports ordinary byte-for-byte equality.
 ### fn Compare(a:list:byte, b:list:byte) int64
@@ -60,13 +59,14 @@ Position returns the current byte offset.
 ### Remaining(Cursor) int64
 Remaining returns the number of bytes available to read or write.
 ### Seek(Cursor, position:int64) error
-Seek moves to an absolute byte offset within the bounded buffer.
+Seek moves to an absolute byte offset. The offset may equal the end of
+the buffer, which is useful when laying out an empty trailing field.
 ### Skip(Cursor, count:int64) error
-Skip advances without copying bytes and rejects negative or out-of-range
-counts.
+Skip advances by count bytes without copying data. Negative counts and
+runs past the bounded buffer record a layout error.
 ### Align(Cursor, alignment:int64) error
-Align advances to the next multiple of a positive alignment, allowing packed
-binary layouts without unchecked pointer arithmetic.
+Align advances to the next multiple of alignment. This makes packed
+binary layouts explicit without exposing raw pointers or unchecked math.
 ### ReadByte(Cursor) int64, error
 ReadByte reads one byte, failing safely at the end of the buffer.
 ### ReadBytes(Cursor, count:int64) list:byte, error

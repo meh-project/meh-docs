@@ -1,0 +1,11 @@
+@inc docs
+
+fn main()
+{
+	if len(argv) != 2
+	{
+		eprintln("usage: generate-reference STDLIB OUTPUT_DIRECTORY")
+		exit(1)
+	}
+	exit(docs.Generate(argv[0], argv[1]))
+}

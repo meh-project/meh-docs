@@ -176,15 +176,18 @@ mehc cache modules clear
 
 `--force` rebuilds the requested programme; unchanged automatic runtime and
 standard-library dependencies may still be reused. `cache clear` removes the
-current project's build records and leaves built files and other projects'
-records intact. Pass a project directory to manage that project's records.
+selected project's build records and generated runtime/standard-library
+caches, including their separate build records. It leaves existing programme
+outputs, installed providers and unrelated project build records intact. Pass a
+project directory to manage that project's records.
 The `modules` commands manage the separate, global remote-module cache.
 
 Build records live below `~/Library/Caches/meh` on macOS, otherwise
 `$XDG_CACHE_HOME/meh` or `~/.cache/meh`. Set `MEH_CACHE_DIR` to isolate builds.
-Use `cache clear` for cache-only removal. The current `mehc clean` has a
-known defect: it can try to remove installed shared providers; see
-[known defects](../meh/TODO.md) before using it.
+Use `cache clear` to discard cached build inputs without removing programme
+outputs. `mehc clean` removes declared project outputs and generated providers
+under the project's build directory; it preserves installed shared providers,
+unrelated user files and external directory symlink targets.
 
 ## Troubleshooting
 

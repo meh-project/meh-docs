@@ -55,6 +55,12 @@ peers. `config.HandshakeTimeout(0)` explicitly disables it. Successful accepts
 clear the handshake deadline. Requesting, requiring or configuring post-handshake
 client authentication rejects TLS 1.2; these policies require TLS 1.3.
 
+For STARTTLS-style protocols, `tls.TlsServer(conn, config)` upgrades an
+established connection. It takes ownership of `conn` and closes it on failure.
+Finish plaintext framing before calling it, without reading following TLS bytes
+into a plaintext buffer. The configured handshake timeout applies; success
+clears that deadline, so set application deadlines afterwards.
+
 `http.ServeTLS(listener, handler)` dispatches `h2` connections to the HTTP/2
 transport and keeps HTTP/1.1 as the fallback when that is the negotiated
 protocol. HTTPS clients likewise offer `h2` and `http/1.1` through the normal

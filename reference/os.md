@@ -2,9 +2,15 @@
 
 ## Functions
 
+### fn ReadfileBytesInfo(path:string) list:byte, FileInfo, error
+ReadfileBytesInfo reads a regular file and its metadata through one open
+descriptor, using ReadfileBytes' size limit. Metadata changes during reading
+invalidate the result; this detects changes rather than freezing the inode.
+Read failures retain partial bytes, but no error result supplies metadata.
 ### fn PathJoin(a:string, b:string) string
-pathJoin joins two path components with a single separator, dropping it
-when a side is empty or already carries a trailing slash.
+PathJoin concatenates two path components, inserting a separator unless
+either side is empty or the left already ends in one. It preserves leading
+separators on the right and performs no lexical cleaning.
 ### fn Base(path:string) string
 base returns the final path component: base("/a/b") is "b", base("/") is
 "/", and trailing slashes are ignored.
@@ -35,7 +41,8 @@ when the working directory cannot be determined.
 rel returns the path that, joined to basepath, equals targpath. Both paths
 must be absolute or both relative; the result is "." when they are equal and
 otherwise walks up from basepath with ".." components before descending into
-targpath.
+targpath. Unmatched leading ".." components in basepath return an error,
+because the relative path cannot be determined lexically.
 ### fn ToSlash(path:string) string
 toSlash replaces each Separator in path with a slash; on the Unix build it
 is the identity.
@@ -91,7 +98,7 @@ Chdir changes the process working directory.
 ### fn Flush(fd:int64) error
 Flush forces pending data on fd to its target.
 ### fn Read(fd:int64, buf:list:byte) int64, error
-Read fills buf with up to len(buf) bytes from fd, returning the count read.
+Read fills buf up to its capacity, trims its length, and returns the count read.
 ### fn Write(fd:int64, data:list:byte) int64, error
 Write writes data to fd, returning the number of bytes written.
 ### fn WriteStr(fd:int64, value:string) int64, error
@@ -116,6 +123,8 @@ Mkdir creates the directory at path with the given permissions.
 Chmod sets the permission bits of path to mode.
 ### fn Symlink(source:string, target:string) error
 Symlink creates a symbolic link at target pointing to source.
+### fn Readlink(path:string) string, error
+Readlink returns the stored symlink target without resolving it.
 ### fn Umask(mask:int64) int64
 Umask sets the process umask and returns its previous value.
 ### fn Kill(pid:int64) error
@@ -124,27 +133,30 @@ Kill sends a signal to the process with the given pid.
 ### fn SignalGroup(pgid:int64, sig:int64) error
 SignalGroup sends sig to every process in process group pgid.
 ### fn IgnoreSignal(sig:int64) error
-IgnoreSignal selects the process's ignore disposition without cancelling Meh
-registrations. A later OnSignal resumes their queued delivery. Already queued
-deliveries may still run.
+IgnoreSignal selects the process's ignore disposition without cancelling
+Meh registrations. A later OnSignal resumes their queued delivery; the last
+Cancel restores the disposition saved before the first registration.
+Deliveries already queued before IgnoreSignal may still run.
 ### fn DefaultSignal(sig:int64) error
-DefaultSignal selects the process's default disposition without cancelling Meh
-registrations. A later OnSignal resumes them, as with IgnoreSignal.
-### fn OnSignal(sig:int64, handler:fn(int64) error) SignalHandle, error
-OnSignal queues deliveries for sig and invokes registered handlers on a normal
-Meh scheduler context. Handlers run in registration order and return an error
-that is reported without stopping later callbacks. Registrations do not keep
-the programme alive. Delivery restarts when a handler is registered after all
-earlier handles were cancelled.
-Registering also resumes queued delivery after IgnoreSignal or DefaultSignal.
-The final Cancel restores the disposition saved before the first registration;
-an intervening raw disposition does not replace that saved action.
+DefaultSignal selects the process's default disposition without cancelling
+Meh registrations. A later OnSignal resumes them, as with IgnoreSignal.
+### fn OnSignal(sig:int64, handler:fn:int64>error) SignalHandle, error
+OnSignal registers handler for sig and starts queued delivery on the normal
+Meh scheduler. Repeated signals are delivered in pipe order until the
+bounded native queue fills; additional signals are coalesced and counted by
+DroppedSignals. Registrations do not keep the programme alive. Delivery
+restarts if a new handler is registered after every earlier handle was
+cancelled. SIGKILL and SIGSTOP cannot be registered.
+A registration also reinstalls queued delivery after IgnoreSignal or
+DefaultSignal, preserving earlier registrations and their original saved
+disposition for the final Cancel. ResetSignal cancels registrations instead.
 ### fn ResetSignal(sig:int64) error
-ResetSignal cancels Meh callbacks for sig and restores its default process
-disposition.
+ResetSignal cancels every Meh callback for sig and restores the process's
+default disposition. A callback already copied for delivery may run once
+concurrently with ResetSignal or Cancel.
 ### fn DroppedSignals() int64
-DroppedSignals reports raw-handler writes that could not enter the bounded
-delivery pipe.
+DroppedSignals returns the count of deliveries coalesced after the bounded
+native signal pipe became full. The native counter saturates instead of wrapping.
 ### fn ProcessGroup(pid:int64) int64, error
 ### fn SetProcessGroup(pid:int64, group:int64) error
 ### fn Session(pid:int64) int64, error
@@ -256,7 +268,7 @@ allocation made by Readfile for binary and codec-oriented callers.
 ### fn Writefile(path:string, contents:string) error
 Writefile truncates path and writes all contents before closing it.
 ### fn Appendfile(path:string, contents:string) error
-Appendfile opens path for appending and writes contents to its end.
+Appendfile opens path for appending and writes all contents to its end.
 ### fn Stdin() File
 Stdin returns a File over standard input.
 ### fn Stdout() File
@@ -277,34 +289,69 @@ when it is unset or unparseable.
 ### fn Envfloat(key:string, alt:float64) float64
 Envfloat returns the float value of the environment variable key, or alt
 when it is unset or unparseable.
+### fn Realpath(path:string) string, error
+Realpath returns an absolute path with all symlinks resolved. Every component
+must exist; directory separators are checked before applying dot/dot-dot.
+Resolution fails after 40 symlink traversals and never changes the cwd.
 ### fn SignalContinue() int64
 ## Methods
 
+### Cancel(SignalHandle) error
+Cancel unregisters this callback. It is safe to call more than once.
+### IsDir(FileInfo) bool
+IsDir reports whether this object is a directory.
+### IsRegular(FileInfo) bool
+IsRegular reports whether this object is a regular file.
+### IsSymlink(FileInfo) bool
+IsSymlink reports whether this object is a symbolic link. It is useful
+with Lstat, since StatInfo follows links before collecting metadata.
+### Permissions(FileInfo) int64
+Permissions returns the ordinary permission and special-mode bits.
 ### Name(File) string
 Name returns the path the file was opened from.
+### StatInfo(File) FileInfo, error
+StatInfo reports metadata for this open descriptor, even after its path
+is renamed or removed. Embedded files have no host descriptor metadata.
 ## Constants
 
 ### const StatTypeMask:int64
 ### const StatTypeDirectory:int64
 ### const StatTypeRegular:int64
 ### const Separator:string
-The OS path and list separators. The functions below reference Separator
-rather than hardcoding '/', so the Windows port only has to change these
-two constants.
+The path helpers use Unix separators and do not implement Windows drive or
+UNC rules. These constants describe the separators used by this build.
 ### const ListSeparator:string
 ListSeparator separates path list entries (e.g. PATH).
+### const SIGHUP:int64
+### const SIGINT:int64
+### const SIGQUIT:int64
+### const SIGILL:int64
+### const SIGTRAP:int64
+### const SIGABRT:int64
+### const SIGBUS:int64
+### const SIGFPE:int64
+### const SIGKILL:int64
+### const SIGUSR1:int64
+### const SIGSEGV:int64
+### const SIGUSR2:int64
+### const SIGPIPE:int64
+### const SIGALRM:int64
+### const SIGTERM:int64
+### const SIGCHLD:int64
+### const SIGCONT:int64
+### const SIGSTOP:int64
+### const SIGTSTP:int64
+### const SIGTTIN:int64
+### const SIGTTOU:int64
 ## Types
 
+### SignalHandle
 ### FileInfo
 FileInfo describes a filesystem object. Time fields are Unix nanoseconds;
-Created is zero where the host filesystem does not report a birth time. Mode
-retains POSIX type and permission bits. It includes size, ownership, device,
-inode, link count, allocated blocks and filesystem block size.
-
-### SignalHandle
-SignalHandle represents one OnSignal registration. Cancel unregisters it and
-is idempotent.
-
+Created is zero where the host filesystem does not report a birth time.
+Mode retains the POSIX type and permission bits, so callers can preserve
+special bits as well as testing the helper predicates.
 ### File
 File wraps an open descriptor with reads, writes, seeks and resource
-release, and satisfies the Reader and Writer interfaces.
+release, and satisfies the Reader and Writer interfaces. Reads fill up to
+buffer capacity and trim its length to the bytes received.

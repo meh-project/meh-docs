@@ -485,7 +485,7 @@ capability Windowing
 ```
 
 Members must be distinct interface names. Qualified imported names, such as
-`ui.Draggable`, follow the usual `@inc` and `@dot` visibility rules. Unknown
+`ui.Draggable`, follow the usual import visibility rules. Unknown
 names, methods, negative requirements and capability-to-capability composition
 are errors. A capability is a compile-time name, not a value type: it cannot be
 constructed, stored in a variable, extended with methods or used for dispatch.
@@ -1155,8 +1155,7 @@ Top-level executable statements are permitted in the primary programme module.
 
 A bare `@inc name` selects the standard module when one has that name.
 Project lookup searches the workspace or project root first, then the including
-directory and its ancestors. A bare `@dot name` prefers that project lookup
-before the standard library. Use `@inc ./name` to select a path explicitly
+directory and its ancestors. Use `@inc ./name` to select a path explicitly
 relative to the including file.
 
 Repeating the same `@inc` in one source file is a compile-time error.
@@ -1170,28 +1169,29 @@ Directory builds compile sibling files together. Explicit relative imports resol
 from the including source file. Resolution, published identities and locking
 are described in the [module guide](module-system.md).
 
-A module's own exported symbols are always usable without a qualifier inside that module, as are the language builtins and the always-loaded runtime prelude. An import can also be brought in **flat** — its exported names usable without the qualifier, mirroring Go's dot-import — with `@dot name`. Flat imports are meant to be used sparingly; they are how a package's internal helpers reach each other without repeating the module name on every call.
-
-The standard library does not use flat imports: files under `stdlib/` must not
-`@dot`-import other modules. Applications may `@dot`-import standard-library
-modules, but qualified imports are recommended until the namespace and
-collision risks are understood. Third-party and project-local modules are free
-to use `@dot`; this is a user-level choice rather than a compiler restriction.
+A module's own declarations are usable without a qualifier inside that module,
+as are language builtins and the always-loaded runtime prelude. Use `@inc` for
+other modules and qualify their exported names:
 
 ```text
 @inc maths
-@dot helpers
+@inc helpers
 @inc ./local/module
 ```
 
 For a published module, use its full identity, such as
-`@inc example.com/acme/cow`. Its exported declarations are qualified by the module's
-`@mod` name (`cow.Name` in this example). A module reached through a local
-path whose last component differs from its `@mod` name has no usable qualifier,
-so its exports stay flat. A module that is both `@inc`- and `@dot`-imported
-(directly or through a transitively loaded module) is flat-usable.
+`@inc example.com/acme/cow`. Its exported declarations are qualified by the
+module's `@mod` name (`cow.Name` in this example), including when a local path's
+last component differs from that name. Rename local variables that would hide
+a required module qualifier.
 
-The qualifier takes precedence over a same-named local variable: a variable that shadows a module name makes the qualified form resolve the variable instead, so `@dot` is the reliable way to use a module's symbols flat.
+`@dot` has been removed. Replace `@dot path` with `@inc path` and qualify
+imported functions, function values, globals, constants, types, enums and
+capabilities with their declaring module's name. Collection constructors also
+require qualification, including types nested inside collections. For example,
+use `new([]records.Record)` rather than `new([]Record)` after importing records.
+Removed directives fail before their paths are resolved, even when unused.
+Maintained sources, tools and scaffolds use qualified imports.
 
 In a project, sibling files are all part of the main module and are compiled together, so no `@inc` is needed between them. An `@inc` of a file that is already part of the main module is a no-op.
 
@@ -1203,7 +1203,6 @@ Directives start with `@` and are handled by the compiler.
 @mod name    declare the module name
 @inc name    include a module
 @testinc name include a module's private declarations for `mehc test` only
-@dot name    include a module with its exported names available flat
 @use "path"  import a C, C++, Objective-C or Objective-C++ header for extern fn
 @link os ... link target-specific libraries or frameworks
 @dynlib "path"
@@ -1239,9 +1238,9 @@ in [embedded filesystems](#embedded-filesystems).
 does not search project or library directories. It is available only in the
 self-hosted compiler; its ABI contract and restrictions are described in
 [shared library abi](#shared-library-abi).
-`@link` applies only to the named target OS. Standard-library modules must not
-use `@dot` to import other modules; programs and non-standard modules may use
-it freely, subject to the namespace risks described in [Including modules](#including-modules).
+`@link` applies only to the named target OS. Use qualified `@inc` imports for
+all modules; flat imports have been removed as described in
+[Including modules](#including-modules).
 
 ### Compile-time code
 

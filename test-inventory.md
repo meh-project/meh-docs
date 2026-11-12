@@ -23,6 +23,8 @@ and compilation; retain distinct runtime rows and expected rejections.
 | String/search helpers | Existing strings and scanner/text-module families | Empty/default-empty, NUL/high bytes/UTF-8, longer patterns, first/late mismatch, extreme offsets, cursor/line/column preservation and script compatibility |
 | Runtime lifecycle | Existing coroutine migration, cancellation, scope-owner and gzip families | Calls, recursion, stack growth, suspension, cancellation, cleanup and worker/arena settings |
 | Build/cache logic | `tests/toolchain/cache_transitive_test.sh`, `darwin_arm64_runtime_cache_test.sh`, `darwin_arm64_runtime_pipeline_cache_test.sh` | Cold/hit/edit for imported Meh and external C/assembly; concurrent publication, output reuse and pipeline/policy switching |
+| Cache clearing and clean | `tests/toolchain/cache_library_clear_test.sh`, `runtime_provider_clean_test.sh` | Generated library caches and records removed; installed providers, unrelated entries, user files and external symlink targets preserved |
+| Documentation APIs | `tests/toolchain/docs_api_test.sh` | Native and LLVM extraction, Markdown/JSON generation, unreadable-input failure and leak checks |
 | Ennui output | `tests/toolchain/ennui_pooka_test.sh`, `tests/pooka/run.sh` | Independent relocations/header checks, variant ranges, ENCL revisions, page/alignment/overflow, DATA/BSS, SDK parity and meaningful return values |
 | Installation/project layout | Existing package-layout and declarative-project families | `mld` presence/execution, compiler-directory entry, multiple targets and reject-before-overwriting output |
 
@@ -131,7 +133,7 @@ unless the measured benefit is in frontend work or eventual direct emission.
 
 Keep architecture knowledge in the shared architecture module, compiler allocation
 in the compiler, and relocation records in object writers. Implement the ARM64
-module independently before integration; see its [test plan](https://github.com/meh-project/meh/blob/v0.76.0/stdlib/arm64/README.md).
+module independently before integration; see its [test plan](components/stdlib/arm64/README.md).
 Do not introduce public language/runtime ABI changes as an optimisation shortcut.
 
 ## Avoid repeated test builds

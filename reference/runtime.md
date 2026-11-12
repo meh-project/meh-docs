@@ -2,20 +2,17 @@
 
 ## Functions
 
-### fn WorkerCount() int64
-WorkerCount returns the configured scheduler-worker total, including the
-calling worker. Reserve a worker for listener accepts when using blocking I/O.
-### fn DispatchPending()
-DispatchPending publishes the calling worker's runnable tasks and pending
-wakeups before a native blocking operation. It does not make I/O asynchronous.
-
+### fn MehRuntimeABI() int64
+MehRuntimeABI identifies the process-wide runtime ABI used by external
+shared-library builds. It stays separate from the language and compiler
+versions so the loader can reject an incompatible runtime.
 ### fn RuntimeBenchmarkPoolStart() int64
 BenchmarkPoolStart starts the configured background pool and waits up to
 five seconds for every requested worker. It returns newly-created workers,
 or -1 if creation or readiness is incomplete.
 ### fn RuntimeBenchmarkPoolWake() int64
-BenchmarkPoolWake wakes an idle, ready pool and waits for one acknowledged
-condition-variable dispatch generation from every background worker.
+BenchmarkPoolWake wakes an idle, ready pool and waits up to five seconds for
+one acknowledged condition-variable dispatch generation from every worker.
 ### fn RuntimeBenchmarkDisableNativeWorkers()
 BenchmarkDisableNativeWorkers permanently disables worker creation in this process.
 ### fn RuntimeBenchmarkForcePublication() int64
@@ -23,6 +20,13 @@ BenchmarkForcePublication temporarily makes each eligible enqueue publish.
 ### fn RuntimeBenchmarkRestorePublication(previous:int64)
 ### fn RuntimeBenchmarkWorkerIdentity() int64
 BenchmarkWorkerIdentity returns the stable scheduler-worker ordinal.
+### fn WorkerCount() int64
+WorkerCount returns the configured total of scheduler workers, including the
+calling worker. Native blocking services should reserve a worker for accepts.
+The policy is available before scheduler initialisation as well.
+### fn DispatchPending()
+DispatchPending publishes this worker's runnable tasks and pending wakeups
+before a native blocking operation. It does not make that operation async.
 ### fn Progname() string
 Progname provides a standard-library operation.
 ### fn RegexReplace(pattern:string, subject:string, replacement:string) string, error
@@ -49,12 +53,33 @@ RegexFindAllSubmatchIndex is an exported compatibility bridge for the regex modu
 ### fn RegexSplit(pattern:string, subject:string) list:string, error
 RegexSplit is the exported runtime bridge for the regex module's normal
 Split wrapper.
+### fn BuilderReserve(data:list:byte, need:int64) error
+BuilderReserve grows an existing byte list while preserving its length.
+### fn BuilderClear(data:list:byte)
+BuilderClear preserves the backing allocation.
+### fn BuilderValues(out:list:byte, values:list:any, listSeparator:string, mapSeparator:string, keyValueSeparator:string, listOpen:string, listClose:string, mapOpen:string, mapClose:string, quoteStrings:bool) error
+BuilderValues appends adjacent values to a fresh byte buffer.
+### fn BuilderFormat(out:list:byte, template:string, values:list:any, listSeparator:string, mapSeparator:string, keyValueSeparator:string, listOpen:string, listClose:string, mapOpen:string, mapClose:string, quoteStrings:bool) error
+BuilderFormat renders a template directly into out.
+### fn CopyBytes(destination:list:byte, destinationOffset:int64, source:list:byte, sourceOffset:int64, count:int64) bool
+CopyBytes copies count bytes between bounded ranges with snapshot semantics,
+including overlapping views. Invalid ranges return false without writing.
 ### fn Format(layout:string, epoch:int64) string
 Format renders a strftime layout against the local clock, mirroring
 meh_os_format.
 ### fn FormatUTC(layout:string, epoch:int64) string
 FormatUTC renders a strftime layout against the UTC clock, mirroring
 meh_os_formatutc.
+### fn PrintDestinationAnsi(fd:int64) bool
+PrintDestinationAnsi reports the print colour policy for a file descriptor.
+### fn RenderTemplate(format:string, count:int64, strip:bool, render:fn:int64;FmtSpec>string) string
+RenderTemplate adapts shared format traversal to host-defined argument values.
+### fn RenderScalar(kind:string, integer:int64, floating:float64, text:string, spec:FmtSpec, quoted:bool) string
+RenderScalar renders a host scalar with the native format rules.
+### fn DefaultFormatSpec() FmtSpec
+DefaultFormatSpec returns the default scalar format specification.
+### fn PrintLiteral(fd:int64, text:string)
+PrintLiteral writes already rendered bytes completely, without interpreting them.
 ## Constants
 
 ### const ChanSendHeadOffset:int64
@@ -147,9 +172,8 @@ returns ENOSYS and is converted into an ordinary Meh error by its caller.
 ### const SyscallGetpgid:uint64
 ### const SyscallGetsid:uint64
 ### const SyscallSigaction:uint64
-### const SigactionSize:int64
-### const SigactionMaskSize:uint64
 ### const ProcessUsageRssOffset:int64
+### const ProcessUsageRssDivisor:int64
 ### const SyscallUnlink:uint64
 ### const SyscallRename:uint64
 ### const SyscallRmdir:uint64
@@ -157,6 +181,8 @@ returns ENOSYS and is converted into an ordinary Meh error by its caller.
 ### const SyscallChmod:uint64
 ### const SyscallFchmodat:uint64
 ### const SyscallSymlink:uint64
+### const SyscallReadlink:uint64
+### const SyscallReadlinkat:uint64
 ### const SyscallUmask:uint64
 ### const SyscallGetcwd:uint64
 ### const SyscallFcntl:uint64
@@ -355,6 +381,10 @@ RxPlus identifies a standard-library constant.
 RxOptional identifies a standard-library constant.
 ### const RxGroup:int64
 ### const RxRepeat:int64
+### const RxWordBoundary:int64
+RxWordBoundary is a zero-width assertion at a word/non-word transition.
+### const RxNonWordBoundary:int64
+RxNonWordBoundary is a zero-width assertion away from any word transition.
 ### const RxMaxPattern:int64
 ### const RxMaxNodes:int64
 ### const RxMaxRepeat:int64
@@ -392,6 +422,9 @@ CoroDescriptorFromSlabOffset identifies a standard-library constant.
 CoroCancelRequestedFlag marks a registered descriptor whose cancellation
 request is already visible to the worker. It shares the descriptor flags
 word with slab ownership and trace sampling state.
+### const CoroCapturePendingFlag:int64
+Only inspected for a stopped descriptor whose wrapper has never started.
+### const CoroDescriptorCaptureReleaseOffset:int64
 ### const CoroDescriptorInlineArgsOffset:int64
 CoroDescriptorInlineArgsOffset identifies a standard-library constant.
 ### const CoroDescriptorOwnedArgumentOffset:int64
@@ -402,6 +435,10 @@ tasks do not need a registry-array slot. These fields are only live while a
 descriptor is attached to a lexical scope. ScopeRoot points to the combined
 lexical record; ScopeGroup points to the owning record for a scoped child.
 ### const CoroDescriptorScopeRootOffset:int64
+### const CoroDescriptorChannelTransferOffset:int64
+Reserve offset 168 for the TSan fibre in every descriptor layout. Ordinary
+channel transfers use separate storage that stays fixed when stacks move.
+### const CoroDescriptorChannelCleanupOffset:int64
 ### const CoroDescriptorParkKindOffset:int64
 CoroDescriptorParkKindOffset identifies a standard-library constant.
 ### const CoroDescriptorParkChannelOffset:int64
@@ -485,7 +522,11 @@ ProcessPollHangup identifies a standard-library constant.
 ProcessPollInvalid identifies a standard-library constant.
 ## Types
 
+### CoroCancellationCleanup
+### CoroCancellationCleanupJob
 ### RxMatch
+### BuilderOptions
+BuilderOptions controls collection rendering without changing format().
 ### RuntimeEmbeddedFile
 The compiler passes immutable manifest records through this raw ABI. The
 runtime copies them into process-local managed storage, so generated

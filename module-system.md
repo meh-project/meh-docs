@@ -50,7 +50,7 @@ mehc modules kernel --target aarch64-linux-gnu --freestanding
 
 A directory selects its platform-appropriate `.meh` files. A single file also
 loads its same-module siblings, just as a normal build does. The compiler follows
-transitive `@inc` and `@dot` directives with its existing resolver, including
+transitive `@inc` directives with its existing resolver, including
 project-local paths, standard modules and cached external modules or local
 `meh.mod` aliases. Unrelated directories and different-module siblings are not
 reported. The implicit runtime prelude is included unless `--freestanding` is
