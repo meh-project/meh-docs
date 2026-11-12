@@ -53,6 +53,15 @@ parameters retain the canonical 64-bit slots declared by generated C headers;
 booleans use C `_Bool`. The thirty-home frame and 248-byte conservative call-chain
 bounds remain, including hidden result storage. General stack growth is unfinished.
 
+Freestanding minimal classes support scalar fields, widened numeric storage,
+local aliases, nil, `share`/`move`/`take`, field updates and automatic cleanup
+on returns, branch merges and loop exits. All three native pipelines pass
+independent C layout/lifetime controls with built-in and C replacement providers;
+LLVM O0/O2 controls pass. Non-zero allocation contents, temporary ownership,
+volatile-register clobbers, concurrent reference counts and nil-store diagnostic
+order/source locations are covered. Class call ABIs, managed fields, methods,
+pools and hosted runtime integration remain unfinished.
+
 Native raw lanes (`9811170`) cover all 64 single-result operations at
 8/16/32/64 bits: unary bit operations, wrapping and saturating arithmetic,
 zero-safe division/remainder, masked shifts and unsigned min/max. Three
@@ -97,7 +106,8 @@ From the compiler checkout, use `tests/toolchain/amd64_record_locals_test.sh`
 with a freshly built compiler, explicit ELF linker and supported execution
 runner. Also use `tests/toolchain/amd64_indirect_calls_test.sh` for callbacks and
 `tests/toolchain/amd64_bits_test.sh` for integer/CRC primitives,
-`tests/toolchain/amd64_wide_arguments_test.sh` for scalar argument/stack boundaries, and
+`tests/toolchain/amd64_wide_arguments_test.sh` for scalar argument/stack boundaries,
+`tests/toolchain/amd64_heap_classes_test.sh` for minimal class ownership, and
 `tests/toolchain/amd64_division_test.sh` for checked arithmetic diagnostics.
 Use `AMD64_BITS_ARM_CONTROL=1` on Darwin ARM64 for the LLVM ARM controls, and
 `tests/toolchain/darwin_arm64_crc_wide_test.sh` for native ARM/C comparisons.
