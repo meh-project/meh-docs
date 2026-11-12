@@ -45,6 +45,12 @@ otherwise.
 | `rawCRC32Byte` | `rawCRC32Byte(crc, value, polynomial) uint32` | Updates a reflected CRC-32 with the low byte of `value`. The standard IEEE and Castagnoli polynomials use AArch64 CRC instructions when available; other polynomials use the portable lowering. Trusted standard-library primitive. |
 | `rawCRC32Word` | `rawCRC32Word(crc, value, polynomial) uint32` | Updates a reflected CRC-32 with the eight low-to-high bytes of `value`. Trusted standard-library primitive. |
 
+CRC operands must be integers. Their results retain the widened integer
+expression representation; uint32 stores, explicit conversions and returns
+narrow them. ARM hardware results are selected only for a 32-bit state and
+the standard polynomials; other cases retain the portable result. Native
+amd64 uses the portable update without requiring optional CPU instructions.
+
 ## Semantics and caveats
 
 - **Offsets are bytes.** Loads and stores compute `address + offset` with no

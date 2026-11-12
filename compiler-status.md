@@ -1,7 +1,7 @@
 # Compiler findings and current limits
 
 These are the useful results of the compiler reliability work through commit
-`9811170`. The compiler's TODO.md remains the authority for unfinished work.
+`a67bb9b`. The compiler's TODO.md remains the authority for unfinished work.
 
 ## Correctness
 
@@ -12,6 +12,17 @@ rules. LLVM C boundaries preserve declared narrow signed/unsigned results and
 canonical boolean exports. Script-binding, branch-outcome and direct C controls
 pass for the repaired cases. Basic/minimal freestanding LLVM arithmetic and
 object fixtures also verify and link against their diagnostic providers.
+
+CRC primitives require integer operands. Native amd64 byte/word updates now
+pass the C oracle and LLVM O0/O2 controls, including widened intermediates.
+ARM native/LLVM lowering now preserves those intermediates too: for example,
+`uint64(rawCRC32Byte(0x100000000,0,0xEDB88320))` is `0x1000000`, previously
+zero on ARM. This intentional correction leaves canonical checksum vectors
+unchanged. Stores, explicit uint32 conversions and uint32 returns still narrow.
+
+WASI analysis, bridge assembly and executable zero-frame/coroutine identity
+contracts pass. Native frame depth is unchanged; full WASI programme acceptance
+remains a separate gate.
 
 ## Native amd64
 
@@ -42,7 +53,7 @@ pipelines and the fresh third-generation compiler pass independent C and LLVM
 O0/O2 controls, including truncation, operand order and live integer/FP values.
 Unsigned register MUL supplies both product halves; implicit-register proofs
 are tested. The 86,498-instruction corpus matches independent assemblers.
-Checked tuple results and CRC lowering remain unfinished. Existing record,
+Checked tuple results remain unfinished. Existing record,
 comparison, frozen-bootstrap, Darwin fixpoint and mld controls remain accepted.
 
 Checked integer division/remainder supports dynamic and zero divisors in
@@ -62,7 +73,7 @@ native programme support, LLVM performance parity or a 2 GB build capability.
 
 ARM64's full LLVM call-contract optimisation exceeded its existing timeout;
 that is not a functional pass. Linux coroutine worker-count coverage, provider
-cache/invalidation and isolated installation, WASI analysis, the supported-host
+cache/invalidation and isolated installation, full WASI execution, the supported-host
 matrix and the constrained 2 GB cold build remain outstanding. Missing hosts
 and failed/timed-out harnesses remain explicit gaps.
 
@@ -71,8 +82,11 @@ and failed/timed-out harnesses remain explicit gaps.
 From the compiler checkout, use `tests/toolchain/amd64_record_locals_test.sh`
 with a freshly built compiler, explicit ELF linker and supported execution
 runner. Also use `tests/toolchain/amd64_indirect_calls_test.sh` for callbacks and
-`tests/toolchain/amd64_bits_test.sh` for unary bit lanes, and
+`tests/toolchain/amd64_bits_test.sh` for integer/CRC primitives, and
 `tests/toolchain/amd64_division_test.sh` for checked arithmetic diagnostics.
+Use `AMD64_BITS_ARM_CONTROL=1` on Darwin ARM64 for the LLVM ARM controls, and
+`tests/toolchain/darwin_arm64_crc_wide_test.sh` for native ARM/C comparisons.
+`tests/toolchain/wasm_ir_test.sh` executes the maintained WASM frame contracts.
 The record script contains the maintained C/LLVM comparisons and unsupported
 shape controls. Use `scripts/selfhost-lib.sh` through the existing self-hosting
 gates for compiler fixpoints, and the release checklist for platform acceptance.
