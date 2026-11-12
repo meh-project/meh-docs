@@ -11,7 +11,9 @@ against the analysed binding type before hoisting, using existing assignment
 rules. LLVM C boundaries preserve declared narrow signed/unsigned results and
 canonical boolean exports. Script-binding, branch-outcome and direct C controls
 pass for the repaired cases. Basic/minimal freestanding LLVM arithmetic and
-object fixtures also verify and link against their diagnostic providers.
+object fixtures also verify and link against their diagnostic providers. Literal
+nil class arguments now use the C parameter's pointer type in LLVM; native ARM64
+and LLVM borrowed-result controls pass with zero leaks.
 
 CRC primitives require integer operands. Native amd64 byte/word updates now
 pass the C oracle and LLVM O0/O2 controls, including widened intermediates.
@@ -66,8 +68,13 @@ Owned class arguments/results use SysV pointers without hidden record-result
 storage. Three native pipelines and LLVM O0/O2 pass direct C callers, nine-parameter
 stack calls, nil results, owner replacement and local/parameter cleanup order.
 Returned owners survive cleanup; borrowed sources gain the callee's reference.
-Borrowed class arguments/results and calls to foreign class functions remain
-explicitly unsupported.
+Unqualified class arguments/results also cross C boundaries as pointers. The
+compiler holds each argument through later-argument evaluation and the call,
+then releases those holds while preserving integer, boolean, floating and owned
+class results. C and LLVM O0/O2 controls pass in all three native pipelines,
+including nil arguments, nine-argument calls and observable cleanup order.
+Explicit `borrow[...]` parameters and borrowed result contracts remain
+unsupported by native amd64.
 
 Native raw lanes (`9811170`) cover all 64 single-result operations at
 8/16/32/64 bits: unary bit operations, wrapping and saturating arithmetic,
