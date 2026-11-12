@@ -12,7 +12,9 @@ loads/stores and LEA use typed memory operands. Register SHL/SHR/SAR and
 ROL/ROR/RCL/RCR support immediate and CL counts.
 
 The 64-bit integer product family supports two-register `IMULReg`, unsigned
-`DIVReg`, signed `IDIVReg` and implicit-operand `CQO`. Division reads RDX:RAX
+`MULReg` and `DIVReg`, signed `IDIVReg` and implicit-operand `CQO`. MUL reads
+RAX and its register operand, writes RDX:RAX and defines CF/OF from the high
+half; other arithmetic flags are undefined. Division reads RDX:RAX
 and writes the quotient to RAX and remainder to RDX. `IMULReg` defines CF/OF;
 division leaves arithmetic flags undefined and `CQO` preserves them.
 
@@ -96,7 +98,7 @@ AMD64_TEST_LLVM_MC=/path/to/llvm-mc \
   sh tests/amd64/families_test.sh /path/to/mehc
 ```
 
-The corpus covers 86,482 instructions and 534,365 emitted bytes with native and
+The corpus covers 86,498 instructions and 534,413 emitted bytes with native and
 LLVM host compilers. Both assemblers independently reproduce the entire byte
 stream. Another 30 independently assembled wide-form instructions check
 full-width small operands and generic accumulator decoding; assembler relaxation
@@ -114,4 +116,4 @@ operands and prefixes rejected. BSF/BSR have undefined destinations for zero
 inputs; callers must guard zero. Compiler semantic coverage lives in the compiler's
 `tests/toolchain/amd64_operations_test.sh` and
 `tests/toolchain/amd64_scalar_calls_test.sh`, with architecture-level vectors in
-`tests/amd64/families.meh`. Unary lane semantics are covered by `tests/toolchain/amd64_bits_test.sh`.
+`tests/amd64/families.meh`. Unary and binary lane semantics are covered by `tests/toolchain/amd64_bits_test.sh`.

@@ -1,7 +1,7 @@
 # Compiler findings and current limits
 
 These are the useful results of the compiler reliability work through commit
-`c72ebed`. The compiler's TODO.md remains the authority for unfinished work.
+`9811170`. The compiler's TODO.md remains the authority for unfinished work.
 
 ## Correctness
 
@@ -35,13 +35,15 @@ LLVM O0/O2 controls pass too. Live integer/FP values, operand order, stack
 alignment and volatile-register clobbers are covered. Typed callable values
 and managed-runtime callback support remain separate work.
 
-The unary-bit slice (`2c60871`) adds register BSF/BSR/BSWAP and native
-byte-swap, leading/trailing-zero and population-count lanes at 8/16/32/64 bits.
-All three pipelines and the fresh third-generation compiler pass independent
-C and LLVM O0/O2 controls, including zero inputs and operand evaluation order.
-The 86,482-instruction corpus matches independent assemblers. The existing
-162 outputs, 105 controls, frozen bootstrap, Darwin fixpoint and mld references
-remain accepted. Population count uses baseline instructions without POPCNT.
+Native raw lanes (`9811170`) cover all 64 single-result operations at
+8/16/32/64 bits: unary bit operations, wrapping and saturating arithmetic,
+zero-safe division/remainder, masked shifts and unsigned min/max. Three
+pipelines and the fresh third-generation compiler pass independent C and LLVM
+O0/O2 controls, including truncation, operand order and live integer/FP values.
+Unsigned register MUL supplies both product halves; implicit-register proofs
+are tested. The 86,498-instruction corpus matches independent assemblers.
+Checked tuple results and CRC lowering remain unfinished. Existing record,
+comparison, frozen-bootstrap, Darwin fixpoint and mld controls remain accepted.
 
 Checked integer division/remainder supports dynamic and zero divisors in
 freestanding basic/minimal mode. The native fatal handler (`c72ebed`) needs no

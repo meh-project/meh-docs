@@ -141,6 +141,9 @@ an implicit 64-bit operand size; only REX.B is needed for extended registers.
 ### const DIVReg:int64
 ### const IDIVReg:int64
 ### const CQO:int64
+### const MULReg:int64
+MULReg multiplies RAX by destination into RDX:RAX. CF/OF indicate a nonzero
+high half; the remaining arithmetic flags are undefined. Only GPR64 is valid.
 ## Types
 
 ### Register
