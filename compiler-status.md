@@ -1,7 +1,7 @@
 # Compiler findings and current limits
 
 These are the useful results of the compiler reliability work through commit
-`2c60871`. The compiler's TODO.md remains the authority for unfinished work.
+`7ce454d`. The compiler's TODO.md remains the authority for unfinished work.
 
 ## Correctness
 
@@ -10,7 +10,8 @@ conversions still round through binary32. Shared branch declarations are checked
 against the analysed binding type before hoisting, using existing assignment
 rules. LLVM C boundaries preserve declared narrow signed/unsigned results and
 canonical boolean exports. Script-binding, branch-outcome and direct C controls
-pass for the repaired cases.
+pass for the repaired cases. Basic/minimal freestanding LLVM arithmetic and
+object fixtures also verify and link against their diagnostic providers.
 
 ## Native amd64
 
@@ -42,6 +43,14 @@ The 86,482-instruction corpus matches independent assemblers. The existing
 162 outputs, 105 controls, frozen bootstrap, Darwin fixpoint and mld references
 remain accepted. Population count uses baseline instructions without POPCNT.
 
+Checked integer division/remainder (`7ce454d`) now supports dynamic and zero
+divisors in freestanding basic/minimal mode, using an explicitly supplied
+`mehfn.divZero` provider. Three native pipelines and the fresh third-generation
+compiler pass direct C and LLVM O0/O2 controls for signed/unsigned results,
+compound assignments, narrow boundaries, source locations, operand order and
+stack alignment. A returning diagnostic provider halts. Hosted diagnostic
+linkage remains unfinished; the existing comparison and compiler gates pass.
+
 Linux amd64 still defaults to LLVM. Native heap/owned runtime values, general
 calls and stack handling, fresh runtime/stdlib providers and Linux compiler
 self-hosting remain incomplete. These bounded results do not establish full
@@ -60,7 +69,8 @@ and failed/timed-out harnesses remain explicit gaps.
 From the compiler checkout, use `tests/toolchain/amd64_record_locals_test.sh`
 with a freshly built compiler, explicit ELF linker and supported execution
 runner. Also use `tests/toolchain/amd64_indirect_calls_test.sh` for callbacks and
-`tests/toolchain/amd64_bits_test.sh` for unary bit lanes.
+`tests/toolchain/amd64_bits_test.sh` for unary bit lanes, and
+`tests/toolchain/amd64_division_test.sh` for checked arithmetic diagnostics.
 The record script contains the maintained C/LLVM comparisons and unsupported
 shape controls. Use `scripts/selfhost-lib.sh` through the existing self-hosting
 gates for compiler fixpoints, and the release checklist for platform acceptance.
