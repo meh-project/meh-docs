@@ -59,8 +59,15 @@ on returns, branch merges and loop exits. All three native pipelines pass
 independent C layout/lifetime controls with built-in and C replacement providers;
 LLVM O0/O2 controls pass. Non-zero allocation contents, temporary ownership,
 volatile-register clobbers, concurrent reference counts and nil-store diagnostic
-order/source locations are covered. Class call ABIs, managed fields, methods,
-pools and hosted runtime integration remain unfinished.
+order/source locations are covered. Managed fields, methods, pools and hosted
+runtime integration remain unfinished.
+
+Owned class arguments/results use SysV pointers without hidden record-result
+storage. Three native pipelines and LLVM O0/O2 pass direct C callers, nine-parameter
+stack calls, nil results, owner replacement and local/parameter cleanup order.
+Returned owners survive cleanup; borrowed sources gain the callee's reference.
+Borrowed class arguments/results and calls to foreign class functions remain
+explicitly unsupported.
 
 Native raw lanes (`9811170`) cover all 64 single-result operations at
 8/16/32/64 bits: unary bit operations, wrapping and saturating arithmetic,
