@@ -52,8 +52,8 @@ Scalar signatures can exceed eight parameters. Independent C and LLVM O0/O2
 controls pass for GP, FP and stack arguments in all three pipelines, including
 mixed eighteen-argument exports and private stack calls. Exported integer
 parameters retain the canonical 64-bit slots declared by generated C headers;
-booleans use C `_Bool`. The thirty-home frame and 248-byte conservative call-chain
-bounds remain, including hidden result storage. General stack growth is unfinished.
+booleans use C `_Bool`. Freestanding builds retain thirty-home frames and the
+248-byte conservative call-chain bound, including hidden result storage.
 
 Freestanding minimal classes support scalar fields, widened numeric storage,
 local aliases, nil, `share`/`move`/`take`, field updates and automatic cleanup
@@ -89,6 +89,16 @@ atomically. Three pipelines and C/LLVM O0/O2 controls pass stack alignment,
 class cleanup, bump/no-op-free allocation, byte routines, ELF mappings and fatal
 diagnostics. Pure Meh builds need an ELF linker and do not discover a C compiler.
 Hosted providers and imported module initialisation remain unfinished.
+
+Linux minimal process frames support larger scalar/owned-class homes,
+staged arguments and acyclic call chains using the process stack. Three native
+pipelines and C/LLVM O0/O2 controls pass 31/63/64/65/96 mixed arguments in both
+C directions, 128 live locals, 80 nested expression temporaries and 24 call levels.
+Large owned frames release all 192 tested allocations with SysV alignment intact.
+Frames beyond the optimiser's 63-home mask stay in memory; no-globals controls
+pass too. Signed 32-bit instruction encodings and available process stack still
+bound storage. Recursive calls remain rejected pending runtime stack growth.
+
 
 Native raw lanes (`9811170`) cover all 64 single-result operations at
 8/16/32/64 bits: unary bit operations, wrapping and saturating arithmetic,
@@ -136,7 +146,8 @@ runner. Also use `tests/toolchain/amd64_indirect_calls_test.sh` for callbacks an
 `tests/toolchain/amd64_bits_test.sh` for integer/CRC primitives,
 `tests/toolchain/amd64_wide_arguments_test.sh` for scalar argument/stack boundaries,
 `tests/toolchain/amd64_heap_classes_test.sh` for minimal class ownership,
-`tests/toolchain/amd64_minimal_startup_test.sh` for Linux minimal startup, and
+`tests/toolchain/amd64_minimal_startup_test.sh` for Linux minimal startup,
+`tests/toolchain/amd64_process_frames_test.sh` for larger Linux process frames, and
 `tests/toolchain/amd64_division_test.sh` for checked arithmetic diagnostics.
 Use `AMD64_BITS_ARM_CONTROL=1` on Darwin ARM64 for the LLVM ARM controls, and
 `tests/toolchain/darwin_arm64_crc_wide_test.sh` for native ARM/C comparisons.
