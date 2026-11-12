@@ -1,0 +1,111 @@
+@inc os
+@inc strings
+@inc sort
+
+// Parses version-like filenames in the shape v<major>.<minor>.<patch>.md and
+// returns a sortable integer key.
+fn releaseVersionKey(name:string) int64, bool
+{
+	if name == "historical.md" { ret -1, true }
+	if os.Ext(name) != ".md" { ret 0, false }
+	base = strings.TrimSuffix(name, ".md")
+	if !strings.HasPrefix(base, "v") { ret 0, false }
+	parts = strings.Split(base, ".")
+	if len(parts) != 3 { ret 0, false }
+
+	majorText = strings.TrimPrefix(parts[0], "v")
+	if len(majorText) == 0 { ret 0, false }
+	major, ok = parseInt(majorText)
+	if !ok or major < 0 { ret 0, false }
+	minor, ok = parseInt(parts[1])
+	if !ok or minor < 0 { ret 0, false }
+	patch, ok = parseInt(parts[2])
+	if !ok or patch < 0 { ret 0, false }
+
+	key = major * 1000000000 + minor * 1000000 + patch
+	ret key, true
+}
+
+fn usage()
+{
+	println("usage: mehc run scripts/concat-releases.meh <output-file> [release-dir]")
+}
+
+fn main()
+{
+	if len(argv) < 1
+	{
+		usage()
+		exit(2)
+	}
+
+	outputPath = argv[0]
+	releaseDir = "changelog"
+	docsRoot = os.Envstr("MEH_DOCS_ROOT", "")
+	if len(docsRoot) > 0
+	{
+		releaseDir = os.PathJoin(docsRoot, "changelog")
+	}
+	if len(argv) > 1
+	{
+		releaseDir = argv[1]
+	}
+
+	names, e = os.Readdir(releaseDir)
+	if e != nil
+	{
+		eprintln("unable to read release directory {}: {}", releaseDir, e)
+		exit(1)
+	}
+
+	fileByKey = new(map[int64]string)
+	keys = new([]int64)
+	for name = names
+	{
+		key, ok = releaseVersionKey(name)
+		if !ok
+		{
+			continue
+		}
+		_, existing = fileByKey[key]
+		if existing
+		{
+			eprintln("skipping duplicate release key {} ({})", key, name)
+			continue
+		}
+		fileByKey[key] = os.PathJoin(releaseDir, name)
+		append(keys, key)
+	}
+
+	if len(keys) == 0
+	{
+		eprintln("no release files found in {}", releaseDir)
+		exit(1)
+	}
+
+	sort.Sort(keys)
+
+	out = ""
+	for i = 0; i < len(keys); i += 1
+	{
+		if i > 0
+		{
+			out = out + "\n\n"
+		}
+		content, re = os.Readfile(fileByKey[keys[i]])
+		if re != nil
+		{
+			eprintln("failed reading {}: {}", fileByKey[keys[i]], re)
+			exit(1)
+		}
+		out = out + content
+	}
+
+	if os.Writefile(outputPath, out) != nil
+	{
+		eprintln("failed writing {}", outputPath)
+		exit(1)
+	}
+
+	println("wrote {} release notes to {}", len(keys), outputPath)
+}

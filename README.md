@@ -1,0 +1,52 @@
+# Meh documentation
+
+The language specification and user documentation for the [Meh compiler](../meh/README.md).
+The compiler builds and installs independently of this repository.
+
+- [Specification](spec.md), [memory model](memory.md) and [modules](module-system.md)
+- [Getting started](getting-started.md), [tutorial](tutorial/index.md) and [library reference](reference/index.md)
+- [Raw memory](raw-memory.md), [script support](script-support.md), [TLS](tls.md) and [security requirements](security.md)
+- [Project goals](goals.md), [backend guide](darwin-arm64-backend.md) and [release checklist](RELEASING.md)
+- [Release history](changelog/historical.md), [v0.75.0](changelog/v0.75.0.md) and [v0.76.0](changelog/v0.76.0.md)
+
+Keep `meh`, `meh-docs`, `meh-tests`, `meh-bench` and `meh-bootstrap` as sibling
+checkouts when following development and release links. Compiler implementation
+work belongs in its own TODO.md. Record concise findings and useful maintained
+reproduction commands; keep routine logs, generated captures and temporary
+investigations outside this repository.
+
+## Standard-library reference
+
+Generate the reference from matching compiler and standard-library sources:
+
+```sh
+mehc build scripts/generate-reference.meh --stdlib ../meh/stdlib -o /tmp/meh-reference
+/tmp/meh-reference ../meh/stdlib reference
+rm /tmp/meh-reference
+```
+
+Edit source documentation comments in the compiler repository. Keep longer
+explanations in the tutorials or guides. Check local links and anchors with
+`ruby scripts/check-links.rb`.
+
+## Release note helper
+
+```sh
+mehc build scripts/concat-releases.meh --stdlib ../meh/stdlib -o /tmp/meh-concat-releases
+sh scripts/concat-releases-test.sh /tmp/meh-concat-releases
+/tmp/meh-concat-releases /tmp/release-notes.md
+rm /tmp/meh-concat-releases
+```
+
+An optional second argument selects the release directory. Otherwise the helper
+uses `MEH_DOCS_ROOT/changelog` when set, or checkout-local `changelog`. It emits
+the historical summary followed by versioned notes in ascending version order.
+
+## Release documentation
+
+Tag documentation with the matching compiler release version. The `v0.76.0` tag
+preserves a cleaned snapshot of its original documentation; the main branch
+includes later changes. Creating or pushing a new release requires an explicit
+operator decision.
+
+Licensed under the [MIT licence](LICENSE).

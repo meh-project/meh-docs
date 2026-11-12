@@ -1,0 +1,17 @@
+# args
+
+## Functions
+
+### fn RunApp(root:Command, args:list:string) error
+runApp parses args against the root command, descends through nested
+commands, and runs the leaf handler. -h/--help at any level and the
+auto-registered `help` / `help <path>` command print the relevant help.
+Returns an error describing the first failure; help never fails.
+## Types
+
+### Command
+Command is one subcommand with its options, arguments and help text.
+### ArgParser
+ArgParser parses command-line arguments against declared options,
+positionals and commands. Options, positionals and commands are stored in
+declaration order for help output, and name lookups go through maps.
