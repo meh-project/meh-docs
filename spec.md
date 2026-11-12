@@ -1392,6 +1392,21 @@ aligned bump allocation, exhaustion aborts, and free is intentionally a no-op.
 It supports ARC for data-only classes and generated destruction for data-only
 structs; weak references and managed object fields are rejected.
 
+Native Linux/amd64 also supports compiler-generated startup for a parameterless
+`fn main()` in minimal mode:
+
+```sh
+MEH_BACKEND=amd64-native mehc build main.meh --target linux/amd64 \
+  --runtime minimal --linker-script heap.ld -o programme
+```
+
+An ELF linker is required; `--linker` selects it explicitly. The script defines
+`__meh_heap_start` and `__meh_heap_end` with the same bump-allocation and no-op-free
+contract above. The compiler aligns the process stack, calls `main`, exits with
+its integer result (zero for a void result), and publishes the named executable.
+Data-only classes, scalar calls and native byte routines are supported. Hosted
+providers and imported module initialisation remain unsupported in this slice.
+
 Freestanding unsafe Arm64 code may use `rawCacheClean`, `rawCacheInvalidate`
 and `rawCacheCleanInvalidate` with `uint64` addresses and lengths. The compiler
 derives the cache-line size from `ctr_el0` and finishes each operation with

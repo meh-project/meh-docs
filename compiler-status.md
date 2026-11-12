@@ -81,6 +81,15 @@ pipelines, including forwarding, nils, stack arguments and temporary field reads
 Discarded class parameters now have independent cleanup homes. Results borrowed
 without a named source and manual class ownership remain explicitly unsupported.
 
+Linux amd64 minimal programmes can use a parameterless `main`: native startup
+aligns the process stack, calls it and exits with its result. Select
+`MEH_BACKEND=amd64-native`, `--runtime minimal` and `--linker-script`; the script
+still defines the existing heap bounds. The named `-o` executable is published
+atomically. Three pipelines and C/LLVM O0/O2 controls pass stack alignment,
+class cleanup, bump/no-op-free allocation, byte routines, ELF mappings and fatal
+diagnostics. Pure Meh builds need an ELF linker and do not discover a C compiler.
+Hosted providers and imported module initialisation remain unfinished.
+
 Native raw lanes (`9811170`) cover all 64 single-result operations at
 8/16/32/64 bits: unary bit operations, wrapping and saturating arithmetic,
 zero-safe division/remainder, masked shifts and unsigned min/max. Three
@@ -126,7 +135,8 @@ with a freshly built compiler, explicit ELF linker and supported execution
 runner. Also use `tests/toolchain/amd64_indirect_calls_test.sh` for callbacks and
 `tests/toolchain/amd64_bits_test.sh` for integer/CRC primitives,
 `tests/toolchain/amd64_wide_arguments_test.sh` for scalar argument/stack boundaries,
-`tests/toolchain/amd64_heap_classes_test.sh` for minimal class ownership, and
+`tests/toolchain/amd64_heap_classes_test.sh` for minimal class ownership,
+`tests/toolchain/amd64_minimal_startup_test.sh` for Linux minimal startup, and
 `tests/toolchain/amd64_division_test.sh` for checked arithmetic diagnostics.
 Use `AMD64_BITS_ARM_CONTROL=1` on Darwin ARM64 for the LLVM ARM controls, and
 `tests/toolchain/darwin_arm64_crc_wide_test.sh` for native ARM/C comparisons.
