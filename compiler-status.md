@@ -1,7 +1,7 @@
 # Compiler findings and current limits
 
 These are the useful results of the compiler reliability work through commit
-`7ce454d`. The compiler's TODO.md remains the authority for unfinished work.
+`c72ebed`. The compiler's TODO.md remains the authority for unfinished work.
 
 ## Correctness
 
@@ -43,13 +43,13 @@ The 86,482-instruction corpus matches independent assemblers. The existing
 162 outputs, 105 controls, frozen bootstrap, Darwin fixpoint and mld references
 remain accepted. Population count uses baseline instructions without POPCNT.
 
-Checked integer division/remainder (`7ce454d`) now supports dynamic and zero
-divisors in freestanding basic/minimal mode, using an explicitly supplied
-`mehfn.divZero` provider. Three native pipelines and the fresh third-generation
-compiler pass direct C and LLVM O0/O2 controls for signed/unsigned results,
-compound assignments, narrow boundaries, source locations, operand order and
-stack alignment. A returning diagnostic provider halts. Hosted diagnostic
-linkage remains unfinished; the existing comparison and compiler gates pass.
+Checked integer division/remainder supports dynamic and zero divisors in
+freestanding basic/minimal mode. The native fatal handler (`c72ebed`) needs no
+external provider; a statically linked strong C or assembly definition of
+`mehfn.divZero` can override it. Three pipelines and the fresh third-generation
+compiler pass direct C and LLVM O0/O2 controls for values, source locations,
+operand order, alignment and stack bounds. Returning diagnostic providers halt.
+Hosted linkage remains unfinished; existing comparison and compiler gates pass.
 
 Linux amd64 still defaults to LLVM. Native heap/owned runtime values, general
 calls and stack handling, fresh runtime/stdlib providers and Linux compiler
