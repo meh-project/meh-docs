@@ -96,7 +96,7 @@ AMD64_TEST_LLVM_MC=/path/to/llvm-mc \
   sh tests/amd64/families_test.sh /path/to/mehc
 ```
 
-The corpus covers 56,389 instructions and 293,995 emitted bytes with native and
+The corpus covers 86,482 instructions and 534,365 emitted bytes with native and
 LLVM host compilers. Both assemblers independently reproduce the entire byte
 stream. Another 30 independently assembled wide-form instructions check
 full-width small operands and generic accumulator decoding; assembler relaxation
@@ -109,8 +109,9 @@ Addressing fields are exhausted independently of the data-register matrix,
 including displacement boundaries, R12 indexing and absent bases.
 This does not establish compiler ABI or physical Intel runtime acceptance.
 
-Those counts describe the original integer-family corpus. Later scalar SSE2
-and integer-product coverage lives in the compiler's
+The corpus includes register BSF/BSR scans and 32/64-bit BSWAP, with invalid
+operands and prefixes rejected. BSF/BSR have undefined destinations for zero
+inputs; callers must guard zero. Compiler semantic coverage lives in the compiler's
 `tests/toolchain/amd64_operations_test.sh` and
 `tests/toolchain/amd64_scalar_calls_test.sh`, with architecture-level vectors in
-`tests/amd64/families.meh`. Counts above do not describe all later regressions.
+`tests/amd64/families.meh`. Unary lane semantics are covered by `tests/toolchain/amd64_bits_test.sh`.

@@ -102,6 +102,12 @@ Register-only full-width SSE2 move; existing opcode values remain stable.
 ### const PreserveHigh64:int64
 ### const ClearHigh64:int64
 ### const Write128:int64
+### const BSFReg:int64
+BSFReg and BSRReg accept 64-bit register operands. A zero source sets ZF
+and leaves the destination undefined; callers must guard that case.
+### const BSRReg:int64
+### const BSWAPReg:int64
+BSWAPReg reverses a 32/64-bit register and preserves flags.
 ### const NOP:int64
 ### const RET:int64
 ### const INT3:int64

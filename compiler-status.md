@@ -1,7 +1,7 @@
 # Compiler findings and current limits
 
 These are the useful results of the compiler reliability work through commit
-`9d9d97e`. The compiler's TODO.md remains the authority for unfinished work.
+`2c60871`. The compiler's TODO.md remains the authority for unfinished work.
 
 ## Correctness
 
@@ -34,6 +34,14 @@ LLVM O0/O2 controls pass too. Live integer/FP values, operand order, stack
 alignment and volatile-register clobbers are covered. Typed callable values
 and managed-runtime callback support remain separate work.
 
+The unary-bit slice (`2c60871`) adds register BSF/BSR/BSWAP and native
+byte-swap, leading/trailing-zero and population-count lanes at 8/16/32/64 bits.
+All three pipelines and the fresh third-generation compiler pass independent
+C and LLVM O0/O2 controls, including zero inputs and operand evaluation order.
+The 86,482-instruction corpus matches independent assemblers. The existing
+162 outputs, 105 controls, frozen bootstrap, Darwin fixpoint and mld references
+remain accepted. Population count uses baseline instructions without POPCNT.
+
 Linux amd64 still defaults to LLVM. Native heap/owned runtime values, general
 calls and stack handling, fresh runtime/stdlib providers and Linux compiler
 self-hosting remain incomplete. These bounded results do not establish full
@@ -51,7 +59,8 @@ and failed/timed-out harnesses remain explicit gaps.
 
 From the compiler checkout, use `tests/toolchain/amd64_record_locals_test.sh`
 with a freshly built compiler, explicit ELF linker and supported execution
-runner. Also use `tests/toolchain/amd64_indirect_calls_test.sh` for callbacks.
+runner. Also use `tests/toolchain/amd64_indirect_calls_test.sh` for callbacks and
+`tests/toolchain/amd64_bits_test.sh` for unary bit lanes.
 The record script contains the maintained C/LLVM comparisons and unsupported
 shape controls. Use `scripts/selfhost-lib.sh` through the existing self-hosting
 gates for compiler fixpoints, and the release checklist for platform acceptance.
