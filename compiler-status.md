@@ -182,12 +182,20 @@ accepted output hashes pass. C records containing errors remain rejected.
 Private concat-helper call allocation parity, byte-buffer/rune conversions,
 formatting, mutable globals and minimal-runtime strings remain unfinished.
 
+Hosted non-byte scalar lists preserve runtime word storage, shared mutation
+and field/call ownership. Literals, empty constructors, length/capacity, indexed
+loads/stores and append pass three native pipelines and direct C/LLVM O0/O2
+controls. Nil append parameters retain entry ownership, and LLVM checks nil
+before loading list length. C pointer and tuple boundaries are supported;
+C records containing lists, byte/managed elements and remaining collection
+operations stay rejected.
+
 Analysed imports preserve qualified call targets, nominal class identities and
 owning-module literal scalar globals. General module initialisation is pending.
 Process frames support larger homes, staged arguments and acyclic call chains;
 signed 32-bit encodings and the available process stack bound storage. Recursive
-calls await runtime stack growth. Collections, other managed fields,
-nullable plain fields, field ownership qualifiers, methods and manual object
+calls await runtime stack growth. Remaining collections and managed fields,
+nullable plain fields, field ownership qualifiers, plain-record methods and manual object
 ownership remain unsupported.
 
 Independent C and LLVM controls cover ownership, poisoned frees, aliasing,
