@@ -183,7 +183,8 @@ Private concat-helper call allocation parity, byte-buffer/rune conversions,
 formatting, mutable globals and minimal-runtime strings remain unfinished.
 
 Hosted lists support scalars, strings, errors, classes, plain records and nested
-lists: constructors, length/capacity, indexed access, append, compound assignments
+lists: constructors, length/capacity, indexed access, slicing, append, compound
+assignments
 and iteration. Records copy as values; reference elements retain their owners.
 Iteration holds its source and element bindings through reassignment and loop
 transfers. Owned indexed results survive their source list. Typed release
