@@ -104,6 +104,11 @@ hold an entry reference on every path. C/LLVM O0/O2 controls pass across all thr
 pipelines, including forwarding, nils, stack arguments and temporary field reads.
 Discarded class parameters now have independent cleanup homes. Results borrowed
 without a named source and manual class ownership remain explicitly unsupported.
+Ordinary class methods capture and check the receiver before arguments, including
+imported nominal receivers. Scalar, owned, record and multiple results preserve
+cleanup; owned class-comparison temporaries are released and the left operand
+survives RHS evaluation. Initialisers/destructors and `borrow(self)` methods with
+later arguments remain unsupported.
 
 Linux amd64 minimal programmes can use a parameterless `main`: native startup
 aligns the process stack, calls it and exits with its result. Select
