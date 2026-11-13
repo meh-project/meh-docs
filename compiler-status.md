@@ -119,8 +119,12 @@ a protected reference header, then release fields, invalidate weak references
 and free storage. Alias-delayed destruction and nested cleanup order pass C/LLVM
 O0/O2 controls in all three pipelines; frozen-v3 compatibility, Darwin fixpoint
 and the 105 accepted outputs and 162 record hashes pass unchanged. Manual
-initialisers, manual destructors and `borrow(self)` methods with later arguments
-remain unsupported; recursive cleanup graphs still require stack-growth support.
+initialisers and manual destructors remain unsupported. Borrowed receivers stay
+alive through later arguments that replace their source; returned aliases are
+secured before that hold expires. Scalar and mixed tuple forwarding and discards
+pass native/C/LLVM lifetime controls. LLVM restores the original single-result
+borrow when forwarding and retains borrowed error tuple lanes. Recursive cleanup
+graphs still require stack-growth support.
 
 Linux amd64 minimal programmes can use a parameterless `main`: native startup
 aligns the process stack, calls it and exits with its result. Select
