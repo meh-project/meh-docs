@@ -183,18 +183,14 @@ Private concat-helper call allocation parity, byte-buffer/rune conversions,
 formatting, mutable globals and minimal-runtime strings remain unfinished.
 
 Hosted lists support scalars, strings, errors, classes, plain records and nested
-lists, with shared mutation and field/call ownership. Record elements preserve
-value copies; reference elements retain their owners. Typed release wrappers
-preserve callback identity, and owned indexed results survive their source list.
-Packed byte lists use the existing 48-byte headers and backing-storage owners,
-including foreign views that detach on growth. Literals, empty constructors,
-length/capacity, indexed loads/stores, compound assignments and append pass three
-native pipelines and
-C/LLVM O0/O2 controls, including RHS growth/replacement, narrow wrapping, widened
-float32 storage and exactly-once class destruction. Packed byte
-controls also verify allocation counts. C pointer and tuple boundaries work;
-C records containing lists, recursive ownership graphs and remaining element
-types and collection operations stay rejected.
+lists: constructors, length/capacity, indexed access, append, compound assignments
+and iteration. Records copy as values; reference elements retain their owners.
+Iteration holds its source and element bindings through reassignment and loop
+transfers. Owned indexed results survive their source list. Typed release
+wrappers preserve callback identity. Packed byte lists keep 48-byte headers and
+backing-storage owners, including foreign views that detach on growth. C pointer
+and tuple boundaries work; C records containing lists, recursive ownership
+graphs and remaining element types and collection operations stay rejected.
 
 Analysed imports preserve qualified call targets, nominal class identities and
 owning-module literal scalar globals. General module initialisation is pending.
