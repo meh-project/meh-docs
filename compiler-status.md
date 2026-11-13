@@ -105,8 +105,15 @@ NaN fields), temporary projections and structured cleanup pass across all three
 native pipelines and C/LLVM O0/O2. Controls verify field layout, padding, widened
 float32 storage, exact allocation/free counts, poisoned frees and generated `main`.
 Reassigned borrowed parameters preserve the established entry-copy behaviour.
-Nested/managed fields, methods, manual ownership and C by-value bridges remain
-unsupported in this mode.
+Scalar-field records also cross foreign C calls by value using the existing
+SysV classification. Three native pipelines with LLVM tools denied and direct
+C/LLVM O0/O2 controls cover GP/SSE/memory returns, exhausted argument registers,
+snapshots before later argument effects and copied borrowed C declarations.
+Each of 32 seeds verifies 40 heap blocks, 672 allocated bytes and exact release
+timing, including scalar results preserved across cleanup. All 162 accepted
+record outputs and 24 additional object/image controls remain byte-identical.
+Nested/managed fields, methods, manual ownership and public C record exports
+remain unsupported in this mode.
 
 
 Linux minimal process frames support larger scalar/owned-class homes,
