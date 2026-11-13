@@ -111,8 +111,13 @@ Scalar, owned, record and multiple results preserve cleanup. Automatic,
 non-fallible initialisers run after allocation and field setup, preserving
 argument temporaries, mixed stack/register arguments and safe implicit defaults.
 Owned class-comparison temporaries are released and the left operand survives
-RHS evaluation. Manual/fallible initialisers, destructors and `borrow(self)`
-methods with later arguments remain unsupported.
+RHS evaluation. Automatic destructors run exactly once with fields live and
+a protected reference header, then release fields, invalidate weak references
+and free storage. Alias-delayed destruction and nested cleanup order pass C/LLVM
+O0/O2 controls in all three pipelines; frozen-v3 compatibility, Darwin fixpoint
+and the 105 accepted outputs and 162 record hashes pass unchanged. Manual/fallible
+initialisers, manual destructors and `borrow(self)` methods with later arguments
+remain unsupported; recursive cleanup graphs still require stack-growth support.
 
 Linux amd64 minimal programmes can use a parameterless `main`: native startup
 aligns the process stack, calls it and exits with its result. Select
