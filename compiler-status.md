@@ -107,15 +107,18 @@ without a named source and manual class ownership remain explicitly unsupported.
 Ordinary class methods capture and check the receiver before arguments, including
 imported nominal receivers. Default class parameters borrow; default record
 parameters use caller-owned copies, while take-qualified records transfer once.
-Scalar, owned, record and multiple results preserve cleanup. Automatic,
-non-fallible initialisers run after allocation and field setup, preserving
-argument temporaries, mixed stack/register arguments and safe implicit defaults.
+Scalar, owned, record and multiple results preserve cleanup. Automatic
+initialisers run after allocation and field setup, preserving argument temporaries,
+mixed stack/register arguments and safe implicit defaults. Fallible hosted
+initialisers return both the object and error, including on failure; both owners
+survive argument cleanup, replacement and discarded destinations. Constructor
+arguments now receive the same analysis checks in single- and two-result forms.
 Owned class-comparison temporaries are released and the left operand survives
 RHS evaluation. Automatic destructors run exactly once with fields live and
 a protected reference header, then release fields, invalidate weak references
 and free storage. Alias-delayed destruction and nested cleanup order pass C/LLVM
 O0/O2 controls in all three pipelines; frozen-v3 compatibility, Darwin fixpoint
-and the 105 accepted outputs and 162 record hashes pass unchanged. Manual/fallible
+and the 105 accepted outputs and 162 record hashes pass unchanged. Manual
 initialisers, manual destructors and `borrow(self)` methods with later arguments
 remain unsupported; recursive cleanup graphs still require stack-growth support.
 
