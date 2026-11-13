@@ -133,11 +133,19 @@ implicit heap bounds. Destruction clears weak references before freeing storage.
 Hosted executable startup, cancellation integration and fresh native providers
 remain outstanding.
 
+Hosted string objects support literals/constants, owned parameters/results,
+class/record fields, transfers, concatenation, comparison, length and byte
+indexing. Public C exports use managed string pointers; C externs receive byte
+buffers and their results are copied before argument cleanup. Null C results
+use the immortal empty string. Three native pipelines and LLVM O0/O2 pass
+ownership, poisoned-free, tuple and register-clobber controls. Append, slicing,
+conversions, mutable globals and minimal-runtime strings remain unfinished.
+
 Analysed imports preserve qualified call targets, nominal class identities and
 owning-module literal scalar globals. General module initialisation is pending.
 Process frames support larger homes, staged arguments and acyclic call chains;
 signed 32-bit encodings and the available process stack bound storage. Recursive
-calls await runtime stack growth. Strings, collections, other managed fields,
+calls await runtime stack growth. Collections, other managed fields,
 nullable plain fields, field ownership qualifiers, methods and manual object
 ownership remain unsupported.
 
