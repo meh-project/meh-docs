@@ -109,66 +109,42 @@ still defines the existing heap bounds. The named `-o` executable is published
 atomically. Three pipelines and C/LLVM O0/O2 controls pass stack alignment,
 class cleanup, bump/no-op-free allocation, byte routines, ELF mappings and fatal
 diagnostics. Pure Meh builds need an ELF linker and do not discover a C compiler.
-Hosted providers and imported module initialisation remain unfinished.
+Full hosted startup, fresh native providers and general module initialisation
+remain unfinished.
 
-Linux minimal value records keep fresh scalar-field constructors in the frame;
-nested constructors and defaults own heap storage for their child records.
-Copies recurse and preserve null-child provenance. Defaults are allocated before
-explicit initialisers replace them, preserving the established lifetime behaviour.
-`share`/`move`, named borrowed results, replacement, equality/inequality (including
-NaN fields), temporary projections and structured cleanup pass across all three
-native pipelines and C/LLVM O0/O2. Reassigned borrowed parameters preserve the
-established entry-copy behaviour. Controls verify private layouts, padding,
-widened float32 storage, exact allocation/free sequences, poisoned frees and
-ordinary generated `main` programmes.
-Data records and records containing strong class references cross C by value
-using the existing SysV
-classification: private child pointers are converted to/from inline C fields.
-Controls cover GP/SSE/memory returns, exhausted argument registers, snapshots
-before later argument effects, copied borrowed C declarations and scalar results
-preserved across cleanup. Records retain class handles on copy and release them
-before freeing their own storage. Temporary projections secure an independent
-owner, and C result fields adopt C-owned class references. Class pointers remain
-opaque even when their payload contains floating-point fields. Nested and
-owned-field matrices each run eight cases over 32 seeds per pipeline; class
-controls cover built-in and replacement retain/release providers, immortal
-handles, sole-owner replacement and later-argument source mutation.
-Public C record exports now use separate SysV wrappers while internal calls
-keep their pointer ABI. Direct C callers pass all three pipelines with built-in
-and replacement ownership providers, including nested owned/borrowed results,
-register exhaustion, narrow scalar boundaries and a guarded 17-byte result.
-All 162 accepted record outputs and 24 additional object/image controls remain
-byte-identical. Strings, collections, remaining managed fields, nullable plain
-fields, field ownership qualifiers, methods and manual ownership remain
-unsupported in this mode.
+Linux amd64 value lowering supports data classes, nested plain records and
+multiple results. Fresh scalar-field record constructors can remain in the
+frame; nested constructors and defaults own their children. Copies preserve
+independent values, padding, widened float32 storage and null-child provenance.
+Defaults precede explicit initialisers. Named borrows, temporary projections,
+replacement, comparisons, transfers and structured cleanup preserve ownership.
 
-Linux minimal source imports now use analysed qualified call targets and
-owning-module literal scalar globals. Transitive calls, colliding names, class
-identity, owned record copies and borrowed results pass all three native
-pipelines, C ownership providers and LLVM O0/O2 with exact allocation/cleanup
-controls. Ordinary imported programmes execute; general module initialisation
-and hosted provider linkage remain outstanding.
+Private record calls use pointers. Public C records and tuple exports use SysV
+by-value layouts, including inline children, GP/SSE/memory results and exhausted
+argument registers. Class handles remain opaque pointers. C callees returning
+several values instead fill a trailing output buffer. Calls and forwarding
+secure borrowed lanes before argument cleanup; packed assignments snapshot all
+RHS values before changing destinations and apply the analysed numeric widths.
 
-Linux minimal multiple results support scalar lanes, data classes and plain
-records, including forwarding borrowed results from stable arguments. Packed
-assignments secure every owned lane before replacing destinations. C callers
-pass GP/SSE/memory tuple returns, inline records, mixed ownership and guarded
-17-byte results across all pipelines. C callees fill a trailing output buffer;
-native calls reconstruct inline nested records and secure borrowed class lanes
-before argument cleanup. Direct C controls pass all three pipelines and LLVM
-O0/O2 with exact allocation, aliasing and release checks. Forwarding preserves
-borrowed aliases, owned lanes and numeric widening through the C tuple bridge. Numeric widening and RHS snapshots pass native/LLVM
-controls, including narrow signed integers and the uint64-to-double boundary.
+Use `MEH_BACKEND_OBJECT_ONLY=1` with `--runtime full` for hosted Linux amd64
+client objects. These require matching external allocation, reference-counting,
+weak-invalidation and diagnostic providers. They define no minimal fallbacks or
+implicit heap bounds. Destruction clears weak references before freeing storage.
+Hosted executable startup, cancellation integration and fresh native providers
+remain outstanding.
 
+Analysed imports preserve qualified call targets, nominal class identities and
+owning-module literal scalar globals. General module initialisation is pending.
+Process frames support larger homes, staged arguments and acyclic call chains;
+signed 32-bit encodings and the available process stack bound storage. Recursive
+calls await runtime stack growth. Strings, collections, other managed fields,
+nullable plain fields, field ownership qualifiers, methods and manual object
+ownership remain unsupported.
 
-Linux minimal process frames support larger scalar/owned-class homes,
-staged arguments and acyclic call chains using the process stack. Three native
-pipelines and C/LLVM O0/O2 controls pass 31/63/64/65/96 mixed arguments in both
-C directions, 128 live locals, 80 nested expression temporaries and 24 call levels.
-Large owned frames release all 192 tested allocations with SysV alignment intact.
-Frames beyond the optimiser's 63-home mask stay in memory; no-globals controls
-pass too. Signed 32-bit instruction encodings and available process stack still
-bound storage. Recursive calls remain rejected pending runtime stack growth.
+Independent C and LLVM controls cover ownership, poisoned frees, aliasing,
+argument evaluation, narrow/boolean boundaries and volatile-register clobbers
+across all three native pipelines. Frozen bootstrap compatibility, Darwin
+fixpoints and native-mld reference checks remain compiler acceptance gates.
 
 Native raw lanes (`9811170`) cover all 64 single-result operations at
 8/16/32/64 bits: unary bit operations, wrapping and saturating arithmetic,
