@@ -182,14 +182,15 @@ accepted output hashes pass. C records containing errors remain rejected.
 Private concat-helper call allocation parity, byte-buffer/rune conversions,
 formatting, mutable globals and minimal-runtime strings remain unfinished.
 
-Hosted scalar lists preserve runtime word storage, shared mutation and
-field/call ownership. Packed byte lists use the existing 48-byte headers and
+Hosted scalar, string and error lists preserve runtime word storage, shared
+mutation and field/call ownership. Typed element-release wrappers preserve
+callback identity and owned indexed results survive their source list. Packed byte lists use the existing 48-byte headers and
 backing-storage owners, including foreign views that detach on growth. Literals,
 empty constructors, length/capacity, indexed loads/stores and append pass three
 native pipelines and direct C/LLVM O0/O2 controls, with matching allocation counts.
 Nil append parameters retain entry ownership, and LLVM checks nil before loading
 list length. C pointer and tuple boundaries are supported; C records containing
-lists, managed elements and remaining collection operations stay rejected.
+lists, other managed elements and remaining collection operations stay rejected.
 
 Analysed imports preserve qualified call targets, nominal class identities and
 owning-module literal scalar globals. General module initialisation is pending.
