@@ -14,6 +14,8 @@ pass for the repaired cases. Basic/minimal freestanding LLVM arithmetic and
 object fixtures also verify and link against their diagnostic providers. Literal
 nil class arguments now use the C parameter's pointer type in LLVM; native ARM64
 and LLVM borrowed-result controls pass with zero leaks.
+Heap helper calls preserve promoted homes before overwriting ABI argument
+registers; native class-field execution and volatile-register clobber controls pass.
 Source functions shadowing basic/minimal provider names now use distinct
 `mehfn.main.*` symbols; independent LLVM AMD64/ARM64 controls verify them.
 
@@ -108,14 +110,22 @@ native pipelines and C/LLVM O0/O2. Reassigned borrowed parameters preserve the
 established entry-copy behaviour. Controls verify private layouts, padding,
 widened float32 storage, exact allocation/free sequences, poisoned frees and
 ordinary generated `main` programmes.
-Data-only records cross foreign C calls by value using the existing SysV
+Data records and records containing strong class references cross C by value
+using the existing SysV
 classification: private child pointers are converted to/from inline C fields.
 Controls cover GP/SSE/memory returns, exhausted argument registers, snapshots
 before later argument effects, copied borrowed C declarations and scalar results
-preserved across cleanup. The nested matrix runs eight cases over 32 seeds per
-pipeline. All 162 accepted record outputs and 24 additional object/image controls
-remain byte-identical. Managed/nullable/qualified fields, methods, manual ownership
-and public C record exports remain unsupported in this mode.
+preserved across cleanup. Records retain class handles on copy and release them
+before freeing their own storage. Temporary projections secure an independent
+owner, and C result fields adopt C-owned class references. Class pointers remain
+opaque even when their payload contains floating-point fields. Nested and
+class-field matrices each run eight cases over 32 seeds per pipeline; class
+controls cover built-in and replacement retain/release providers, immortal
+handles, sole-owner replacement and later-argument source mutation.
+All 162 accepted record outputs and 24 additional object/image controls remain
+byte-identical. Strings, collections, classes with managed fields, nullable plain
+fields, field ownership qualifiers, methods, manual ownership and public C record
+exports remain unsupported in this mode.
 
 
 Linux minimal process frames support larger scalar/owned-class homes,
