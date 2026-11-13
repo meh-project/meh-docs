@@ -153,8 +153,11 @@ Linux minimal multiple results support scalar lanes, data classes and plain
 records, including forwarding borrowed results from stable arguments. Packed
 assignments secure every owned lane before replacing destinations. C callers
 pass GP/SSE/memory tuple returns, inline records, mixed ownership and guarded
-17-byte results across all pipelines; C callees with multiple results remain
-explicitly rejected. Numeric widening and RHS snapshots pass native/LLVM
+17-byte results across all pipelines. C callees fill a trailing output buffer;
+native calls reconstruct inline nested records and secure borrowed class lanes
+before argument cleanup. Direct C controls pass all three pipelines and LLVM
+O0/O2 with exact allocation, aliasing and release checks. C tuple forwarding
+remains outstanding. Numeric widening and RHS snapshots pass native/LLVM
 controls, including narrow signed integers and the uint64-to-double boundary.
 
 
