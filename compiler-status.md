@@ -142,6 +142,13 @@ byte-identical. Strings, collections, remaining managed fields, nullable plain
 fields, field ownership qualifiers, methods, manual ownership and multiple
 results remain unsupported in this mode.
 
+Linux minimal source imports now use analysed qualified call targets and
+owning-module literal scalar globals. Transitive calls, colliding names, class
+identity, owned record copies and borrowed results pass all three native
+pipelines, C ownership providers and LLVM O0/O2 with exact allocation/cleanup
+controls. Ordinary imported programmes execute; general module initialisation
+and hosted provider linkage remain outstanding.
+
 
 Linux minimal process frames support larger scalar/owned-class homes,
 staged arguments and acyclic call chains using the process stack. Three native
