@@ -139,8 +139,8 @@ and replacement ownership providers, including nested owned/borrowed results,
 register exhaustion, narrow scalar boundaries and a guarded 17-byte result.
 All 162 accepted record outputs and 24 additional object/image controls remain
 byte-identical. Strings, collections, remaining managed fields, nullable plain
-fields, field ownership qualifiers, methods, manual ownership and multiple
-results remain unsupported in this mode.
+fields, field ownership qualifiers, methods and manual ownership remain
+unsupported in this mode.
 
 Linux minimal source imports now use analysed qualified call targets and
 owning-module literal scalar globals. Transitive calls, colliding names, class
@@ -148,6 +148,14 @@ identity, owned record copies and borrowed results pass all three native
 pipelines, C ownership providers and LLVM O0/O2 with exact allocation/cleanup
 controls. Ordinary imported programmes execute; general module initialisation
 and hosted provider linkage remain outstanding.
+
+Linux minimal multiple results support scalar lanes, data classes and plain
+records, including forwarding borrowed results from stable arguments. Packed
+assignments secure every owned lane before replacing destinations. C callers
+pass GP/SSE/memory tuple returns, inline records, mixed ownership and guarded
+17-byte results across all pipelines; C callees with multiple results remain
+explicitly rejected. Numeric widening and RHS snapshots pass native/LLVM
+controls, including narrow signed integers and the uint64-to-double boundary.
 
 
 Linux minimal process frames support larger scalar/owned-class homes,
