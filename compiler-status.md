@@ -14,6 +14,8 @@ pass for the repaired cases. Basic/minimal freestanding LLVM arithmetic and
 object fixtures also verify and link against their diagnostic providers. Literal
 nil class arguments now use the C parameter's pointer type in LLVM; native ARM64
 and LLVM borrowed-result controls pass with zero leaks.
+Source functions shadowing basic/minimal provider names now use distinct
+`mehfn.main.*` symbols; independent LLVM AMD64/ARM64 controls verify them.
 
 CRC primitives require integer operands. Native amd64 byte/word updates now
 pass the C oracle and LLVM O0/O2 controls, including widened intermediates.
@@ -41,12 +43,14 @@ comparison controls retain their previously accepted identities/transitions.
 Frozen bootstrap compatibility, the Darwin ARM64 normalised second/third
 compiler fixpoint and native mld's frozen image comparisons pass.
 
-The raw-callback slice (`9d9d97e`) adds native `CALLReg` encoding and
-`rawCallFn` in freestanding basic/minimal mode. C, Meh and assembly callbacks
-pass in all three pipelines and with the fresh third-generation compiler;
-LLVM O0/O2 controls pass too. Live integer/FP values, operand order, stack
-alignment and volatile-register clobbers are covered. Typed callable values
-and managed-runtime callback support remain separate work.
+Native `CALLReg` and `rawCallFn` support freestanding basic/minimal builds and
+Linux minimal programmes/objects. Three native pipelines and LLVM O0/O2 pass
+C, Meh and assembly callbacks, live integer/FP values, operand order, loops,
+alignment and volatile-register clobbers. Address-only local functions and their
+callees remain emitted under source module symbols; published library names stay
+intact. Qualified modules, repeated addresses, runtime-helper shadows, owned-class
+cleanup and failed-link publication controls pass. Typed callable values, closures
+and managed-runtime callback integration remain separate work.
 
 Scalar signatures can exceed eight parameters. Independent C and LLVM O0/O2
 controls pass for GP, FP and stack arguments in all three pipelines, including
@@ -152,6 +156,8 @@ runner. Also use `tests/toolchain/amd64_indirect_calls_test.sh` for callbacks an
 Use `AMD64_BITS_ARM_CONTROL=1` on Darwin ARM64 for the LLVM ARM controls, and
 `tests/toolchain/darwin_arm64_crc_wide_test.sh` for native ARM/C comparisons.
 `tests/toolchain/wasm_ir_test.sh` executes the maintained WASM frame contracts.
+Set `MEH_COMPILER` and run `sh tests/toolchain/minimal_runtime_test.sh symbols`
+for LLVM provider-name controls.
 The record script contains the maintained C/LLVM comparisons and unsupported
 shape controls. Use `scripts/selfhost-lib.sh` through the existing self-hosting
 gates for compiler fixpoints, and the release checklist for platform acceptance.
