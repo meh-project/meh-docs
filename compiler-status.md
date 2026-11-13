@@ -23,6 +23,9 @@ Owned field slots are cleared before teardown callbacks, with C/LLVM controls
 verifying child cleanup before parent storage is freed.
 LLVM now releases shared branch record slots and distinguishes frame storage
 from heap-owned minimal records during replacement, moves and cleanup.
+String slices hold their source through bound evaluation, including field
+replacement and suspended calls. ARM64/LLVM controls cover normal and cancelled
+slices, with implicit string cleanup preserved in manual functions.
 
 CRC primitives require integer operands. Native amd64 byte/word updates now
 pass the C oracle and LLVM O0/O2 controls, including widened intermediates.
@@ -135,11 +138,14 @@ remain outstanding.
 
 Hosted string objects support literals/constants, owned parameters/results,
 class/record fields, transfers, concatenation, comparison, length and byte
-indexing. Public C exports use managed string pointers; C externs receive byte
+indexing and copying slices. Local `+=` and `value = value + ...` chains consume
+the existing reference, preserving unique/shared string behaviour. Public C
+exports use managed string pointers; C externs receive byte
 buffers and their results are copied before argument cleanup. Null C results
 use the immortal empty string. Three native pipelines and LLVM O0/O2 pass
-ownership, poisoned-free, tuple and register-clobber controls. Append, slicing,
-conversions, mutable globals and minimal-runtime strings remain unfinished.
+ownership, poisoned-free, tuple and register-clobber controls. Field append,
+prepend, chained concatenation allocation parity, conversions, mutable globals
+and minimal-runtime strings remain unfinished.
 
 Analysed imports preserve qualified call targets, nominal class identities and
 owning-module literal scalar globals. General module initialisation is pending.
