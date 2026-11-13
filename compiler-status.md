@@ -17,6 +17,9 @@ and LLVM borrowed-result controls pass with zero leaks.
 Source functions shadowing basic/minimal provider names now use distinct
 `mehfn.main.*` symbols; independent LLVM AMD64/ARM64 controls verify them.
 
+LLVM now releases shared branch record slots and distinguishes frame storage
+from heap-owned minimal records during replacement, moves and cleanup.
+
 CRC primitives require integer operands. Native amd64 byte/word updates now
 pass the C oracle and LLVM O0/O2 controls, including widened intermediates.
 ARM native/LLVM lowering now preserves those intermediates too: for example,
@@ -30,8 +33,9 @@ remains a separate gate.
 
 ## Native amd64
 
-The native backend supports bounded scalar programmes and freestanding basic
-records, including nested private addresses, independent copies, owned results
+Native amd64 supports scalar programmes, freestanding basic records and Linux
+minimal scalar-field value records. Basic records include nested private addresses,
+independent copies, owned results
 and SysV foreign data-record calls. Private nested records use child pointers;
 C aggregates use their separate inline layout. Copying preserves null-child
 provenance and the validated ownership/alias rules.
@@ -94,6 +98,17 @@ class cleanup, bump/no-op-free allocation, byte routines, ELF mappings and fatal
 diagnostics. Pure Meh builds need an ELF linker and do not discover a C compiler.
 Hosted providers and imported module initialisation remain unfinished.
 
+Linux minimal value records keep fresh scalar-field constructors in the frame;
+copies, owning arguments and results use independent heap storage. Defaults,
+`share`/`move`, named borrowed results, replacement, equality/inequality (including
+NaN fields), temporary projections and structured cleanup pass across all three
+native pipelines and C/LLVM O0/O2. Controls verify field layout, padding, widened
+float32 storage, exact allocation/free counts, poisoned frees and generated `main`.
+Reassigned borrowed parameters preserve the established entry-copy behaviour.
+Nested/managed fields, methods, manual ownership and C by-value bridges remain
+unsupported in this mode.
+
+
 Linux minimal process frames support larger scalar/owned-class homes,
 staged arguments and acyclic call chains using the process stack. Three native
 pipelines and C/LLVM O0/O2 controls pass 31/63/64/65/96 mixed arguments in both
@@ -102,7 +117,6 @@ Large owned frames release all 192 tested allocations with SysV alignment intact
 Frames beyond the optimiser's 63-home mask stay in memory; no-globals controls
 pass too. Signed 32-bit instruction encodings and available process stack still
 bound storage. Recursive calls remain rejected pending runtime stack growth.
-
 
 Native raw lanes (`9811170`) cover all 64 single-result operations at
 8/16/32/64 bits: unary bit operations, wrapping and saturating arithmetic,
@@ -150,6 +164,7 @@ runner. Also use `tests/toolchain/amd64_indirect_calls_test.sh` for callbacks an
 `tests/toolchain/amd64_bits_test.sh` for integer/CRC primitives,
 `tests/toolchain/amd64_wide_arguments_test.sh` for scalar argument/stack boundaries,
 `tests/toolchain/amd64_heap_classes_test.sh` for minimal class ownership,
+`tests/toolchain/amd64_value_records_test.sh` for minimal record storage/lifetimes,
 `tests/toolchain/amd64_minimal_startup_test.sh` for Linux minimal startup,
 `tests/toolchain/amd64_process_frames_test.sh` for larger Linux process frames, and
 `tests/toolchain/amd64_division_test.sh` for checked arithmetic diagnostics.
