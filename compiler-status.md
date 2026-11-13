@@ -34,7 +34,7 @@ remains a separate gate.
 ## Native amd64
 
 Native amd64 supports scalar programmes, freestanding basic records and Linux
-minimal scalar-field value records. Basic records include nested private addresses,
+minimal value records with nested plain fields. Basic records include nested private addresses,
 independent copies, owned results
 and SysV foreign data-record calls. Private nested records use child pointers;
 C aggregates use their separate inline layout. Copying preserves null-child
@@ -99,21 +99,23 @@ diagnostics. Pure Meh builds need an ELF linker and do not discover a C compiler
 Hosted providers and imported module initialisation remain unfinished.
 
 Linux minimal value records keep fresh scalar-field constructors in the frame;
-copies, owning arguments and results use independent heap storage. Defaults,
+nested constructors and defaults own heap storage for their child records.
+Copies recurse and preserve null-child provenance. Defaults are allocated before
+explicit initialisers replace them, preserving the established lifetime behaviour.
 `share`/`move`, named borrowed results, replacement, equality/inequality (including
 NaN fields), temporary projections and structured cleanup pass across all three
-native pipelines and C/LLVM O0/O2. Controls verify field layout, padding, widened
-float32 storage, exact allocation/free counts, poisoned frees and generated `main`.
-Reassigned borrowed parameters preserve the established entry-copy behaviour.
-Scalar-field records also cross foreign C calls by value using the existing
-SysV classification. Three native pipelines with LLVM tools denied and direct
-C/LLVM O0/O2 controls cover GP/SSE/memory returns, exhausted argument registers,
-snapshots before later argument effects and copied borrowed C declarations.
-Each of 32 seeds verifies 40 heap blocks, 672 allocated bytes and exact release
-timing, including scalar results preserved across cleanup. All 162 accepted
-record outputs and 24 additional object/image controls remain byte-identical.
-Nested/managed fields, methods, manual ownership and public C record exports
-remain unsupported in this mode.
+native pipelines and C/LLVM O0/O2. Reassigned borrowed parameters preserve the
+established entry-copy behaviour. Controls verify private layouts, padding,
+widened float32 storage, exact allocation/free sequences, poisoned frees and
+ordinary generated `main` programmes.
+Data-only records cross foreign C calls by value using the existing SysV
+classification: private child pointers are converted to/from inline C fields.
+Controls cover GP/SSE/memory returns, exhausted argument registers, snapshots
+before later argument effects, copied borrowed C declarations and scalar results
+preserved across cleanup. The nested matrix runs eight cases over 32 seeds per
+pipeline. All 162 accepted record outputs and 24 additional object/image controls
+remain byte-identical. Managed/nullable/qualified fields, methods, manual ownership
+and public C record exports remain unsupported in this mode.
 
 
 Linux minimal process frames support larger scalar/owned-class homes,
