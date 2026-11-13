@@ -165,9 +165,15 @@ prefixes remain alive through later evaluation and cancellation. Scalar `.str()`
 conversions preserve signed/unsigned integer values, widened float storage and
 explicit binary32 rounding; floating formatter arguments use the SSE ABI.
 Boolean conversions use immortal literals and string identity conversions
-preserve ownership. Private concat-helper call allocation parity,
-error/byte-buffer/rune conversions, formatting, mutable globals and
-minimal-runtime strings remain unfinished.
+preserve ownership. Hosted errors use nullable managed string pointers:
+`error(text)` preserves identity and ownership, equality compares identity, and
+`.str()` maps nil to the immortal empty string. Fields, transfers, method
+arguments and scalar/tuple C boundaries pass three native pipelines and LLVM
+O0/O2 lifetime controls; null C error results remain nil. Literal nil C arguments
+now retain their declared error type in LLVM. Frozen-v3, Darwin fixpoint and
+accepted output hashes pass. C records containing errors remain rejected.
+Private concat-helper call allocation parity, byte-buffer/rune conversions,
+formatting, mutable globals and minimal-runtime strings remain unfinished.
 
 Analysed imports preserve qualified call targets, nominal class identities and
 owning-module literal scalar globals. General module initialisation is pending.
