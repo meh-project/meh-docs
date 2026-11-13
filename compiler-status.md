@@ -147,8 +147,12 @@ ownership, poisoned-free, tuple and register-clobber controls. String field
 `+=` captures class receivers once before the RHS and resolves replaced record
 children afterwards. Prepend preserves unique/shared ownership and headroom;
 eligible concatenation chains reuse their accumulator. Saved LLVM prepend
-prefixes remain alive through later evaluation and cancellation. Private
-concat-helper call allocation parity, conversions, mutable globals and
+prefixes remain alive through later evaluation and cancellation. Scalar `.str()`
+conversions preserve signed/unsigned integer values, widened float storage and
+explicit binary32 rounding; floating formatter arguments use the SSE ABI.
+Boolean conversions use immortal literals and string identity conversions
+preserve ownership. Private concat-helper call allocation parity,
+error/byte-buffer/rune conversions, formatting, mutable globals and
 minimal-runtime strings remain unfinished.
 
 Analysed imports preserve qualified call targets, nominal class identities and
