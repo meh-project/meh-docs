@@ -19,6 +19,8 @@ registers; native class-field execution and volatile-register clobber controls p
 Source functions shadowing basic/minimal provider names now use distinct
 `mehfn.main.*` symbols; independent LLVM AMD64/ARM64 controls verify them.
 
+Owned field slots are cleared before teardown callbacks, with C/LLVM controls
+verifying child cleanup before parent storage is freed.
 LLVM now releases shared branch record slots and distinguishes frame storage
 from heap-owned minimal records during replacement, moves and cleanup.
 
@@ -71,8 +73,17 @@ on returns, branch merges and loop exits. All three native pipelines pass
 independent C layout/lifetime controls with built-in and C replacement providers;
 LLVM O0/O2 controls pass. Non-zero allocation contents, temporary ownership,
 volatile-register clobbers, concurrent reference counts and nil-store diagnostic
-order/source locations are covered. Managed fields, methods, pools and hosted
-runtime integration remain unfinished.
+order/source locations are covered. Owned fields outside Linux minimal process
+frames, methods, pools and hosted runtime integration remain unfinished.
+
+Linux minimal classes also own class references and plain record fields when
+their cleanup type graph is acyclic. Class aliases retain object identity;
+record field copies are independent. Three native pipelines and C/LLVM O0/O2
+controls verify default allocation, replacement, temporary projections, borrowed
+and owned results, destructor order and volatile-register preservation. The same
+controls use built-in and replacement retain/release providers. Typed callback
+edges avoid false recursion in stack validation while preserving the provider
+ABI. Recursive cleanup types remain rejected pending runtime stack growth.
 
 Owned class arguments/results use SysV pointers without hidden record-result
 storage. Three native pipelines and LLVM O0/O2 pass direct C callers, nine-parameter
@@ -119,11 +130,11 @@ preserved across cleanup. Records retain class handles on copy and release them
 before freeing their own storage. Temporary projections secure an independent
 owner, and C result fields adopt C-owned class references. Class pointers remain
 opaque even when their payload contains floating-point fields. Nested and
-class-field matrices each run eight cases over 32 seeds per pipeline; class
+owned-field matrices each run eight cases over 32 seeds per pipeline; class
 controls cover built-in and replacement retain/release providers, immortal
 handles, sole-owner replacement and later-argument source mutation.
 All 162 accepted record outputs and 24 additional object/image controls remain
-byte-identical. Strings, collections, classes with managed fields, nullable plain
+byte-identical. Strings, collections, remaining managed fields, nullable plain
 fields, field ownership qualifiers, methods, manual ownership and public C record
 exports remain unsupported in this mode.
 
