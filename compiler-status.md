@@ -133,10 +133,14 @@ opaque even when their payload contains floating-point fields. Nested and
 owned-field matrices each run eight cases over 32 seeds per pipeline; class
 controls cover built-in and replacement retain/release providers, immortal
 handles, sole-owner replacement and later-argument source mutation.
+Public C record exports now use separate SysV wrappers while internal calls
+keep their pointer ABI. Direct C callers pass all three pipelines with built-in
+and replacement ownership providers, including nested owned/borrowed results,
+register exhaustion, narrow scalar boundaries and a guarded 17-byte result.
 All 162 accepted record outputs and 24 additional object/image controls remain
 byte-identical. Strings, collections, remaining managed fields, nullable plain
-fields, field ownership qualifiers, methods, manual ownership and public C record
-exports remain unsupported in this mode.
+fields, field ownership qualifiers, methods, manual ownership and multiple
+results remain unsupported in this mode.
 
 
 Linux minimal process frames support larger scalar/owned-class homes,
