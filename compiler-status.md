@@ -193,7 +193,9 @@ and tuple boundaries work; C records containing lists, recursive ownership
 graphs and remaining element types and collection operations stay rejected.
 
 Analysed imports preserve qualified call targets, nominal class identities and
-owning-module literal scalar globals. General module initialisation is pending.
+owning-module literal scalar globals. Numeric constants, enum members and rune
+literals retain analysed bindings and operand types, including unsigned arithmetic,
+narrow integers and widened float storage. General module initialisation is pending.
 Process frames support larger homes, staged arguments and acyclic call chains;
 signed 32-bit encodings and the available process stack bound storage. Recursive
 calls await runtime stack growth. Remaining collections and managed fields,
