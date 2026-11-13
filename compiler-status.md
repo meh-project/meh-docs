@@ -105,10 +105,14 @@ pipelines, including forwarding, nils, stack arguments and temporary field reads
 Discarded class parameters now have independent cleanup homes. Results borrowed
 without a named source and manual class ownership remain explicitly unsupported.
 Ordinary class methods capture and check the receiver before arguments, including
-imported nominal receivers. Scalar, owned, record and multiple results preserve
-cleanup; owned class-comparison temporaries are released and the left operand
-survives RHS evaluation. Initialisers/destructors and `borrow(self)` methods with
-later arguments remain unsupported.
+imported nominal receivers. Default class parameters borrow; default record
+parameters use caller-owned copies, while take-qualified records transfer once.
+Scalar, owned, record and multiple results preserve cleanup. Automatic,
+non-fallible initialisers run after allocation and field setup, preserving
+argument temporaries, mixed stack/register arguments and safe implicit defaults.
+Owned class-comparison temporaries are released and the left operand survives
+RHS evaluation. Manual/fallible initialisers, destructors and `borrow(self)`
+methods with later arguments remain unsupported.
 
 Linux amd64 minimal programmes can use a parameterless `main`: native startup
 aligns the process stack, calls it and exits with its result. Select
