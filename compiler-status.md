@@ -163,8 +163,7 @@ indexing and copying slices. Local `+=` and `value = value + ...` chains consume
 the existing reference, preserving unique/shared string behaviour. Public C
 exports use managed string pointers; C externs receive byte
 buffers and their results are copied before argument cleanup. Null C results
-use the immortal empty string. Three native pipelines and LLVM O0/O2 pass
-ownership, poisoned-free, tuple and register-clobber controls. String field
+use the immortal empty string. String field
 `+=` captures class receivers once before the RHS and resolves replaced record
 children afterwards. Prepend preserves unique/shared ownership and headroom;
 eligible concatenation chains reuse their accumulator. Saved LLVM prepend
@@ -174,18 +173,18 @@ explicit binary32 rounding; floating formatter arguments use the SSE ABI.
 Boolean conversions use immortal literals and string identity conversions
 preserve ownership. Hosted errors use nullable managed string pointers:
 `error(text)` preserves identity and ownership, equality compares identity, and
-`.str()` maps nil to the immortal empty string. Fields, transfers, method
-arguments and scalar/tuple C boundaries pass three native pipelines and LLVM
-O0/O2 lifetime controls; null C error results remain nil. Literal nil C arguments
-now retain their declared error type in LLVM. Frozen-v3, Darwin fixpoint and
-accepted output hashes pass. C records containing errors remain rejected.
-Private concat-helper call allocation parity, byte-buffer/rune conversions,
+`.str()` maps nil to the immortal empty string. Error fields, transfers, method
+arguments and scalar/tuple C boundaries preserve nil and declared types; C records
+containing errors remain rejected. `bytes(n)` creates zeroed buffers.
+`strbytes(text)` and `str(buffer)` create owned copies, preserving binary data
+and producing empty values for nil inputs. `str(buffer, start, count)` holds
+its buffer through bound evaluation and requires integer bounds.
+Private concat-helper call allocation parity, rune conversions,
 formatting, mutable globals and minimal-runtime strings remain unfinished.
 
 Hosted lists support scalars, strings, errors, classes, plain records and nested
 lists: constructors, length/capacity, indexed access, slicing, append, compound
-assignments
-and iteration. Records copy as values; reference elements retain their owners.
+assignments and iteration. Records copy as values; reference elements retain their owners.
 Iteration holds its source and element bindings through reassignment and loop
 transfers. Owned indexed results survive their source list. Typed release
 wrappers preserve callback identity. Packed byte lists keep 48-byte headers and
