@@ -243,6 +243,16 @@ interface-pair rollback at register exhaustion. Callable-valued captures, manage
 callback signatures, foreign C callable arguments/results and general recursive
 target graphs remain unsupported.
 
+Hosted Linux amd64 objects support ordinary owned class/list globals with absent
+or nil initialisers. Stores secure and publish the replacement before releasing
+the old owner; append holds the selected receiver through argument evaluation.
+Three native pipelines and C/LLVM O0/O2 controls cover cold state, C export
+lifetimes, aliases, shadowing, destructor re-entry, index/append side effects,
+iteration snapshots and byte/string/nested/record/class list cleanup. Managed
+global access in manual functions, nonliteral initialisers and remaining global
+types stay rejected. Provider ownership and automatic module startup remain
+separate gates.
+
 Linux amd64 still defaults to LLVM. Native heap/owned runtime values, general
 calls and stack handling, fresh runtime/stdlib providers and Linux compiler
 self-hosting remain incomplete. These bounded results do not establish full
