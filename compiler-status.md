@@ -188,8 +188,10 @@ value copies; reference elements retain their owners. Typed release wrappers
 preserve callback identity, and owned indexed results survive their source list.
 Packed byte lists use the existing 48-byte headers and backing-storage owners,
 including foreign views that detach on growth. Literals, empty constructors,
-length/capacity, indexed loads/stores and append pass three native pipelines and
-C/LLVM O0/O2 controls, including exactly-once class destruction. Packed byte
+length/capacity, indexed loads/stores, compound assignments and append pass three
+native pipelines and
+C/LLVM O0/O2 controls, including RHS growth/replacement, narrow wrapping, widened
+float32 storage and exactly-once class destruction. Packed byte
 controls also verify allocation counts. C pointer and tuple boundaries work;
 C records containing lists, recursive ownership graphs and remaining element
 types and collection operations stay rejected.
