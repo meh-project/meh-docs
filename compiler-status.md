@@ -233,6 +233,13 @@ compiler pass direct C and LLVM O0/O2 controls for values, source locations,
 operand order, alignment and stack bounds. Returning diagnostic providers halt.
 Hosted linkage remains unfinished; existing comparison and compiler gates pass.
 
+Hosted Linux amd64 object functions accept borrowed scalar callbacks using the
+public data/itab pair. All three pipelines pass direct C and LLVM O0/O2 controls
+for dispatch, forwarding, integer/FP register and stack boundaries, narrow C
+arguments/results, argument side effects and exact reference counts. Linux LLVM
+C exports now preserve SysV interface-pair rollback at register exhaustion.
+Owned function values, closures and managed callback signatures remain unfinished.
+
 Linux amd64 still defaults to LLVM. Native heap/owned runtime values, general
 calls and stack handling, fresh runtime/stdlib providers and Linux compiler
 self-hosting remain incomplete. These bounded results do not establish full
