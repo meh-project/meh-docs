@@ -143,9 +143,13 @@ the existing reference, preserving unique/shared string behaviour. Public C
 exports use managed string pointers; C externs receive byte
 buffers and their results are copied before argument cleanup. Null C results
 use the immortal empty string. Three native pipelines and LLVM O0/O2 pass
-ownership, poisoned-free, tuple and register-clobber controls. Field append,
-prepend, chained concatenation allocation parity, conversions, mutable globals
-and minimal-runtime strings remain unfinished.
+ownership, poisoned-free, tuple and register-clobber controls. String field
+`+=` captures class receivers once before the RHS and resolves replaced record
+children afterwards. Prepend preserves unique/shared ownership and headroom;
+eligible concatenation chains reuse their accumulator. Saved LLVM prepend
+prefixes remain alive through later evaluation and cancellation. Private
+concat-helper call allocation parity, conversions, mutable globals and
+minimal-runtime strings remain unfinished.
 
 Analysed imports preserve qualified call targets, nominal class identities and
 owning-module literal scalar globals. General module initialisation is pending.
