@@ -85,6 +85,13 @@ LLVM controls cover empty and UTF-8 arguments, independent snapshots, returned
 values and cleanup. Local, parameter, global, constant and function declarations
 retain their shadowing behaviour. Complete executable startup remains separate.
 
+Hosted formatting lowers `print`, `println`, `eprint`, `eprintln` and `format`
+through the existing renderer ABI. C and LLVM controls verify widened numeric
+values, late argument mutations, ownership and cancellation cleanup; all three
+native pipelines also execute against a fresh LLVM reference runtime. Frozen-v3,
+Darwin fixpoint and unchanged output/image gates pass. Fresh native formatting
+providers and complete executable startup remain outstanding.
+
 
 Freestanding minimal classes support scalar fields, widened numeric storage,
 local aliases, nil, `share`/`move`/`take`, field updates and automatic cleanup
