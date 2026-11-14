@@ -250,9 +250,12 @@ compiler pass direct C and LLVM O0/O2 controls for values, source locations,
 operand order, alignment and stack bounds. Returning diagnostic providers halt.
 Hosted linkage remains unfinished; existing comparison and compiler gates pass.
 
-Hosted Linux amd64 objects support borrowed and owned scalar callables, declared
-function references and closures capturing scalars/classes. The public data/itab
-pair, descriptors and allocation/lifetime behaviour match LLVM. Ordinary class
+Hosted Linux amd64 objects support borrowed and owned callables, declared
+function references and closures capturing scalars/classes. Managed callbacks
+carry strings, class/list/map/error handles and callable pairs, with owned
+reference results. Constructors preserve both lanes across register and stack
+boundaries. The public data/itab pair, descriptors and allocation/lifetime
+behaviour match LLVM. Ordinary class
 fields hold both words with eight-byte alignment, canonical nil defaults and
 replacement published before destructor re-entry. Temporary reads survive their
 receivers; teardown clears both words before releasing the old owner. Plain-record
@@ -260,9 +263,9 @@ callable fields remain rejected. All three
 pipelines pass direct C and LLVM O0/O2 controls for register/stack boundaries,
 narrow C arguments/results, moves, returned owners, capture mutation/shadowing,
 scope cleanup and exact reference counts. Linux LLVM C exports preserve SysV
-interface-pair rollback at register exhaustion. Callable-valued captures, managed
-callback signatures, foreign C callable arguments/results and general recursive
-target graphs remain unsupported.
+interface-pair rollback at register exhaustion. Callable-valued captures,
+borrowed or multiple callback results, plain-record callable boundaries, foreign
+C callable arguments/results and general recursive target graphs remain unsupported.
 
 Hosted Linux amd64 objects support maps with scalar/string keys and values:
 construction, sharing and transfers, private calls and C handle boundaries,
