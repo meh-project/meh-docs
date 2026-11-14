@@ -69,12 +69,14 @@ mixed eighteen-argument exports and private stack calls. Exported integer
 parameters retain the canonical 64-bit slots declared by generated C headers;
 booleans use C `_Bool`. Freestanding builds retain thirty-home frames and the
 248-byte conservative call-chain bound, including hidden result storage.
-Scalar-only hosted Linux objects support direct and mutual recursion with stack
-limit checks after argument capture. Active scalar frames survive repeated stack
-migration, including mixed GP/FP/stack arguments and integer address lookalikes.
-Three native pipelines pass independent C/assembly migration and LLVM numeric
-controls. Managed, addressable, large and foreign/indirect recursive frames remain
-rejected; minimal/freestanding recursion and full runtime integration stay open.
+Hosted Linux objects support direct and mutual recursion for scalar call graphs
+and flat borrowed-class reads. Precise frame roots cover parameter homes and live
+staged/stack arguments. Three native pipelines survive repeated stack migration;
+independent C/assembly and LLVM controls cover GP/FP/stack arguments, FP results,
+numeric address lookalikes, nil diagnostics and balanced roots. Disabling root
+registration fails the migration control. Owned, addressable, large and
+foreign/indirect recursive frames remain rejected; minimal/freestanding recursion
+and full runtime integration stay open.
 
 
 Freestanding minimal classes support scalar fields, widened numeric storage,
