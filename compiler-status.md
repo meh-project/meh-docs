@@ -60,8 +60,8 @@ C, Meh and assembly callbacks, live integer/FP values, operand order, loops,
 alignment and volatile-register clobbers. Address-only local functions and their
 callees remain emitted under source module symbols; published library names stay
 intact. Qualified modules, repeated addresses, runtime-helper shadows, owned-class
-cleanup and failed-link publication controls pass. Typed callable values, closures
-and managed-runtime callback integration remain separate work.
+cleanup and failed-link publication controls pass. Managed callback signatures
+and general coroutine integration remain separate work.
 
 Scalar signatures can exceed eight parameters. Independent C and LLVM O0/O2
 controls pass for GP, FP and stack arguments in all three pipelines, including
@@ -69,6 +69,13 @@ mixed eighteen-argument exports and private stack calls. Exported integer
 parameters retain the canonical 64-bit slots declared by generated C headers;
 booleans use C `_Bool`. Freestanding builds retain thirty-home frames and the
 248-byte conservative call-chain bound, including hidden result storage.
+Scalar-only hosted Linux objects support direct and mutual recursion with stack
+limit checks after argument capture. Active scalar frames survive repeated stack
+migration, including mixed GP/FP/stack arguments and integer address lookalikes.
+Three native pipelines pass independent C/assembly migration and LLVM numeric
+controls. Managed, addressable, large and foreign/indirect recursive frames remain
+rejected; minimal/freestanding recursion and full runtime integration stay open.
+
 
 Freestanding minimal classes support scalar fields, widened numeric storage,
 local aliases, nil, `share`/`move`/`take`, field updates and automatic cleanup
