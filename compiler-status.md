@@ -69,14 +69,21 @@ mixed eighteen-argument exports and private stack calls. Exported integer
 parameters retain the canonical 64-bit slots declared by generated C headers;
 booleans use C `_Bool`. Freestanding builds retain thirty-home frames and the
 248-byte conservative call-chain bound, including hidden result storage.
-Hosted Linux objects support direct and mutual recursion for scalar call graphs
-and flat borrowed-class reads. Precise frame roots cover parameter homes and live
-staged/stack arguments. Three native pipelines survive repeated stack migration;
-independent C/assembly and LLVM controls cover GP/FP/stack arguments, FP results,
-numeric address lookalikes, nil diagnostics and balanced roots. Disabling root
-registration fails the migration control. Owned, addressable, large and
-foreign/indirect recursive frames remain rejected; minimal/freestanding recursion
-and full runtime integration stay open.
+Hosted Linux objects support direct and mutual recursion for scalar call graphs,
+flat borrowed-class reads and bounded heap-only cleanup graphs. Precise frame
+roots cover borrowed parameter homes and live staged/stack arguments. Recursive
+class/list destruction, shared children and heap locals preserve lifetimes across
+repeated stack copies, using freshly native-compiled callbacks with an explicit
+frame contract. C/assembly and LLVM controls cover numeric address lookalikes,
+GP/FP/stack arguments, diagnostics and balanced ownership; missing roots or an
+incompatible callback provider fail explicitly. Managed arguments/results,
+addressable, large and foreign/indirect recursive frames remain rejected;
+minimal/freestanding recursion and full coroutine/runtime integration stay open.
+
+Hosted `argv` reads use the runtime's fresh managed-list conversion. Native and
+LLVM controls cover empty and UTF-8 arguments, independent snapshots, returned
+values and cleanup. Local, parameter, global, constant and function declarations
+retain their shadowing behaviour. Complete executable startup remains separate.
 
 
 Freestanding minimal classes support scalar fields, widened numeric storage,
