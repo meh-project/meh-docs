@@ -248,17 +248,26 @@ construction, sharing and transfers, private calls and C handle boundaries,
 lookup with a found flag, stores, deletion, length, cleanup and iteration.
 Iteration retains its receiver and gives string entries ordinary body-scope
 ownership, including deletion, receiver replacement and early exits. Compound
-map stores and remaining entry families stay unsupported.
+map stores and remaining entry families stay unsupported. Classes and plain records
+can own these maps, and lists can contain them. Record copies share map handles;
+field replacement publishes the new handle before releasing the old one and
+refreshes nested storage after RHS callbacks. C records containing maps remain
+rejected.
 
-Ordinary owned class/list/map/callable globals support absent or nil initialisers;
-string globals support static initialisers and errors default to nil. Stores
-secure and publish replacements before releasing old owners, including both
-callable words before destructor re-entry. List append holds its selected
-receiver through argument evaluation. Three native pipelines and direct
-C/LLVM O0/O2 controls validate ownership, allocation behaviour and runtime layouts.
-Managed global access in manual functions, nonliteral initialisers and remaining
-global types stay rejected. Provider ownership and automatic module startup
-remain separate gates.
+Ordinary owned class/list/map/callable globals support absent, nil and supported
+constructor/call initialisers; string globals support static initialisers and
+errors default to nil. ELF objects root a declaration-ordered initialiser in
+`.init_array`. Omitted class defaults retain their analysed type and follow the
+existing parameterless, nonfallible constructor policy. Stores secure and publish
+replacements before releasing old owners, including both callable words before
+destructor re-entry. List append holds its selected receiver through argument
+evaluation. Three native pipelines and direct C/LLVM O0/O2 controls validate
+ownership, allocation behaviour, runtime layouts and startup metadata. Frozen-v3
+compatibility, the Darwin normalised compiler fixpoint, native mld references,
+105 accepted outputs and 162 record hashes pass. Managed global access in manual
+functions, nonstatic string initialisers and remaining global types stay rejected.
+Provider ownership, imported-module initialisation and full hosted startup remain
+separate gates.
 
 Linux amd64 still defaults to LLVM. Native heap/owned runtime values, general
 calls and stack handling, fresh runtime/stdlib providers and Linux compiler
