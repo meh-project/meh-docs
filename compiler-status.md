@@ -250,13 +250,15 @@ Iteration retains its receiver and gives string entries ordinary body-scope
 ownership, including deletion, receiver replacement and early exits. Compound
 map stores and remaining entry families stay unsupported.
 
-Ordinary owned class/list/map globals support absent or nil initialisers. Stores
-secure and publish replacements before releasing old owners; list append holds
-its selected receiver through argument evaluation. Three native pipelines and
-direct C/LLVM O0/O2 controls validate ownership and runtime layouts. Managed
-global access in manual functions, nonliteral initialisers and remaining global
-types stay rejected. Provider ownership and automatic module startup remain
-separate gates.
+Ordinary owned class/list/map/callable globals support absent or nil initialisers;
+string globals support static initialisers and errors default to nil. Stores
+secure and publish replacements before releasing old owners, including both
+callable words before destructor re-entry. List append holds its selected
+receiver through argument evaluation. Three native pipelines and direct
+C/LLVM O0/O2 controls validate ownership, allocation behaviour and runtime layouts.
+Managed global access in manual functions, nonliteral initialisers and remaining
+global types stay rejected. Provider ownership and automatic module startup
+remain separate gates.
 
 Linux amd64 still defaults to LLVM. Native heap/owned runtime values, general
 calls and stack handling, fresh runtime/stdlib providers and Linux compiler
