@@ -125,6 +125,12 @@ secured before that hold expires. Scalar and mixed tuple forwarding and discards
 pass native/C/LLVM lifetime controls. LLVM restores the original single-result
 borrow when forwarding and retains borrowed error tuple lanes. Recursive cleanup
 graphs still require stack-growth support.
+Hosted class fields support weak class references: stores borrow their targets,
+reads can acquire strong owners, and target destruction zeros tracked slots.
+Owners unregister slots before freeing storage; user destructors still see live
+fields. Self and mutual weak links, replacement and temporary/indexed receivers
+pass C/LLVM lifetime controls. Weak plain-record and interface fields stay rejected.
+
 
 Linux amd64 minimal programmes can use a parameterless `main`: native startup
 aligns the process stack, calls it and exits with its result. Select
@@ -187,7 +193,9 @@ lists: constructors, length/capacity, indexed access, slicing, append, compound
 assignments and iteration. Records copy as values; reference elements retain their owners.
 Iteration holds its source and element bindings through reassignment and loop
 transfers. Owned indexed results survive their source list. Typed release
-wrappers preserve callback identity. Packed byte lists keep 48-byte headers and
+wrappers preserve callback identity. Word-list literals now use normal growth,
+matching LLVM capacity and allocation behaviour; packed `list(...)` construction
+keeps its exact-sized buffer. Packed byte lists keep 48-byte headers and
 backing-storage owners, including foreign views that detach on growth. C pointer
 and tuple boundaries work; C records containing lists, recursive ownership
 graphs and remaining element types and collection operations stay rejected.
@@ -235,7 +243,11 @@ Hosted linkage remains unfinished; existing comparison and compiler gates pass.
 
 Hosted Linux amd64 objects support borrowed and owned scalar callables, declared
 function references and closures capturing scalars/classes. The public data/itab
-pair, descriptors and allocation/lifetime behaviour match LLVM. All three
+pair, descriptors and allocation/lifetime behaviour match LLVM. Ordinary class
+fields hold both words with eight-byte alignment, canonical nil defaults and
+replacement published before destructor re-entry. Temporary reads survive their
+receivers; teardown clears both words before releasing the old owner. Plain-record
+callable fields remain rejected. All three
 pipelines pass direct C and LLVM O0/O2 controls for register/stack boundaries,
 narrow C arguments/results, moves, returned owners, capture mutation/shadowing,
 scope cleanup and exact reference counts. Linux LLVM C exports preserve SysV
