@@ -53,7 +53,17 @@ OutputDir declares the directory for the Meh runtime and standard-library
 images a plan generates. Each selected target builds its images into its
 own platform and architecture subdirectory of it, so cross builds cannot
 overwrite one another.
-### Source(BuildTarget, path:string) BuildTarget
+### Source(BuildTarget, path:string, paths:...string) BuildTarget
+Source adds files to this target. Pass several paths in one call or call
+Source again. Relative paths start at the mehkfile directory. A directory
+selects its immediate Meh and C-family sources. A pattern such as
+`src/*.meh` selects matching files, with platform-specific Meh files
+filtered for the selected target. `*` matches within a path component and
+`**` has no recursive meaning. A pattern with no eligible matches is an
+error. Overlapping selections include each file once.
+
+A target adds dependencies through its source directives, such as
+`@inc` and `@impl`. Other files beside the declared sources are excluded.
 ### CompileFlags(BuildTarget, policy:string, flags:string)
 ### LinkFlags(BuildTarget, policy:string, flags:string)
 ### Optimisation(BuildTarget, policy:string, level:string)

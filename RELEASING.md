@@ -89,7 +89,7 @@ to the [installation guide](../meh/docs/installation.md#release-packages).
   `## vX.Y.Z` sections; do not create separate patch files. Keep features through
   v0.74.2 in [historical.md](changelog/historical.md), without old bug inventories.
   Current notes:
-  [v0.76.0](changelog/v0.76.0.md).
+  [v0.78.0](changelog/v0.78.0.md).
 - Use the [release-note helper](README.md#release-note-helper) when concatenating
   history. Its directory argument overrides `MEH_DOCS_ROOT`, then checkout-local
   `changelog` is the fallback.
