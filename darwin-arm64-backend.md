@@ -3,8 +3,9 @@
 Darwin/arm64 targets use direct native object generation by default, including
 explicit cross-build targets. Structured instructions, data, labels and
 references feed the Mach-O writer without an LLVM MC or assembly-text
-intermediate. Other targets use LLVM by default. Set `MEH_BACKEND=llvm` to
-select LLVM explicitly; empty or unset selects the target default. Unknown
+intermediate. Linux ARM64, FreeBSD ARM64 and Ennui also default to native
+code generation. Set `MEH_BACKEND=llvm` to select LLVM explicitly. An empty
+or unset value selects the target default. Unknown
 selectors, including the obsolete `darwin-arm64` value, are errors. Missing
 required tools fail the build without an automatic fallback.
 

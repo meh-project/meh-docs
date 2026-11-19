@@ -12,9 +12,10 @@ operator decisions; building packages does not authorise either action.
   the highest version tag with `-dirty`, or `dev-dirty` without tags. This identity
   also appears in `build.Version()`; no installed VERSION file is used.
 - Follow [installation and toolchain requirements](../meh/docs/installation.md#toolchain-prerequisites).
-  Use matching compiler, runtime and standard-library inputs. Darwin/arm64 primary
-  objects use native emission by default; other targets use LLVM, and
-  `MEH_BACKEND=llvm` remains explicit. Dependencies may still require LLVM.
+  Use matching compiler, runtime and standard-library inputs. ARM64 targets on
+  Darwin, Linux, FreeBSD and Ennui default to native code generation. Select
+  `MEH_BACKEND=llvm` for the LLVM path. Hosted ELF builds use target C and
+  linker tools.
 - Provide sibling meh-bootstrap and meh-tests checkouts. Export `MEH_TEST_ROOT`
   (normally `$PWD/../meh-tests`) and `MEH_COMPILER_ROOT` if the compiler lives
   elsewhere. Build fresh bootstrap and self-hosted compilers before acceptance.
