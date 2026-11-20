@@ -48,7 +48,7 @@ builds. Linux amd64 still defaults to LLVM.
 | --- | --- | --- |
 | CPU lowering | Scalar arithmetic, raw/checked integer lanes, byte/raw-memory operations and nested plain records. | Remaining instruction families and general value layouts. |
 | Ownership | Automatic lifetimes for supported classes, records, collections, globals and closures, including weak class fields. | Manual object ownership, remaining managed fields and general module initialisation. |
-| Calls | Supported SysV scalar, record and handle boundaries, including borrowed and owned managed callbacks. | General aggregate and callable ABI combinations and recursive target graphs. |
+| Calls | Supported SysV scalar, record and handle boundaries, including borrowed and owned managed callbacks. Hosted macOS and Linux builds accept declared C sources. | General aggregate and callable ABI combinations and recursive target graphs. |
 | Hosted runtime | Embedded runtime and stdlib on macOS and Linux, with coroutine and channel support for accepted layouts. Both targets can also link to a matching native shared runtime with an embedded stdlib. | Native shared stdlib and wider runtime coverage. |
 | Targets | macOS and Linux hosted executables, Linux minimal executables, freestanding emission and scalar BSD objects. | Wider platform and runtime acceptance. |
 
