@@ -40,30 +40,32 @@ remains a separate gate.
 
 ## Native amd64
 
-Native amd64 remains a development backend. Linux amd64 still defaults to LLVM;
-complete native programmes, providers and compiler self-hosting are not yet accepted.
+Native amd64 is available as a development backend. Select it explicitly with
+`MEH_BACKEND=amd64-native` and use `MEH_AMD64_CALLABLE_ABI=checked` for hosted
+builds. Linux amd64 still defaults to LLVM.
 
 | Area | Available | Remaining |
 | --- | --- | --- |
 | CPU lowering | Scalar arithmetic, raw/checked integer lanes, byte/raw-memory operations and nested plain records. | Remaining instruction families and general value layouts. |
-| Ownership | Automatic lifetimes for supported classes, records, collections, globals and closures; weak class fields. | Manual object ownership, remaining managed fields and general module initialisation. |
-| Calls | Supported SysV scalar, record and handle boundaries; borrowed/owned managed callbacks. | General aggregate/callable ABI combinations and recursive target graphs. |
-| Runtime objects | Hosted strings/errors, supported lists/maps, `argv` and formatting. | Fresh native runtime/stdlib providers, full hosted startup and coroutine/channel integration. |
-| Recursion | Bounded scalar, borrowed-class and heap-cleanup recursion with precise roots. | General managed, aggregate and indirect frames, suspension and cancellation. |
-| Targets | Linux scalar/minimal executables and hosted objects; freestanding emission and scalar Darwin/BSD objects. | Full Linux amd64 self-hosting and wider native platform/runtime acceptance. |
+| Ownership | Automatic lifetimes for supported classes, records, collections, globals and closures, including weak class fields. | Manual object ownership, remaining managed fields and general module initialisation. |
+| Calls | Supported SysV scalar, record and handle boundaries, including borrowed and owned managed callbacks. | General aggregate and callable ABI combinations and recursive target graphs. |
+| Hosted runtime | Embedded runtime and stdlib on macOS and Linux, with coroutine and channel support for accepted layouts. Linux can also link to a matching native shared runtime with an embedded stdlib. | Native shared stdlib, shared runtime on macOS and wider runtime coverage. |
+| Targets | macOS and Linux hosted executables, Linux minimal executables, freestanding emission and scalar BSD objects. | Wider platform and runtime acceptance. |
 
-Hosted Linux client objects use `MEH_BACKEND=amd64-native`,
-`MEH_BACKEND_OBJECT_ONLY=1` and `--runtime full`, with matching external runtime
-providers. Linux minimal executables use `--runtime minimal` and a linker script
-that supplies the heap bounds. These modes do not establish full hosted support.
-Unsupported combinations remain explicitly rejected. Public C layouts stay
-separate from private record representations.
+Use `--static-runtime --static-stdlib` to embed both providers in a hosted build.
+On Linux, use `--static-stdlib` with the external runtime policy for shared
+runtime linkage. Release builds use `--runtime auto`. Use `--runtime full`
+when runtime diagnostics such as leak reporting are needed. Unsupported
+combinations are rejected during the build.
+Linux also supports hosted client objects with `MEH_BACKEND_OBJECT_ONLY=1`
+and `--runtime full`, and minimal executables with `--runtime minimal` and a
+linker script that supplies the heap bounds.
 
-Acceptance uses independent C/assembly and LLVM semantic controls across the
-native pipelines, frozen-v3 compatibility, Darwin ARM64 compiler fixpoints and
-native-mld/output comparisons. Linux independence still requires fresh native
-providers and three compiler generations with LLVM code-generation tools denied
-and matching second/third outputs. Performance parity and 2 GB builds remain open.
+Native builds of the compiler run on macOS amd64 via Rosetta and on Linux
+amd64. Acceptance for switching the default still requires a current Linux
+compiler fixpoint with fresh native runtime and stdlib providers, LLVM
+code-generation tools denied, and execution of the resulting compiler and
+its output on the target. Performance parity and 2 GB builds remain open.
 
 ## Open acceptance gates
 
