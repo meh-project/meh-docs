@@ -64,5 +64,6 @@ The validator and ABI definition SHA-256 digests were:
 b5c96fc8346abc5da49466ab25a023646bd05223691eb820122210309a037b63  abi/contract.meh
 ```
 
-This is functional integration evidence, not physical Pi performance or a
-complete managed-runtime gate. Compiler/assembler POOKA output is separate work.
+These October checks covered functional integration of the original linker.
+The current [Ennui userspace build guide](../../ennui/README.md) describes
+native compiler object generation and SDK linking.

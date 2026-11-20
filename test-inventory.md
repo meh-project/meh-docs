@@ -25,7 +25,7 @@ and compilation; retain distinct runtime rows and expected rejections.
 | Build/cache logic | `tests/toolchain/cache_transitive_test.sh`, `darwin_arm64_runtime_cache_test.sh`, `darwin_arm64_runtime_pipeline_cache_test.sh` | Cold/hit/edit for imported Meh and external C/assembly; concurrent publication, output reuse and pipeline/policy switching |
 | Cache clearing and clean | `tests/toolchain/cache_library_clear_test.sh`, `runtime_provider_clean_test.sh` | Generated library caches and records removed; installed providers, unrelated entries, user files and external symlink targets preserved |
 | Documentation APIs | `tests/toolchain/docs_api_test.sh` | Native and LLVM extraction, Markdown/JSON generation, unreadable-input failure and leak checks |
-| Ennui output | `tests/toolchain/ennui_pooka_test.sh`, `tests/pooka/run.sh` | Independent relocations/header checks, variant ranges, ENCL revisions, page/alignment/overflow, DATA/BSS, SDK parity and meaningful return values |
+| Ennui output | `tests/toolchain/arm64_native_freestanding_test.sh`, `tests/toolchain/ennui_pooka_test.sh`, `tests/pooka/run.sh` | Multi-result calls, foreign veneers, managed ownership, direct and separately linked ENCL, deterministic output and failed-link preservation |
 | Installation/project layout | Existing package-layout and declarative-project families | `mld` presence/execution, compiler-directory entry, multiple targets and reject-before-overwriting output |
 
 Run affected direct and LLVM semantic tests first. For code generation, preserve

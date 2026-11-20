@@ -55,11 +55,13 @@ mld --format encl3 --build-id example --entry mehfn.Entry --abi 2 -o entry.encl 
 
 Omit `--format pooka` to emit revision 3 ENCL directly through the same linker.
 To reproduce that output with `mld`, use `--format encl3 --build-id ID`, where ID
-is the hexadecimal SHA-256 of the compiler-produced POOKA object. The compiler
-uses LLVM to produce a temporary instruction object; conversion to POOKA and
-ENCL linking are internal. This dependency-free path adds no startup wrapper,
-runtime or ABI implementation. Compiler-produced ENCL retains minimum ABI 2
-metadata. Debug information and native assembly assets are currently rejected.
+is the hexadecimal SHA-256 of the compiler-produced POOKA object.
+Native ARM64 generates the instruction object by default. Set
+`MEH_BACKEND=llvm` to select LLVM explicitly. Both paths convert the object to
+POOKA and link ENCL internally. Supply SDK startup and foreign objects when
+building a programme that depends on them. Direct compiler-produced ENCL
+retains minimum ABI 2 metadata. The compiler rejects debug information and
+native assembly assets on this path.
 
 Inputs may use any of the three POOKA layouts. Local, global and weak symbols
 are resolved deterministically. Existing output files are rejected.
