@@ -65,6 +65,10 @@ SDK objects can also be supplied to `mld`. Assembly relocations must fit
 the POOKA vocabulary. Direct compiler-produced ENCL retains minimum ABI 2
 metadata. Debug information is unavailable for these formats.
 
+In a `mehkfile`, use `k.Kernel("", "_start", "pooka")` to select
+`ennui/arm64` and emit a relocatable `.pook` file. The empty argument
+leaves final memory placement and boot image production to the linker.
+
 Inputs may use any of the three POOKA layouts. Local, global and weak symbols
 are resolved deterministically. Existing output files are rejected.
 
