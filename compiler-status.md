@@ -62,10 +62,13 @@ and `--runtime full`, and minimal executables with `--runtime minimal` and a
 linker script that supplies the heap bounds.
 
 Native builds of the compiler run on macOS amd64 via Rosetta and on Linux
-amd64. Acceptance for switching the default still requires a current Linux
-compiler fixpoint with fresh native runtime and stdlib providers, LLVM
-code-generation tools denied, and execution of the resulting compiler and
-its output on the target. Performance parity and 2 GB builds remain open.
+amd64. With embedded providers and LLVM code-generation tools blocked, the
+second and third compiler generations matched byte for byte on Linux amd64.
+The final compiler built and ran a hosted programme on the same machine.
+
+Switching the default requires the same Linux self-hosting check with fresh
+native shared runtime and stdlib providers. Performance parity and 2 GB
+builds remain open.
 
 ## Open acceptance gates
 
