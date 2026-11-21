@@ -51,6 +51,7 @@ builds. Both macOS and Linux amd64 default to LLVM.
 | Calls | Supported SysV scalar, record and handle boundaries, including borrowed and owned managed callbacks. Hosted macOS and Linux builds accept declared C sources. | General aggregate and callable ABI combinations and recursive target graphs. |
 | Hosted runtime | Embedded and shared runtime and standard-library providers on macOS and Linux, with coroutine and channel support for accepted layouts. | Shared-provider compiler self-hosting and wider runtime coverage. |
 | Targets | macOS and Linux hosted executables, Linux minimal executables, freestanding emission and scalar BSD objects. | Wider platform and runtime acceptance. |
+| Build tools | Native assembly sidecars, source breakpoints and unwind tables for hosted macOS and Linux. macOS emits dSYM bundles. | Hosted sanitiser support. |
 
 Use `--static-runtime --static-stdlib` to embed both providers in a hosted build.
 Use `--shared-runtime external` to link both native shared providers. Native
@@ -79,7 +80,8 @@ The native ARM64 shared runtime and standard library have passed hosted
 execution on macOS and Linux. The macOS suite checks ownership, cancellation,
 provider cache reuse and ABI rejection. Linux runs under QEMU and also checks
 four-worker scheduling, static runtime archive reuse and calls from C into a
-native archive. Hosted ownership fixtures run on all four native targets and
+native archive. Hosted ARM64 executables have source-line and unwind information
+on both platforms. Hosted ownership fixtures run on all four native targets and
 exercise cancellation during argument and expression evaluation, return value
 evaluation, deferred cleanup and destruction. Linux amd64 tests with a shared
 runtime cover two, four and ten workers.
