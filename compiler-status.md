@@ -65,8 +65,10 @@ and `--runtime full`, and minimal executables with `--runtime minimal` and a
 linker script that supplies the heap bounds.
 Use `--runtime none` to build native static libraries for scalar C callers and
 shared libraries for scalar C and Meh callers on macOS and Linux amd64.
-Libraries that use the same external runtime as their Meh caller can pass and
-return managed strings, including calls made by coroutines.
+Libraries that share an external runtime with their Meh caller can pass and
+return managed strings and opaque class handles, including calls made by
+coroutines. The provider destroys an opaque class when its last reference is
+released. Declare that class with an empty body in the consumer.
 
 Native builds of the compiler run on macOS amd64 via Rosetta and on Linux
 amd64. For runtime ABI 6, the second and third native compiler generations
