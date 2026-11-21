@@ -63,6 +63,8 @@ combinations are rejected during the build.
 Linux also supports hosted client objects with `MEH_BACKEND_OBJECT_ONLY=1`
 and `--runtime full`, and minimal executables with `--runtime minimal` and a
 linker script that supplies the heap bounds.
+Use `--runtime none` to build native static libraries for scalar C callers
+on macOS and Linux amd64.
 
 Native builds of the compiler run on macOS amd64 via Rosetta and on Linux
 amd64. For runtime ABI 6, the second and third native compiler generations
@@ -81,7 +83,7 @@ execution on macOS and Linux. The macOS suite checks ownership, cancellation,
 provider cache reuse and ABI rejection. Linux runs under QEMU and also checks
 four-worker scheduling, static runtime archive reuse and calls from C into a
 native archive. Hosted ARM64 executables have source-line and unwind information
-on both platforms. Hosted ownership fixtures run on all four native targets and
+and native assembly sidecars on both platforms. Hosted ownership fixtures run on all four native targets and
 exercise cancellation during argument and expression evaluation, return value
 evaluation, deferred cleanup and destruction. Linux amd64 tests with a shared
 runtime cover two, four and ten workers.
