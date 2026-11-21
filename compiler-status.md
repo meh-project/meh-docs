@@ -62,9 +62,10 @@ and `--runtime full`, and minimal executables with `--runtime minimal` and a
 linker script that supplies the heap bounds.
 
 Native builds of the compiler run on macOS amd64 via Rosetta and on Linux
-amd64. With embedded providers and LLVM code-generation tools blocked, the
-second and third compiler generations matched byte for byte on Linux amd64.
-The final compiler built and ran a hosted programme on the same machine.
+amd64. For runtime ABI 6, the second and third native compiler generations
+matched byte for byte on a Linux amd64 host with embedded providers and LLVM
+code-generation tools blocked. The third generation built and ran a hosted
+programme on the same machine.
 
 Switching the default requires the same Linux self-hosting check with fresh
 native shared runtime and stdlib providers. Performance parity and 2 GB
