@@ -58,10 +58,12 @@ To reproduce that output with `mld`, use `--format encl3 --build-id ID`, where I
 is the hexadecimal SHA-256 of the compiler-produced POOKA object.
 Native ARM64 generates the instruction object by default. Set
 `MEH_BACKEND=llvm` to select LLVM explicitly. Both paths convert the object to
-POOKA and link ENCL internally. Supply SDK startup and foreign objects when
-building a programme that depends on them. Direct compiler-produced ENCL
-retains minimum ABI 2 metadata. The compiler rejects debug information and
-native assembly assets on this path.
+POOKA and link ENCL internally. Assembly assets selected for the target are
+assembled with the selected CPU and included in the POOKA object. Use
+`--entry` to select a global entry defined by Meh or assembly. Standalone
+SDK objects can also be supplied to `mld`. Assembly relocations must fit
+the POOKA vocabulary. Direct compiler-produced ENCL retains minimum ABI 2
+metadata. Debug information is unavailable for these formats.
 
 Inputs may use any of the three POOKA layouts. Local, global and weak symbols
 are resolved deterministically. Existing output files are rejected.
