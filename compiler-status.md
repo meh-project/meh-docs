@@ -51,7 +51,7 @@ builds. Both macOS and Linux amd64 default to LLVM.
 | Calls | Supported SysV scalar, record and handle boundaries, including borrowed and owned managed callbacks. Hosted macOS and Linux builds accept declared C sources. | General aggregate and callable ABI combinations and recursive target graphs. |
 | Hosted runtime | Embedded and shared runtime and standard-library providers on macOS and Linux, with coroutine and channel support for accepted layouts. | Shared-provider compiler self-hosting and wider runtime coverage. |
 | Targets | macOS and Linux hosted executables, Linux minimal executables, freestanding emission and scalar BSD objects. | Wider platform and runtime acceptance. |
-| Build tools | Native assembly sidecars, source breakpoints and unwind tables for hosted macOS and Linux. macOS emits dSYM bundles. | Hosted sanitiser support. |
+| Build tools | Native assembly sidecars, source breakpoints and unwind tables for hosted macOS and Linux. macOS emits dSYM bundles. Hosted signed integer overflow checks with `--sanitize=undefined`. | Other hosted sanitiser coverage. |
 
 Use `--static-runtime --static-stdlib` to embed both providers in a hosted build.
 Use `--shared-runtime external` to link both native shared providers. Native
@@ -65,6 +65,8 @@ and `--runtime full`, and minimal executables with `--runtime minimal` and a
 linker script that supplies the heap bounds.
 Use `--runtime none` to build native static libraries for scalar C callers and
 shared libraries for scalar C and Meh callers on macOS and Linux amd64.
+Libraries that use the same external runtime as their Meh caller can pass and
+return managed strings, including calls made by coroutines.
 
 Native builds of the compiler run on macOS amd64 via Rosetta and on Linux
 amd64. For runtime ABI 6, the second and third native compiler generations
