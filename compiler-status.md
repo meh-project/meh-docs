@@ -87,9 +87,9 @@ execution on macOS and Linux. The macOS suite checks ownership, cancellation,
 provider cache reuse and ABI rejection. Linux runs under QEMU and also checks
 four-worker scheduling, static runtime archive reuse and calls from C into a
 native archive. Hosted ARM64 executables have source-line and unwind information
-and native assembly sidecars on both platforms. Signed overflow checks run on
-macOS and Linux ARM64. Opaque class handles passed through a shared library use
-provider-side destruction on both architectures. Hosted ownership fixtures run on all four native targets and
+and native assembly sidecars on both platforms. Signed overflow checks and
+AddressSanitizer libc interception run on macOS and Linux ARM64. Opaque class
+handles passed through a shared library use provider-side destruction. Hosted ownership fixtures run on all four native targets and
 exercise cancellation during argument and expression evaluation, return value
 evaluation, deferred cleanup and destruction. Linux amd64 tests with a shared
 runtime cover two, four and ten workers.
