@@ -76,11 +76,14 @@ The native ARM64 shared runtime and standard library have passed hosted
 execution on macOS and Linux. The macOS suite checks ownership, cancellation,
 provider cache reuse and ABI rejection. Linux runs under QEMU and also checks
 four-worker scheduling, static runtime archive reuse and calls from C into a
-native archive.
+native archive. Hosted ownership fixtures run on all four macOS and Linux
+architectures and exercise cancellation during argument evaluation, return
+value evaluation and deferred cleanup. Explicit native Linux amd64 tests with
+a shared runtime cover two, four and ten workers.
 
 ARM64's full LLVM call-contract optimisation exceeded its existing timeout;
-that is not a functional pass. Linux coroutine worker-count coverage, provider
-cache/invalidation and isolated installation, full WASI execution, the supported-host
+that is not a functional pass. Broader Linux scheduler coverage, provider cache
+invalidation and isolated installation, full WASI execution, the supported-host
 matrix and the constrained 2 GB cold build remain outstanding. Missing hosts
 and failed/timed-out harnesses remain explicit gaps.
 
