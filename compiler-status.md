@@ -42,7 +42,7 @@ remains a separate gate.
 
 Native amd64 is available as a development backend. Select it explicitly with
 `MEH_BACKEND=amd64-native` and use `MEH_AMD64_CALLABLE_ABI=checked` for hosted
-builds. Linux amd64 still defaults to LLVM.
+builds. Both macOS and Linux amd64 default to LLVM.
 
 | Area | Available | Remaining |
 | --- | --- | --- |
@@ -71,6 +71,11 @@ native shared runtime and stdlib providers. Performance parity and 2 GB
 builds remain open.
 
 ## Open acceptance gates
+
+The native ARM64 shared runtime and standard library have passed hosted
+execution on macOS and Linux. The macOS suite checks ownership, cancellation,
+provider cache reuse and ABI rejection. Linux runs under QEMU and also checks
+static runtime archive reuse and calls from C into a native archive.
 
 ARM64's full LLVM call-contract optimisation exceeded its existing timeout;
 that is not a functional pass. Linux coroutine worker-count coverage, provider
