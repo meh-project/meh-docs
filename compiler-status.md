@@ -49,11 +49,13 @@ builds. Both macOS and Linux amd64 default to LLVM.
 | CPU lowering | Scalar arithmetic, raw/checked integer lanes, byte/raw-memory operations and nested plain records. | Remaining instruction families and general value layouts. |
 | Ownership | Automatic lifetimes for supported classes, records, collections, globals and closures, including weak class fields. | Manual object ownership, remaining managed fields and general module initialisation. |
 | Calls | Supported SysV scalar, record and handle boundaries, including borrowed and owned managed callbacks. Hosted macOS and Linux builds accept declared C sources. | General aggregate and callable ABI combinations and recursive target graphs. |
-| Hosted runtime | Embedded runtime and stdlib on macOS and Linux, with coroutine and channel support for accepted layouts. Both targets can also link to a matching native shared runtime with an embedded stdlib. | Native shared stdlib and wider runtime coverage. |
+| Hosted runtime | Embedded and shared runtime and standard-library providers on macOS and Linux, with coroutine and channel support for accepted layouts. | Shared-provider compiler self-hosting and wider runtime coverage. |
 | Targets | macOS and Linux hosted executables, Linux minimal executables, freestanding emission and scalar BSD objects. | Wider platform and runtime acceptance. |
 
 Use `--static-runtime --static-stdlib` to embed both providers in a hosted build.
-For shared runtime linkage, use `--shared-runtime external --static-stdlib`.
+Use `--shared-runtime external` to link both native shared providers. Native
+builds use the installed pair, and cross builds can build the matching pair.
+Add `--static-stdlib` to embed the stdlib and keep the runtime shared.
 Release builds use `--runtime auto`. Use `--runtime full`
 when runtime diagnostics such as leak reporting are needed. Unsupported
 combinations are rejected during the build.
