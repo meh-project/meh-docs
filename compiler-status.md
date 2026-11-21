@@ -75,7 +75,8 @@ builds remain open.
 The native ARM64 shared runtime and standard library have passed hosted
 execution on macOS and Linux. The macOS suite checks ownership, cancellation,
 provider cache reuse and ABI rejection. Linux runs under QEMU and also checks
-static runtime archive reuse and calls from C into a native archive.
+four-worker scheduling, static runtime archive reuse and calls from C into a
+native archive.
 
 ARM64's full LLVM call-contract optimisation exceeded its existing timeout;
 that is not a functional pass. Linux coroutine worker-count coverage, provider
