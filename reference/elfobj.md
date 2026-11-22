@@ -2,6 +2,11 @@
 
 ## Functions
 
+### fn LinkLinuxHosted(request:LinuxLinkRequest) LinuxLinkResult, error
+LinkLinuxHosted links ordered native inputs into an ELF64 PIE or shared image.
+### fn LinkLinuxExecutable(inputs:list:Object, machine:int64, entry:string) list:byte, error
+LinkLinuxExecutable resolves ordered relocatable inputs for a closed Linux
+executable. The input objects and all of their records remain unchanged.
 ### fn BindsLocally(s:Symbol) bool
 BindsLocally reports binding policy for a defined symbol. Weak definitions
 may be replaced even with hidden visibility; default-visible globals may be
@@ -21,6 +26,17 @@ ValidateARM64 checks records and layout without allocating encoded file bytes.
 EncodeAMD64Limit bounds output allocation before emitting an x86_64 object.
 ### fn EncodeARM64Limit(o:Object, limit:int64) list:byte, error
 EncodeARM64Limit bounds output allocation before emitting an AArch64 object.
+### fn EncodeTextExecutable(text:list:byte, machine:int64) list:byte, error
+EncodeTextExecutable wraps resolved text with a Linux entry point at its
+first instruction. The image has one read-execute load and a non-executable
+stack. Its caller resolves all symbols before passing the text.
+### fn EncodeLinuxExecutable(input:Object, machine:int64, entry:string) list:byte, error
+EncodeLinuxExecutable places a closed, runtime-free ELF object at a fixed
+address. It resolves references within that object and never modifies it.
+The entry symbol must identify a file-backed executable byte.
+### fn DecodeRelocatable(data:list:byte) Object, int64, error
+DecodeRelocatable reads an ELF64 AMD64 or ARM64 RELA object into the
+writer model, preserving section and symbol references.
 ## Methods
 
 ### Error(SymbolReferences) error
@@ -36,6 +52,7 @@ explicit signed addend. Sections must exist before resolving references.
 ### const MachineARM64:int64
 ### const Progbits:int64
 ### const Nobits:int64
+### const InitArray:int64
 ### const AMD64Unwind:int64
 ### const Write:uint64
 ### const Alloc:uint64
@@ -103,6 +120,14 @@ explicit signed addend. Sections must exist before resolving references.
 ### const ARM64TLSDESCCall:int64
 ## Types
 
+### LinuxLinkInput
+LinuxLinkInput is one ordered input to a hosted link. A group is searched
+repeatedly for archive members. AsNeeded applies to shared objects.
+### LinuxLinkRequest
+LinuxLinkRequest describes a hosted Linux PIE or shared library. Interpreter
+is the target's runtime path. Its presence selects a PIE entry at _start.
+### LinuxLinkResult
+LinuxLinkResult returns the image and the inputs that entered the link.
 ### SymbolReferences
 SymbolReferences indexes a producer's named symbols and synthesises local
 section symbols for temporary references. Named symbols must be unique; the

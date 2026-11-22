@@ -2,6 +2,10 @@
 
 ## Functions
 
+### fn CountLines(src:string) int64, int64, int64
+CountLines classifies each physical line as blank, comment or code. It
+recognises the same comment, quote and escape boundaries as Lex without
+constructing tokens. A trailing newline does not add a line.
 ### fn DumpAst(source:string) string, error
 DumpAst parses Meh source with the syntax module's own lexer and parser and
 returns the canonical AST dump that `mehc dump-ast` prints. The two are
@@ -15,12 +19,6 @@ quoted string literal text, returning the raw contents.
 Hex2 returns the two lowercase hex digits for the byte value c.
 ### fn DeclaredNames(items:list:Node) list:string
 DeclaredNames returns the top-level names a parsed file declares.
-### fn CountLines(src:string) int64, int64, int64
-CountLines classifies each line of a source file using the real Meh lexer,
-so quoted strings (including multi-line ones) and comments are handled
-exactly as the compiler sees them. A line with at least one non-comment
-token is code; a line made up of a comment alone is comment; the rest are
-blank. Line counting mirrors cloc: a trailing newline does not add a line.
 ### fn StrHasPrefix(s:string, p:string) bool
 StrHasPrefix reports whether the string s starts with the prefix p.
 ### fn Lex(source:string) list:text.Token
@@ -36,6 +34,7 @@ rather than format, which is a built-in string formatter.)
 
 ### Diagnostic
 Diagnostic preserves a compiler message independently of its presentation.
+### LineKind
 ### SyntaxParser
 SyntaxParser is the Meh-written recursive-descent parser over a token
 stream, producing a top-level item list or a list of errors.

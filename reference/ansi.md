@@ -2,17 +2,6 @@
 
 ## Functions
 
-### fn Token(name:string) string, error
-Token returns an SGR sequence by formatter-token name. Compatibility
-spellings are accepted so existing format strings keep their byte output.
-### fn Foreground(index:int64) string, error
-Foreground returns the 256-colour foreground SGR sequence for index.
-### fn Background(index:int64) string, error
-Background returns the 256-colour background SGR sequence for index.
-### fn ForegroundRGB(red:int64, green:int64, blue:int64) string, error
-ForegroundRGB returns a 24-bit foreground colour sequence.
-### fn BackgroundRGB(red:int64, green:int64, blue:int64) string, error
-BackgroundRGB returns a 24-bit background colour sequence.
 ### fn CursorUp(n:int64) string
 CursorUp moves the cursor n rows upward.
 ### fn CursorDown(n:int64) string
@@ -41,8 +30,38 @@ DeleteLines deletes n lines at the cursor.
 InsertCharacters inserts n blank characters at the cursor.
 ### fn DeleteCharacters(n:int64) string
 DeleteCharacters deletes n characters at the cursor.
+### fn Token(name:string) string, error
+Token returns an SGR sequence by formatter-token name. Compatibility
+spellings are accepted so existing format strings keep their byte output.
+### fn Foreground(index:int64) string, error
+Foreground returns the 256-colour foreground SGR sequence for index.
+### fn Background(index:int64) string, error
+Background returns the 256-colour background SGR sequence for index.
+### fn ForegroundRGB(red:int64, green:int64, blue:int64) string, error
+ForegroundRGB returns a 24-bit foreground colour sequence.
+### fn BackgroundRGB(red:int64, green:int64, blue:int64) string, error
+BackgroundRGB returns a 24-bit background colour sequence.
 ## Constants
 
+### const CursorHome:string
+Common terminal-control sequences. ansi only constructs byte sequences;
+terminal capability, size and mode policy belong to the term module.
+### const SaveCursor:string
+### const RestoreCursor:string
+### const HideCursor:string
+### const ShowCursor:string
+### const AlternateScreen:string
+### const MainScreen:string
+### const ClearScreen:string
+### const ClearScreenAndScrollback:string
+### const ClearToScreenEnd:string
+### const ClearToScreenStart:string
+### const ClearLine:string
+### const ClearToLineEnd:string
+### const ClearToLineStart:string
+### const BracketedPaste:string
+### const NoBracketedPaste:string
+### const RequestCursorPosition:string
 ### const Reset:string
 Canonical SGR escape sequences. These values contain raw ANSI bytes and do
 not inspect the terminal or NO_COLOR; print and println own that policy.
@@ -160,22 +179,3 @@ Info selects blue text.
 Success selects green text.
 ### const Muted:string
 Muted selects dim text.
-### const CursorHome:string
-Common terminal-control sequences. ansi only constructs byte sequences;
-terminal capability, size and mode policy belong to the term module.
-### const SaveCursor:string
-### const RestoreCursor:string
-### const HideCursor:string
-### const ShowCursor:string
-### const AlternateScreen:string
-### const MainScreen:string
-### const ClearScreen:string
-### const ClearScreenAndScrollback:string
-### const ClearToScreenEnd:string
-### const ClearToScreenStart:string
-### const ClearLine:string
-### const ClearToLineEnd:string
-### const ClearToLineStart:string
-### const BracketedPaste:string
-### const NoBracketedPaste:string
-### const RequestCursorPosition:string

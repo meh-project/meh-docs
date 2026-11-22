@@ -25,6 +25,8 @@ byte-aligned after the block.
 ### fn StoredRange(w:BitWriter, data:list:byte, start:int64, blockEnd:int64, bfinal:int64)
 StoredRange writes data[start:blockEnd] as stored blocks, splitting ranges
 above DEFLATE's 65535-byte limit and aligning each block's length fields.
+### fn ReadDynamicTrees(br:BitReader) Huffman, Huffman, error
+ReadDynamicTrees reads and validates a dynamic DEFLATE block's Huffman trees.
 ### fn LengthCodeIndex(length:int64) int64
 ### fn DistCodeIndex(distance:int64) int64
 DistCodeIndex finds the distance code index for a distance.
@@ -55,6 +57,18 @@ Inflate decodes one complete raw RFC 1951 stream with the standard output
 limit. Trailing bytes and malformed streams are reported as errors.
 ### fn InflateLimit(data:list:byte, limit:int64) list:byte, error
 InflateLimit decodes one complete raw stream and bounds output allocation.
+### fn Gunzip(data:list:byte) list:byte, error
+Gunzip decodes a concatenated RFC 1952 gzip stream.
+### fn GunzipLimit(data:list:byte, limit:int64) list:byte, error
+GunzipLimit decodes concatenated gzip members with an exact output limit.
+### fn CrcTable() list:int64
+CrcTable builds the standard CRC-32 table (polynomial 0xEDB88320).
+### fn Crc32(data:list:byte) int64
+Crc32 computes the CRC-32 checksum of data.
+### fn Crc32Range(data:list:byte, start:int64, count:int64) int64
+Crc32Range computes CRC-32 over a byte-list range without taking a slice.
+Byte-list slices are copies in Meh, so keeping the range in the existing
+list avoids a second full output allocation during dfdeflateGunzip verification.
 ### fn ReverseN(code:int64, n:int64) int64
 ReverseN reverses the low n bits of code. DEFLATE emits Huffman codes most
 significant bit first but packs each stream bit least significant bit first,
@@ -111,20 +125,6 @@ block until the blockEnd-of-block symbol.
 ### fn InflateDynamic(br:BitReader, out:list:byte, limit:int64) error
 InflateDynamic reads the code-length trees and the literal/length and
 distance code lengths, then runs the block.
-### fn ReadDynamicTrees(br:BitReader) Huffman, Huffman, error
-ReadDynamicTrees reads and validates a dynamic DEFLATE block's Huffman trees.
-### fn CrcTable() list:int64
-CrcTable builds the standard CRC-32 table (polynomial 0xEDB88320).
-### fn Crc32(data:list:byte) int64
-Crc32 computes the CRC-32 checksum of data.
-### fn Crc32Range(data:list:byte, start:int64, count:int64) int64
-Crc32Range computes CRC-32 over a byte-list range without taking a slice.
-Byte-list slices are copies in Meh, so keeping the range in the existing
-list avoids a second full output allocation during dfdeflateGunzip verification.
-### fn Gunzip(data:list:byte) list:byte, error
-Gunzip decodes a concatenated RFC 1952 gzip stream.
-### fn GunzipLimit(data:list:byte, limit:int64) list:byte, error
-GunzipLimit decodes concatenated gzip members with an exact output limit.
 ### fn Capacity(data:list:byte) int64
 ### fn Blocks(data:list:byte, w:BitWriter)
 ### fn QuickMatch(data:list:byte, start:int64, blockEnd:int64, table:list:byte) int64

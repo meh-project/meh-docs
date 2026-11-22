@@ -44,6 +44,7 @@ Generated from the doc comments in `stdlib/` by `docs.Generate`. Do not edit by 
 - [markdown](markdown.md)
 - [math](math.md)
 - [mehk](mehk.md)
+- [nativeasm](nativeasm.md)
 - [net](net.md)
 - [num](num.md)
 - [object](object.md)

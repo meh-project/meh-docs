@@ -61,7 +61,6 @@ selects its immediate Meh and C-family sources. A pattern such as
 filtered for the selected target. `*` matches within a path component and
 `**` has no recursive meaning. A pattern with no eligible matches is an
 error. Overlapping selections include each file once.
-
 A target adds dependencies through its source directives, such as
 `@inc` and `@impl`. Other files beside the declared sources are excluded.
 ### CompileFlags(BuildTarget, policy:string, flags:string)
@@ -78,6 +77,8 @@ A target adds dependencies through its source directives, such as
 Kernel marks a binary as a freestanding kernel build: it selects the
 none/arm64 target unless another triple is declared, and records the
 linker script, entry symbol and output format (elf, raw, elf,raw or gzip).
+Use an empty linker script with format pooka to select ennui/arm64 and
+produce a relocatable object.
 ## Types
 
 ### BuildTarget

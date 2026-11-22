@@ -18,7 +18,7 @@ investigations outside this repository.
 
 ## Standard-library reference
 
-The current reference matches compiler/stdlib revision `9d9d97e`. Generate it
+The current reference matches compiler/stdlib revision `2ac34957`. Generate it
 from matching compiler and standard-library sources:
 
 ```sh

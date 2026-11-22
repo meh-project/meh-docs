@@ -14,6 +14,9 @@ Instructions, other attributes and control characters are rejected.
 BuildObject resolves local references and constructs native relocations. It
 never reparses assembly, expands instructions or chooses scratch registers.
 Out-of-range branches are reported for the producer's relaxation policy.
+### fn FormatELFAssembly(program:ELFProgram) string, error
+FormatELFAssembly renders native ELF sections and relocations for an
+AArch64 assembler. The typed program remains the object producer.
 ### fn EncodeELF(p:ELFProgram) list:byte, error
 EncodeELF emits an ARM64 ELF64 relocatable object directly from typed output.
 ### fn BuildELFObject(p:ELFProgram) elfobj.Object, error
@@ -24,6 +27,9 @@ BuildELFObject returns validated native ELF records after shared layout.
 ### fn Align(exponent:int64) Item
 ### fn Reserve(size:int64) Item
 ### fn Address(width:int64, reference:Expression) Item
+### fn PackELFInstructions(items:list:Item, features:int64) list:Item, error
+PackELFInstructions encodes consecutive instructions without symbolic
+operands. It retains section operations and relocation sites in order.
 ### fn Encode(p:Program) list:byte, error
 Encode generates a native object directly from structured output.
 ### fn FormatCodeItem(item:Item, features:int64) string, error

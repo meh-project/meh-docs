@@ -10,6 +10,9 @@ load-command forms fail rather than silently losing their link semantics.
 DecodeARM64WithAddresses also returns the original section addresses in
 section order. They are needed to relocate local section-relative pointers
 after placing input sections at their final addresses.
+### fn DecodeARM64ForLink(data:list:byte, addresses:list:uint64, instructionRows:list:list:uint64) Object, error
+DecodeARM64ForLink retains ordered instruction relocations as packed words
+in the corresponding section row. All other rows use Section.relocations.
 ### fn EncodeARM64(o:Object) list:byte, error
 EncodeARM64 serialises an MH_OBJECT using native ARM64/macOS load commands.
 ### fn SectionAddresses(o:Object) list:uint64, error

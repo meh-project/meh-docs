@@ -194,10 +194,19 @@ SHAKE256 returns length bytes from SHAKE256.
 SHA224 returns the SHA-224 digest of data.
 ### fn SHA256(data:list:byte) list:byte
 SHA256 returns the SHA-256 digest of data.
+### fn SHA256RangeInto(data:list:byte, start:int64, count:int64, output:list:byte, offset:int64) bool
+SHA256RangeInto writes the digest of count bytes at start into 32 bytes at
+offset. Invalid extents return false before any bytes are written.
 ### fn SHA384(data:list:byte) list:byte
 SHA384 returns the SHA-384 digest of data.
 ### fn SHA512(data:list:byte) list:byte
 SHA512 returns the SHA-512 digest of data.
+### fn P256GeneratePrivateKey() list:byte, error
+P256GeneratePrivateKey samples a uniformly distributed P-256 scalar.
+### fn P256Public(key:list:byte) list:byte, error
+P256Public encodes the public point in uncompressed SEC 1 format.
+### fn P256Shared(key:list:byte, peer:list:byte) list:byte, error
+P256Shared validates the peer point and returns the fixed-width ECDH secret.
 ### fn MLDSA65SignInternal(key:MLDSA65PrivateKey, mu:list:byte, randomness:list:byte) list:byte, error
 MLDSA65SignInternal signs a caller-supplied 64-byte representative.
 ### fn MLDSA65SignWithContext(key:MLDSA65PrivateKey, message:list:byte, context:list:byte, randomness:list:byte) list:byte, error

@@ -71,6 +71,10 @@ including line instructions. Errors expose no partial model.
 ### fn SourceFile(table:LineTable, index:uint64, compilationDirectory:string) string, error
 SourceFile resolves a file index without accessing the filesystem. Encoded
 dot components are preserved. Legacy file index zero denotes no source.
+### fn ELFDefinitionVersions(data:list:byte, image:ELFImage, table:ELFImageSymbolTable) map:int64:string, map:int64:bool, error
+ELFDefinitionVersions returns GNU version names for defined dynamic symbols.
+The separate hidden map distinguishes explicit-only names from default
+versions that also satisfy an unversioned reference.
 ### fn DecodeMachODWARF(data:list:byte, image:MachOImage) dwarf.Info, error
 DecodeMachODWARF decodes stored source/type DIE payloads without opening
 referenced objects or supplementary files. STABS maps are a separate view.
@@ -114,6 +118,9 @@ Hashes, CMS signatures and requirement expressions are not authenticated.
 ### fn DecodeMachOCodeSignatureLimit(data:list:byte, offset:int64, size:int64, limit:int64) MachOCodeSignature, error
 DecodeMachOCodeSignatureLimit bounds total blob/scatter records before
 expansion. Malformed input and exhausted limits return no partial result.
+### fn ReadELFInterpreter(source:ELFSeekReader) string, error
+ReadELFInterpreter reads the encoded program interpreter of an ELF image.
+An image with no PT_INTERP has an empty result.
 ### fn DecodeELFDWARF(data:list:byte, image:ELFImage) dwarf.Info, error
 DecodeELFDWARF decodes supported ELF debug tables, including zlib-compressed
 sections. Absolute debug relocations are applied to private copies for
@@ -277,7 +284,7 @@ MachOImageSegment retains load-command order, which defines dyld ordinals.
 MachOImageSymbol retains native nlist fields, including STABS and private
 visibility. Indirect targets are decoded strings; values retain all 64 bits.
 ### MachOImage
-MachOImage indexes a thin, little-endian ARM64 executable, dylib or dSYM. Sections
+MachOImage indexes a thin, little-endian ARM64 or x86_64 executable, dylib or dSYM. Sections
 and symbols retain file order; section numbers are one-based across segments.
 ### AppleAtom
 ### AppleEntry
@@ -358,6 +365,8 @@ remain available through payloadOffset/payloadSize in the original input.
 ### MachOCodeSignature
 MachOCodeSignature indexes an embedded signature without authenticating it.
 Used is the SuperBlob length; size includes any reserved trailing storage.
+### ELFSeekReader
+ELFSeekReader permits reading selected file ranges without retaining the image.
 ### ELFImageDynamicEntry
 ELFImageDynamicEntry retains the signed tag, its original bits and the
 unsigned operand. String operands are resolved only for known string tags.

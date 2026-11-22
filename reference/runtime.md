@@ -2,10 +2,6 @@
 
 ## Functions
 
-### fn MehRuntimeABI() int64
-MehRuntimeABI identifies the process-wide runtime ABI used by external
-shared-library builds. It stays separate from the language and compiler
-versions so the loader can reject an incompatible runtime.
 ### fn RuntimeBenchmarkPoolStart() int64
 BenchmarkPoolStart starts the configured background pool and waits up to
 five seconds for every requested worker. It returns newly-created workers,
@@ -20,6 +16,10 @@ BenchmarkForcePublication temporarily makes each eligible enqueue publish.
 ### fn RuntimeBenchmarkRestorePublication(previous:int64)
 ### fn RuntimeBenchmarkWorkerIdentity() int64
 BenchmarkWorkerIdentity returns the stable scheduler-worker ordinal.
+### fn MehRuntimeABI() int64
+MehRuntimeABI identifies the process-wide runtime ABI used by external
+shared-library builds. It stays separate from the language and compiler
+versions so the loader can reject an incompatible runtime.
 ### fn WorkerCount() int64
 WorkerCount returns the configured total of scheduler workers, including the
 calling worker. Native blocking services should reserve a worker for accepts.
@@ -61,6 +61,12 @@ BuilderClear preserves the backing allocation.
 BuilderValues appends adjacent values to a fresh byte buffer.
 ### fn BuilderFormat(out:list:byte, template:string, values:list:any, listSeparator:string, mapSeparator:string, keyValueSeparator:string, listOpen:string, listClose:string, mapOpen:string, mapClose:string, quoteStrings:bool) error
 BuilderFormat renders a template directly into out.
+### fn MehRuntimeAmd64CallbackFrames() uint64
+MehRuntimeAmd64CallbackFrames identifies providers whose release/list
+callback paths preserve the frame chain and fit the compiler's callback
+margin. Native recursive cleanup requires this symbol and matching margin.
+Runtime code uses heap/raw scalar state, not movable user-frame addresses.
+The query itself runs before caller growth checks and must stay a tiny leaf.
 ### fn CopyBytes(destination:list:byte, destinationOffset:int64, source:list:byte, sourceOffset:int64, count:int64) bool
 CopyBytes copies count bytes between bounded ranges with snapshot semantics,
 including overlapping views. Invalid ranges return false without writing.
@@ -70,6 +76,14 @@ meh_os_format.
 ### fn FormatUTC(layout:string, epoch:int64) string
 FormatUTC renders a strftime layout against the UTC clock, mirroring
 meh_os_formatutc.
+### fn MehRuntimeAmd64BootstrapFrames() uint64
+MehRuntimeAmd64BootstrapFrames identifies matching stack-preparation
+providers. A bounded callback entry and its root registration fit two
+native margins; callers reserve a third margin for the assembly bridge.
+Callbacks check their own body and subsequent calls before growth.
+Keep this distinct from the release/list callback capability so older
+providers cannot silently satisfy the new startup contract.
+Capability queries run before caller growth checks: keep them tiny leaves.
 ### fn PrintDestinationAnsi(fd:int64) bool
 PrintDestinationAnsi reports the print colour policy for a file descriptor.
 ### fn RenderTemplate(format:string, count:int64, strip:bool, render:fn:int64;FmtSpec>string) string
@@ -98,16 +112,6 @@ ordinary send/receive operations.
 ### const ChanRecvTailOffset:int64
 ### const ChanLockOffset:int64
 ### const ChanSize:int64
-### const ChanNodeSelectFlag:int64
-### const ChanNodeRemovedFlag:int64
-### const ChanNodeDirectFlag:int64
-### const ChanStatsLockRetries:int64
-### const ChanStatsWaiterScans:int64
-### const ChanStatsSelectCriticalTotal:int64
-### const ChanStatsSelectCriticalCount:int64
-### const ChanStatsSelectCriticalMax:int64
-### const ChanStatsSelectDirectCommits:int64
-### const ChanStatsSelectDirectAttempts:int64
 ### const CoroContextSize:int64
 ### const SyscallRead:uint64
 WASI has no stable six-argument Unix syscall ABI. The generic host layer
@@ -165,6 +169,7 @@ returns ENOSYS and is converted into an ordinary Meh error by its caller.
 ### const ProcessForkFlags:uint64
 ### const SyscallExecve:uint64
 ### const SyscallExit:uint64
+### const SyscallProcessExit:uint64
 ### const SyscallWait4:uint64
 ### const SyscallKill:uint64
 ### const SyscallSetpgid:uint64
@@ -286,32 +291,20 @@ returns ENOSYS and is converted into an ordinary Meh error by its caller.
 ### const TermiosEchonl:uint64
 ### const TermiosIexten:uint64
 ### const TermiosPendin:uint64
-### const CoroWorkerDiscoveryGroupOffset:int64
-### const CoroWorkerDiscoveryCreditOffset:int64
+### const ChanNodeSelectFlag:int64
+### const ChanNodeRemovedFlag:int64
+### const ChanNodeDirectFlag:int64
 ### const CoroPoolGlobalMax:int64
 CoroPoolGlobalMax identifies a standard-library constant.
-### const CoroScopePreviousOffset:int64
-Scope records combine the lexical frame and its child group. The record is
-[previous, first block, last block, tracked count, group lock, child count,
-waiter head, parked-child head, embedded waiter node, owner/guard state,
-discovery budget, cache link]. A block is [next, count, 64 task handles].
-### const CoroScopeFirstBlockOffset:int64
-### const CoroScopeLastBlockOffset:int64
-### const CoroScopeTrackedCountOffset:int64
-### const CoroScopeLockOffset:int64
-### const CoroScopeSharedOffset:int64
-Offset 36 is padding after the 32-bit group lock.  It records whether a
-child has ever been attached, so an untouched scope record cannot be
-referenced by another coroutine and can be reclaimed without its lock.
-### const CoroScopeChildCountOffset:int64
-### const CoroScopeWaiterHeadOffset:int64
-### const CoroScopeParkedOffset:int64
-### const CoroScopeWaiterNodeOffset:int64
-### const CoroScopeOwnerOffset:int64
-### const CoroScopeDiscoveryBudgetOffset:int64
-### const CoroScopeRecordSize:int64
-### const CoroScopeOwnerFlag:int64
-### const CoroScopeGuardUnit:int64
+### const CoroWorkerDiscoveryGroupOffset:int64
+### const CoroWorkerDiscoveryCreditOffset:int64
+### const ChanStatsLockRetries:int64
+### const ChanStatsWaiterScans:int64
+### const ChanStatsSelectCriticalTotal:int64
+### const ChanStatsSelectCriticalCount:int64
+### const ChanStatsSelectCriticalMax:int64
+### const ChanStatsSelectDirectCommits:int64
+### const ChanStatsSelectDirectAttempts:int64
 ### const SchedGlobalShardCount:int64
 ### const SchedWorkerTakeBatch:int64
 SchedWorkerTakeBatch identifies a standard-library constant.
@@ -389,6 +382,28 @@ RxNonWordBoundary is a zero-width assertion away from any word transition.
 ### const RxMaxNodes:int64
 ### const RxMaxRepeat:int64
 ### const RxMaxStates:int64
+### const CoroScopePreviousOffset:int64
+Scope records combine the lexical frame and its child group. The record is
+[previous, first block, last block, tracked count, group lock, child count,
+waiter head, parked-child head, embedded waiter node, owner/guard state,
+discovery budget, cache link]. A block is [next, count, 64 task handles].
+### const CoroScopeFirstBlockOffset:int64
+### const CoroScopeLastBlockOffset:int64
+### const CoroScopeTrackedCountOffset:int64
+### const CoroScopeLockOffset:int64
+### const CoroScopeSharedOffset:int64
+Offset 36 is padding after the 32-bit group lock.  It records whether a
+child has ever been attached, so an untouched scope record cannot be
+referenced by another coroutine and can be reclaimed without its lock.
+### const CoroScopeChildCountOffset:int64
+### const CoroScopeWaiterHeadOffset:int64
+### const CoroScopeParkedOffset:int64
+### const CoroScopeWaiterNodeOffset:int64
+### const CoroScopeOwnerOffset:int64
+### const CoroScopeDiscoveryBudgetOffset:int64
+### const CoroScopeRecordSize:int64
+### const CoroScopeOwnerFlag:int64
+### const CoroScopeGuardUnit:int64
 ### const AllocHeaderSize:uint64
 ### const AllocChunkSize:uint64
 ### const AllocLargeLimit:uint64
@@ -485,6 +500,10 @@ CoroPoolWorkerCacheMax identifies a standard-library constant.
 ProcessStderrFd identifies a standard-library constant.
 ### const ProcessExecFailure:int64
 ProcessExecFailure identifies a standard-library constant.
+### const MemoryTraceRecordSize:int64
+Full-runtime memory tracing uses bounded raw storage, never managed values
+while recording. One diagnostic lock orders allocation lifetimes and the
+actual reference-count operations; timings are not performance measurements.
 ### const MemoryStatRawAllocs:int64
 Opt-in memory telemetry for regression tests and release verification. It
 deliberately stays outside the language API: MEH_MEMORY_STATS=1 enables one
@@ -522,11 +541,11 @@ ProcessPollHangup identifies a standard-library constant.
 ProcessPollInvalid identifies a standard-library constant.
 ## Types
 
-### CoroCancellationCleanup
-### CoroCancellationCleanupJob
 ### RxMatch
 ### BuilderOptions
 BuilderOptions controls collection rendering without changing format().
+### CoroCancellationCleanup
+### CoroCancellationCleanupJob
 ### RuntimeEmbeddedFile
 The compiler passes immutable manifest records through this raw ABI. The
 runtime copies them into process-local managed storage, so generated

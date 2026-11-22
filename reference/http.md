@@ -2,6 +2,23 @@
 
 ## Functions
 
+### fn ServeConnection(conn:Connection, handler:fn:ResponseWriter;Request>error)
+ServeConnection serves HTTP/1.1 requests on an accepted connection until it
+closes or request framing requires closure. It runs synchronously and owns
+the connection. Applications may obtain the direct peer address, configure
+deadlines and enforce connection limits before handing the stream to HTTP.
+### fn Serve(listener:net.Listener, handler:fn:ResponseWriter;Request>error) error
+Serve accepts HTTP/1.1 connections from listener and dispatches each
+request to handler. Connections are processed concurrently with Meh
+coroutines and remain alive when request/response framing permits it.
+### fn ListenAndServe(host:string, port:int64, handler:fn:ResponseWriter;Request>error) error
+ListenAndServe is the plain-TCP server convenience wrapper. Use
+tls.ListenTLS with ServeTLS to serve HTTPS.
+### fn ServeTLS(listener:tls.TlsListener, handler:fn:ResponseWriter;Request>error) error
+ServeTLS serves HTTP/1.1 or HTTP/2, selected by ALPN, over a TLS listener.
+Plain HTTP serving remains available through Serve and ListenAndServe.
+### fn NewReverseProxyHandler(upstream:string) ReverseProxyHandler
+NewReverseProxyHandler provides a standard-library operation.
 ### fn HTTP2ReadFrame(conn:Connection) Http2Frame, error
 HTTP2ReadFrame provides a standard-library operation.
 ### fn HTTP2WriteFrame(conn:Connection, frame:Http2Frame) error
@@ -15,6 +32,14 @@ Dynamic references remain unsupported; the advertised table capacity is zero.
 HTTP2DoRequest provides a standard-library operation.
 ### fn HTTP2ServeConnection(conn:Connection, handler:fn:ResponseWriter;Request>error)
 HTTP2ServeConnection provides a standard-library operation.
+### fn ParseQuery(text:string) QueryValues, error
+ParseQuery decodes a query string and preserves repeated keys.
+### fn ParseURL(text:string) URL, error
+ParseURL parses an absolute HTTP URL or origin-form request target.
+Raw ASCII controls, spaces and DEL are rejected; percent escapes remain intact.
+Bracketed hosts require IPv6; userinfo is unsupported. Explicit ports contain
+decimal digits and must be in 1..65535. Percent escapes require two hex digits.
+The supported http and https scheme names are ASCII case-insensitive.
 ### fn Get(url:string) string, error
 Get fetches url and returns the response body as a string.
 ### fn GetWithStore(url:string, store:crypto.TrustStore) string, error
@@ -39,34 +64,19 @@ RequestStreamWithStore is RequestStream with an explicit HTTPS trust store.
 GetStream sends a GET request and returns its streaming response body.
 ### fn GetStreamWithStore(url:string, store:crypto.TrustStore) Response, error
 GetStreamWithStore sends a GET request with an explicit HTTPS trust store.
-### fn ServeConnection(conn:Connection, handler:fn:ResponseWriter;Request>error)
-ServeConnection serves HTTP/1.1 requests on an accepted connection until it
-closes or request framing requires closure. It runs synchronously and owns
-the connection. Applications may obtain the direct peer address, configure
-deadlines and enforce connection limits before handing the stream to HTTP.
-### fn Serve(listener:net.Listener, handler:fn:ResponseWriter;Request>error) error
-Serve accepts HTTP/1.1 connections from listener and dispatches each
-request to handler. Connections are processed concurrently with Meh
-coroutines and remain alive when request/response framing permits it.
-### fn ListenAndServe(host:string, port:int64, handler:fn:ResponseWriter;Request>error) error
-ListenAndServe is the plain-TCP server convenience wrapper. Use
-tls.ListenTLS with ServeTLS to serve HTTPS.
-### fn ServeTLS(listener:tls.TlsListener, handler:fn:ResponseWriter;Request>error) error
-ServeTLS serves HTTP/1.1 or HTTP/2, selected by ALPN, over a TLS listener.
-Plain HTTP serving remains available through Serve and ListenAndServe.
-### fn NewReverseProxyHandler(upstream:string) ReverseProxyHandler
-NewReverseProxyHandler provides a standard-library operation.
 ### fn CheckRedirectScheme(originScheme:string, targetURL:string) error
-### fn ParseQuery(text:string) QueryValues, error
-ParseQuery decodes a query string and preserves repeated keys.
-### fn ParseURL(text:string) URL, error
-ParseURL parses an absolute HTTP URL or origin-form request target.
-Raw ASCII controls, spaces and DEL are rejected; percent escapes remain intact.
-Bracketed hosts require IPv6; userinfo is unsupported. Explicit ports contain
-decimal digits and must be in 1..65535. Percent escapes require two hex digits.
-The supported http and https scheme names are ASCII case-insensitive.
 ## Methods
 
+### Header(ServerWriter, name:string, value:string)
+Header sets a response header before the response is committed.
+### WriteHeader(ServerWriter, status:int64) error
+WriteHeader commits the response status and headers.
+### Write(ServerWriter, buf:list:byte) int64, error
+Write writes response bytes using the selected response framing.
+### WriteString(ServerWriter, value:string) int64, error
+WriteString writes a response string using the selected response framing.
+### ServeHTTP(ReverseProxyHandler, writer:ResponseWriter, incoming:Request) error
+ServeHTTP provides a standard-library operation.
 ### Header(Http2ResponseWriter, name:string, value:string)
 Header provides a standard-library operation.
 ### WriteHeader(Http2ResponseWriter, status:int64) error
@@ -85,16 +95,6 @@ Write writes response bytes.
 WriteString writes a response string.
 ### SetHeader(Request, name:string, value:string)
 SetHeader replaces a request header, preserving its wire-order position.
-### Header(ServerWriter, name:string, value:string)
-Header sets a response header before the response is committed.
-### WriteHeader(ServerWriter, status:int64) error
-WriteHeader commits the response status and headers.
-### Write(ServerWriter, buf:list:byte) int64, error
-Write writes response bytes using the selected response framing.
-### WriteString(ServerWriter, value:string) int64, error
-WriteString writes a response string using the selected response framing.
-### ServeHTTP(ReverseProxyHandler, writer:ResponseWriter, incoming:Request) error
-ServeHTTP provides a standard-library operation.
 ### Get(QueryValues, key:string) string
 Get returns the first value for key, or an empty string.
 ### All(QueryValues, key:string) list:string
@@ -131,6 +131,12 @@ HTTP2MaxFrameSize identifies a standard-library constant.
 HTTP2MaxHeaderBlock identifies a standard-library constant.
 ## Types
 
+### ServerWriter
+ServerWriter implements ResponseWriter over one HTTP connection.
+### ReverseProxyHandler
+NewReverseProxyHandler returns an HTTP handler that forwards requests to a
+configured HTTP upstream. Hop-by-hop headers are not copied across the
+boundary. Upstream failures are reported as 502 responses.
 ### HttpReader
 HttpReader describes a standard-library data type.
 ### HttpBody
@@ -152,21 +158,15 @@ before WriteHeader or the first body write.
 ### ConnHolder
 ConnHolder carries a Connection through function returns, which Meh's
 codegen cannot yet do for an interface value directly.
-### HttpProxy
-HttpProxy is the resolved HTTP proxy for one request. It is intentionally
-private: proxy selection comes from the conventional environment variables.
 ### HttpHeader
 HttpHeader is one case-insensitive HTTP header name and value pair.
 ### Response
 Response is the parsed result of a request.
 ### Request
 Request describes an HTTP request.
-### ServerWriter
-ServerWriter implements ResponseWriter over one HTTP connection.
-### ReverseProxyHandler
-NewReverseProxyHandler returns an HTTP handler that forwards requests to a
-configured HTTP upstream. Hop-by-hop headers are not copied across the
-boundary. Upstream failures are reported as 502 responses.
+### HttpProxy
+HttpProxy is the resolved HTTP proxy for one request. It is intentionally
+private: proxy selection comes from the conventional environment variables.
 ### URL
 URL describes a standard-library data type.
 ### QueryPair

@@ -48,7 +48,7 @@ NewTlsClientConfig provides a standard-library operation.
 TlsDialWithStore connects to host:port over TLS using an explicit trust
 store, verifying the server certificate and hostname before returning.
 ### fn TlsClientWithALPN(conn:net.Conn, host:string, protocols:list:string, store:crypto.TrustStore) SecureConn, error
-TlsClientWithALPN performs a TLS 1.3 client handshake over an established
+TlsClientWithALPN negotiates TLS 1.3 or TLS 1.2 over an established
 connection. A nil store uses the bundled roots supplemented by the first
 usable platform CA bundle; pass crypto.NewTrustStore() for an intentionally
 empty store. It takes ownership of conn and closes it when initialisation or
@@ -281,7 +281,7 @@ ALPN provides a standard-library operation.
 Protocols provides a standard-library operation.
 ### KeyExchangeGroups(TlsClientConfig, groups:list:int64)
 KeyExchangeGroups enables experimental post-quantum TLS 1.3 groups.
-An empty list preserves the historical X25519-only behaviour.
+An empty list uses the default client groups and permits TLS 1.2.
 ### KeyExchangeGroupsValue(TlsClientConfig) list:int64
 KeyExchangeGroupsValue provides a standard-library operation.
 ### EnableEarlyData(TlsClientConfig, source:fn:>list:byte;error) error

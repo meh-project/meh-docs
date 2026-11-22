@@ -72,10 +72,16 @@ Symbol/addend arithmetic and relocation pairing remain with the consumer.
 ## Constants
 
 ### const FeatureCRC:int64
+### const FeatureCrypto:int64
 ### const ANDImm:int64
 ### const ORRImm:int64
 ### const EORImm:int64
 ### const ANDSImm:int64
+### const AESE:int64
+### const AESMC:int64
+### const PMULL:int64
+### const VMOVIByte:int64
+### const VUMOVByte:int64
 ### const LDR:int64
 ### const STR:int64
 ### const LDRB:int64
@@ -155,6 +161,8 @@ Symbol/addend arithmetic and relocation pairing remain with the consumer.
 ### const STXR:int64
 ### const STLR:int64
 ### const CLREX:int64
+### const LDXR:int64
+### const LDAR:int64
 ### const BaseOnly:int64
 ### const LDP:int64
 ### const STP:int64
@@ -187,6 +195,14 @@ Symbol/addend arithmetic and relocation pairing remain with the consumer.
 ### const MSR:int64
 ### const SVC:int64
 ### const YIELD:int64
+### const DMB:int64
+### const DSB:int64
+### const ISB:int64
+### const WFE:int64
+### const SYS:int64
+### const SMC:int64
+### const BarrierISHST:int64
+### const BarrierISH:int64
 ### const NZCV:int64
 ### const FPCR:int64
 ### const FPSR:int64
@@ -278,4 +294,5 @@ neither has rd. FMOVImm uses immediate for the raw eight-bit constant field.
 Vector compute uses elementWidth for its arrangement and bit for DUP's lane.
 Exclusive stores additionally use rs for the W status result.
 MRS/MSR use a packed systemRegister operand; MRS uses rd and MSR uses rn.
+SYS packs op1/CRn/CRm/op2 into immediate and uses rn for Xt.
 Unused fields must be zero, avoiding silently ignored operands.

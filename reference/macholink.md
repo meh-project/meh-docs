@@ -19,7 +19,7 @@ relocations, target is the address of the allocated pointer slot. addend is
 the signed value from a preceding ARM64_RELOC_ADDEND, or zero. Layout and
 branch-island allocation remain the caller's responsibility.
 ### fn SignAdHocImage(data:list:byte, identifier:string) list:byte, error
-SignAdHocImage adds or replaces a terminal signature on an ARM64 linker
+SignAdHocImage adds or replaces a terminal signature on a Mach-O linker
 image. It emits a bare SHA-256 linker CodeDirectory without entitlements,
 requirements or a signing identity. Input bytes are never modified.
 ### fn PlanLiveAtoms(units:list:Unit, partition:InputAtoms, reachability:AtomReachability) LiveAtomPlan, error
@@ -65,6 +65,9 @@ EncodeExportTrie encodes sorted, path-compressed dyld export metadata.
 Export values are image-relative offsets except for absolute exports.
 Re-export ordinals refer to the final dylib load-command order. The caller
 places the result in __LINKEDIT and sets the corresponding load command.
+### fn MachOUnwindFDEOffset(image:object.MachOImage, encoding:int64) int64
+MachOUnwindFDEOffset returns the section-relative offset of a DWARF entry,
+or -1 for a compact encoding.
 ### fn DecodeMachOFrames(data:list:byte, image:object.MachOImage) MachOFrames, error
 DecodeMachOFrames validates frame sections and compact-unwind FDE references.
 ### fn LiveObjectSymbolAddress(units:list:Unit, addresses:LiveAtomAddresses, resolution:Resolution, unitIndex:int64, symbolIndex:int64, commons:map:string:uint64) uint64, bool, error
@@ -75,12 +78,12 @@ ApplyLiveAtomRelocations copies retained bytes and patches relocation fields
 using their final atom addresses. Discarded atoms and their relocations are
 ignored. Runtime bind and rebase metadata remains the caller's responsibility.
 ### fn LinkImage(inputs:list:Input, options:LinkImageOptions) list:byte, error
-LinkImage links selected ARM64 objects and archives into an unsigned Mach-O
+LinkImage links selected Mach-O objects and archives into an unsigned Mach-O
 image. It resolves in-image symbols, commons, dynamic imports including
 weak exports, pointer rebases, GOT entries and non-lazy call stubs. Public
 weak section definitions support external calls and pointer coalescing.
 Strong thread-local descriptors, templates and TLVP imports are supported.
-Compact and PC-relative DWARF unwind records follow retained code into runtime tables.
+On ARM64, compact and PC-relative DWARF unwind records follow retained code into runtime tables.
 Optional STABS maps leave DWARF in the named input objects for dsymutil.
 Weak TLS, TLS initialisers and branch islands are not yet implemented
 and fail rather than being dropped. The optional dead-strip path rejects
@@ -122,7 +125,7 @@ augmentation and fixed-width absolute/PC-relative addresses. Extended record
 lengths retain the Darwin four-byte CIE identifier. Unsupported augmentation
 and address forms fail explicitly. A zero terminator permits only zero padding.
 ### fn EncodeUnwindInfo(ranges:list:UnwindRange, personalities:list:uint64) list:byte, error
-EncodeUnwindInfo writes the Darwin version-one __TEXT,__unwind_info format
+EncodeUnwindInfo writes ARM64 Darwin version-one __TEXT,__unwind_info
 using regular second-level pages. It preserves each range and explicitly
 terminates coverage over gaps. Inputs are not changed. Personality offsets
 identify GOT pointer slots, not personality function bodies. Empty input
@@ -195,7 +198,7 @@ PartitionAtoms identifies symbol boundaries in ordinary sections of objects
 using MH_SUBSECTIONS_VIA_SYMBOLS. Other section kinds remain whole until
 their individual atom rules are implemented. Input records are not changed.
 ### fn DarwinCommand(arguments:list:string) list:byte, string, error
-DarwinCommand links the supported Apple ARM64 command-line operands and
+DarwinCommand links the supported macOS command-line operands and
 returns an unsigned image and its output path. Apply DarwinAdHocSigning
 after final image processing. Unsupported options fail.
 ### fn DarwinCommandWithWarnings(arguments:list:string, warnings:list:string) list:byte, string, error
@@ -203,6 +206,12 @@ DarwinCommandWithWarnings appends recoverable provider warnings to warnings.
 Existing errors and output handling follow DarwinCommand.
 ### fn DarwinCommandWithInputs(arguments:list:string, warnings:list:string, files:DarwinInputFiles) list:byte, string, error
 DarwinCommandWithInputs links from caller-owned provider acquisitions.
+### fn DarwinCommandImage(arguments:list:string, warnings:list:string) list:byte, string, error
+DarwinCommandImage links a standalone output with the command-line signing policy.
+### fn DarwinCommandStrippedImageWithInputs(arguments:list:string, warnings:list:string, files:DarwinInputFiles, identifier:string) list:byte, string, error
+DarwinCommandStrippedImageWithInputs emits the final image without native
+symbol tables. The caller supplies a stable signing identifier and the
+ordered command flags select signed or unsigned output.
 ## Methods
 
 ### Lookup(DynamicIndex, roots:list:string, name:string) DynamicMatch, bool, error
@@ -270,7 +279,7 @@ weakUnresolved is the subset referenced only weakly by live atoms.
 ### MachOFrames
 MachOFrames aggregates frame records and resolved addresses from a Mach-O image.
 ### LinkImageOptions
-LinkImageOptions selects image policy for the reusable ARM64 link path.
+LinkImageOptions selects image policy for the reusable Mach-O link path.
 The caller supplies the UUID, system dependencies and any code signing.
 ### SectionContribution
 SectionContribution identifies one input section within a merged section.
@@ -295,7 +304,7 @@ retain the largest requested size and alignment exponent across all inputs.
 Resolution contains linker-visible definitions and sorted unresolved
 references. weakUnresolved identifies names referenced only weakly.
 ### EHFrameRecord
-EHFrameRecord indexes one CIE or FDE in an encoded ARM64 __eh_frame section.
+EHFrameRecord indexes one CIE or FDE in an encoded __eh_frame section.
 Offsets and sizes refer to the unchanged input bytes. Function addresses
 retain their encoded bits: resolving relocations and PC-relative values is
 the consumer's job. Instructions locate the uninterpreted CFI bytecode.
@@ -305,7 +314,7 @@ A caller may acquire providers before lookup, seal that input set, then
 permit explicitly derived compiler objects before linking. Unmodelled reads
 remain usable, but make the set incomplete for cache publication.
 ### UnwindRange
-UnwindRange describes an ARM64 instruction range after final layout. All
+UnwindRange describes an instruction range after final layout. All
 offsets are relative to the image header. Encoding excludes personality and
 LSDA flags; personality is a one-based index into the caller's GOT offsets,
 or zero. DWARF encodings already contain the section-relative FDE offset.

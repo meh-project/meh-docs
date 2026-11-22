@@ -10,6 +10,8 @@ EncodeELF emits an AMD64 ELF64 relocatable object directly from typed output.
 ### fn BuildELFObject(p:ELFProgram) elfobj.Object, error
 BuildELFObject returns validated native ELF records after shared layout.
 ### fn Instruction(value:amd64.Instruction, reference:Expression) Item
+### fn EncodedPC(data:list:byte, offset:int64, reference:Expression) Item
+EncodedPC retains a validated encoder's RIP-relative displacement field.
 ### fn Data(value:list:byte) Item
 ### fn Label(name:string) Item
 ### fn Align(exponent:int64) Item

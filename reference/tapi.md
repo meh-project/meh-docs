@@ -8,6 +8,8 @@ filters each target-scoped group. The exact ARM64 target takes precedence;
 Apple ld accepts ARM64e and then ARM64e.x1 when an exact target is absent.
 A false result means the document does not contain a compatible target.
 No symbol, version or linker-directive policy is applied here.
+### fn SelectMacOSAMD64(source:Document) TargetDocument, bool, error
+SelectMacOSAMD64 filters TAPI groups for the general macOS x86_64 target.
 ### fn BuildProvider(selected:TargetDocument, deployment:int64) Provider, error
 BuildProvider applies supported deployment directives to a selected stub.
 It retains re-export markers and previous-library redirects for the linker's

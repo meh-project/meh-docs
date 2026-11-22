@@ -9,6 +9,7 @@ auto-registered `help` / `help <path>` command print the relevant help.
 Returns an error describing the first failure; help never fails.
 ## Types
 
+### HelpRow
 ### Command
 Command is one subcommand with its options, arguments and help text.
 ### Kind

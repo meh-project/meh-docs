@@ -10,7 +10,7 @@ No shell expansion, substitution or comment processing takes place.
 VersionNumber validates a Mach-O major[.minor[.patch]] version and returns
 its ordered packed value. Components fit the native 16/8/8-bit fields.
 ### fn Arguments(description:Description) list:string, error
-Arguments renders the native macOS ARM64 linker dialect for an executable
+Arguments renders the native macOS linker dialect for an executable
 or dylib. Input/library/framework/rpath order belongs to the producer.
 ### fn OptionOperands(option:string) int64
 OptionOperands reports the following operands consumed by a raw Darwin linker

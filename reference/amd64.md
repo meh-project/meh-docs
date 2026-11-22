@@ -2,6 +2,10 @@
 
 ## Functions
 
+### fn EncodeModRM(prefix:list:byte, opcode:list:byte, width:int64, register:Register, group:int64, rm:Register, memory:MemoryOperand, immediate:int64, immediateBytes:int64) list:byte, int64, error
+EncodeModRM encodes an assembly form described by its legacy prefixes,
+opcode, operand width and ModRM fields. A nil register selects the supplied
+opcode extension. It returns the offset of a RIP displacement, or -1.
 ### fn Decode(data:list:byte) Instruction, int64, error
 Decode reports the consumed length. Unsupported, reserved or truncated forms
 return nil, zero and an error; callers retain original bytes for inspection.
@@ -129,6 +133,8 @@ BSWAPReg reverses a 32/64-bit register and preserves flags.
 ### const XORReg:int64
 ### const CMPReg:int64
 ### const TESTReg:int64
+### const SETcc:int64
+SETcc writes one byte and preserves arithmetic flags.
 ### const BaseIndex:int64
 ### const RIPRelative:int64
 ### const MOVLoad:int64
@@ -159,8 +165,8 @@ and displacementWidth is explicitly 8 or 32. CALL requires 32. Jcc conditions
 use the architectural 0..15 numbering. Unused operands must be absent/zero.
 Integer arithmetic/test immediates require immediateWidth: 8/16/32 encoded
 bits. An imm8 arithmetic operand and every imm32 on a 64-bit register are
-sign-extended to the destination width. MOVImm retains its register-width
-immediate and leaves immediateWidth zero.
+sign-extended to the destination width. MOVImm uses the register width when
+immediateWidth is zero, or sign-extends an explicit imm32 into a 64-bit GPR.
 Immediate shifts use an unsigned byte count with immediateWidth 8, or an
 implicit count of one with immediateWidth zero. CL forms explicitly name
 GPR(1, 8) as source and leave both immediate fields zero. Counts are encoded
