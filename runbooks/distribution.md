@@ -66,10 +66,8 @@ archives below, where `<version>` is derived from the checkout:
 - `dist/meh-<version>-freebsd-arm64.tgz`
 - `dist/meh-<version>-freebsd-x86_64.tgz`
 
-Each platform that links the Meh libraries dynamically also gets a runtime
-distribution, because a program built with Meh needs those two libraries and
-nothing else from this project. These are additional to the compiler archives,
-and the FreeBSD targets skip them because they link both libraries statically:
+All six targets ship the shared runtime and standard library under `lib/`
+in the compiler archive. Each target also has two runtime-only artefacts:
 
 - `dist/libraries/meh-runtime-<platform>-<arch>.tgz`
 - `dist/libraries/install-meh-runtime-<platform>-<arch>.sh`
@@ -90,11 +88,12 @@ compiler driver; otherwise `mehc` must be on `PATH`. All six targets require
 Clang, LLVM tools and LLD. Linux cross-builds also require the matching musl
 toolchain or sysroot; the script installs the pinned FreeBSD 15.1 sysroots with
 `mehc tool install` into the plugin cache (`MEH_PLUGIN_DIR` overrides its path).
-The script forces every build. It packages macOS ARM64 first, before sysroot
-downloads, then macOS x86-64, Linux ARM64 and x86-64, and FreeBSD ARM64 and
-x86-64. FreeBSD packages embed the Meh runtime and standard library using
-`--static-runtime --static-stdlib`. Cross-builds replace the checkout binaries;
-the script retains a separate copy of its compiler driver for the whole run.
+The script packages macOS ARM64 first, before sysroot downloads, then macOS
+x86-64, Linux ARM64 and x86-64, and FreeBSD ARM64 and x86-64. On a clean
+release tag, it resumes from complete archives, restores missing runtime
+bundles from the archived libraries and rebuilds incomplete archives.
+Use `./package --force` to rebuild every target. Cross-builds replace the
+checkout binaries. The script keeps a separate compiler driver for the run.
 
 `scripts/dist-tarball.sh` and `scripts/dist-pkg.sh` build one artifact each and
 sign when the relevant identity/credentials are present, but stay permissive —

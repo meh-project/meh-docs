@@ -40,17 +40,17 @@ remains a separate gate.
 
 ## Native amd64
 
-Native amd64 is available as a development backend. Select it explicitly with
-`MEH_BACKEND=amd64-native` and use `MEH_AMD64_CALLABLE_ABI=checked` for hosted
-builds. Both macOS and Linux amd64 default to LLVM.
+macOS, Linux and FreeBSD AMD64 use the checked native backend by default
+for hosted builds. To select it explicitly, set `MEH_BACKEND=amd64-native`
+and `MEH_AMD64_CALLABLE_ABI=checked`. Set `MEH_BACKEND=llvm` for LLVM.
 
 | Area | Available | Remaining |
 | --- | --- | --- |
 | CPU lowering | Scalar arithmetic, raw/checked integer lanes, byte/raw-memory operations and nested plain records. | Remaining instruction families and general value layouts. |
 | Ownership | Automatic lifetimes for supported classes, records, collections, globals and closures, including weak class fields. | Manual object ownership, remaining managed fields and general module initialisation. |
 | Calls | Supported SysV scalar, record and handle boundaries, including borrowed and owned managed callbacks. Hosted macOS and Linux builds accept declared C and C++ sources. macOS also accepts Objective-C and Objective-C++. | General aggregate and callable ABI combinations and recursive target graphs. |
-| Hosted runtime | Embedded and shared runtime and standard-library providers on macOS and Linux, with coroutine and channel support for accepted layouts. | Shared-provider compiler self-hosting and wider runtime coverage. |
-| Targets | macOS and Linux hosted executables, Linux minimal executables, freestanding emission and scalar BSD objects. | Wider platform and runtime acceptance. |
+| Hosted runtime | Embedded and shared runtime and standard-library providers on macOS, Linux and FreeBSD, with coroutine and channel support for accepted layouts. | Shared-provider compiler self-hosting and wider runtime coverage. |
+| Targets | macOS, Linux and FreeBSD hosted executables, Linux minimal executables, freestanding emission and scalar NetBSD/OpenBSD objects. | Wider platform and runtime acceptance. |
 | Build tools | Native assembly sidecars, source breakpoints and unwind tables for hosted macOS and Linux. macOS emits dSYM bundles. Hosted signed overflow checks with `--sanitize=undefined` and libc interception with `--sanitize=address`. | Further sanitiser coverage. |
 
 Use `--static-runtime --static-stdlib` to embed both providers in a hosted build.
@@ -64,7 +64,7 @@ Linux also supports hosted client objects with `MEH_BACKEND_OBJECT_ONLY=1`
 and `--runtime full`, and minimal executables with `--runtime minimal` and a
 linker script that supplies the heap bounds.
 Use `--runtime none` to build native static libraries for scalar C callers and
-shared libraries for scalar C and Meh callers on macOS and Linux amd64.
+shared libraries for scalar C and Meh callers on macOS, Linux and FreeBSD AMD64.
 Libraries that share an external runtime with their Meh caller can pass and
 return managed strings and opaque class handles, including calls made by
 coroutines. The provider destroys an opaque class when its last reference is
@@ -76,9 +76,7 @@ matched byte for byte on a Linux amd64 host with embedded providers and LLVM
 code-generation tools blocked. The third generation built and ran a hosted
 programme on the same machine.
 
-Switching the default requires the same Linux self-hosting check with fresh
-native shared runtime and stdlib providers. Performance parity and 2 GB
-builds remain open.
+Performance parity and 2 GB builds remain open.
 
 ## Open acceptance gates
 

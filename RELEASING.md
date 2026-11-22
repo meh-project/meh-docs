@@ -12,8 +12,9 @@ operator decisions; building packages does not authorise either action.
   the highest version tag with `-dirty`, or `dev-dirty` without tags. This identity
   also appears in `build.Version()`; no installed VERSION file is used.
 - Follow [installation and toolchain requirements](../meh/docs/installation.md#toolchain-prerequisites).
-  Use matching compiler, runtime and standard-library inputs. ARM64 targets on
-  Darwin, Linux, FreeBSD and Ennui default to native code generation. Select
+  Use matching compiler, runtime and standard-library inputs. Darwin, Linux
+  and FreeBSD default to native code generation on ARM64 and AMD64. Ennui
+  defaults to native code generation on ARM64. Select
   `MEH_BACKEND=llvm` for the LLVM path. Hosted ELF builds use target C and
   linker tools.
 - Provide sibling meh-bootstrap and meh-tests checkouts. Export `MEH_TEST_ROOT`
@@ -58,10 +59,17 @@ and guest backing-image hashes; keep credentials and images outside artefacts.
 ## Package and verify
 
 - Run `./package` for the six Darwin, Linux and FreeBSD ARM64/x86_64 compiler
-  archives. It forces cross-builds, installs pinned FreeBSD sysroots and may
-  replace checkout binaries. Provide Clang/LLVM/LLD and matching Linux musl
-  toolchains/sysroots. Shared-library targets also produce runtime archives and
-  offline installers under `dist/libraries/`; FreeBSD embeds the Meh libraries.
+  archives. It installs the pinned FreeBSD sysroots as needed and may replace
+  checkout binaries. Provide Clang/LLVM/LLD and matching Linux musl sysroots.
+  Every target produces a shared runtime bundle and offline installer under
+  `dist/libraries/`. A clean release tag can resume from complete archives.
+- On FreeBSD 15.1 ARM64 and AMD64, move each extracted archive to a fresh
+  prefix. Run all five tools and use the installed compiler to build and run
+  a shared-stdlib programme with the default backend and loader settings.
+  Check both providers' ELF machine, OS ABI and SONAME, the stdlib's runtime
+  dependency, and the tools' `$ORIGIN/../lib` search path. Check for text
+  relocations, exercise the runtime-only installer with `MEH_PREFIX` and
+  confirm release resume restores the provider pair from the archive.
 - For the strict signed macOS tarball and installer, run
   `./scripts/dist-signed-darwin.sh` without arguments. Provide Developer ID
   Application and Installer identities (`MEH_SIGNING_IDENTITY` and

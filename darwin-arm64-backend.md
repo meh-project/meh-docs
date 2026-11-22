@@ -3,15 +3,15 @@
 Darwin/arm64 targets use direct native object generation by default, including
 explicit cross-build targets. Structured instructions, data, labels and
 references feed the Mach-O writer without an LLVM MC or assembly-text
-intermediate. Linux ARM64, FreeBSD ARM64 and Ennui also default to native
-code generation. Set `MEH_BACKEND=llvm` to select LLVM explicitly. An empty
-or unset value selects the target default. Unknown
+intermediate. macOS AMD64, Linux and FreeBSD ARM64 and AMD64, and Ennui ARM64
+also default to native code generation. Set `MEH_BACKEND=llvm` to select LLVM
+explicitly. An empty or unset value selects the target default. Unknown
 selectors, including the obsolete `darwin-arm64` value, are errors. Missing
 required tools fail the build without an automatic fallback.
 
-Native executable and dylib links default to Apple ld. The exact bare
-`--linker=mld` selects experimental in-process Mach-O linking; other names
-and explicit executable paths select external tools. Foreign-source compilers
+Supported pure native builds link Mach-O images in process by default.
+The exact bare `--linker=mld` selects the in-process linker explicitly.
+Other names and executable paths select external tools. Foreign-source compilers
 are selected lazily through `--cc`/`--cxx` and `CC`/`CXX`. SDK discovery uses
 native readers and honours `DEVELOPER_DIR`, `TOOLCHAINS`, `SDKROOT` and
 `--sysroot`. Preserve ordered libraries/frameworks, deployment settings,

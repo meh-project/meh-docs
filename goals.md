@@ -5,7 +5,7 @@ to build and maintain practical software. These are standing principles and
 release goals. Implemented syntax and behaviour belong in the
 [specification](spec.md), [memory model](memory.md) and [module guide](module-system.md).
 Current target and distribution support is recorded in the
-[compiler README](../meh/README.md#targets-and-distribution).
+[compiler README](../meh/README.md#supported-platforms).
 
 ## Project principles
 
