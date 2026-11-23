@@ -15,8 +15,9 @@ operator decisions; building packages does not authorise either action.
   Use matching compiler, runtime and standard-library inputs. Darwin, Linux
   and FreeBSD default to native code generation on ARM64 and AMD64. Ennui
   defaults to native code generation on ARM64. Select
-  `MEH_BACKEND=llvm` for the LLVM path. Hosted ELF builds use target C and
-  linker tools.
+  `MEH_BACKEND=llvm` for explicit LLVM controls. Native hosted builds require
+  the matching target SDK or sysroot. Use external tools for explicit compiler
+  or linker overrides and signed distribution.
 - Provide sibling meh-bootstrap and meh-tests checkouts. Export `MEH_TEST_ROOT`
   (normally `$PWD/../meh-tests`) and `MEH_COMPILER_ROOT` if the compiler lives
   elsewhere. Build fresh bootstrap and self-hosted compilers before acceptance.
@@ -28,6 +29,8 @@ operator decisions; building packages does not authorise either action.
   normalisation, hash or comparison failure stops packaging. Staged and extracted
   compiler payloads must match the validated compiler. Benchmark timings are
   optional and do not replace this gate.
+  Block external compilers, assemblers and linkers on macOS and Linux ARM64
+  and AMD64. Cover glibc and musl on both Linux architectures.
 - **Native memory:** run `tests/memory/run.sh COMPILER` on native Linux and macOS,
   each on x86_64 and ARM64, with `MEH_MEMORY_REPORT_DIR` selecting retained reports.
   Include reject, leak, ownership, pool and coroutine stress coverage. Distribution
@@ -45,10 +48,12 @@ operator decisions; building packages does not authorise either action.
   tests do not replace it. Follow the [security contract](security.md)
   and [Linux evidence runbook](sec3-qemu-runbook.md); passing tests or inventories
   alone do not constitute generated-code review or certification.
-- **FreeBSD:** on native x86_64 run `tests/toolchain/stage2_runtime_matrix_test.sh`
+- **FreeBSD:** use a cross-built compiler on ARM64 and AMD64. On FreeBSD
+  AMD64, run `tests/toolchain/stage2_runtime_matrix_test.sh`
   with the bootstrap compiler, then `tests/toolchain/syscall_metadata_test.sh`,
   `tests/concurrency/coro_arena_stress_test.sh` and `tests/memory/run.sh` with the
-  fresh self-hosted compiler. For ARM64 follow the [preflight](qemu-bsd-arm64-preflight.md)
+  cross-built compiler. For ARM64 follow the
+  [preflight](qemu-bsd-arm64-preflight.md)
   and [guest evidence contract](freebsd-arm64-qemu.md): the light gate and report/image
   hashes are mandatory; heavy memory/coroutine suites remain opt-in.
 
@@ -60,12 +65,13 @@ and guest backing-image hashes; keep credentials and images outside artefacts.
 
 - Run `./package` for the six Darwin, Linux and FreeBSD ARM64/x86_64 compiler
   archives. It installs the pinned FreeBSD sysroots as needed and may replace
-  checkout binaries. Provide Clang/LLVM/LLD and matching Linux musl sysroots.
+  checkout binaries. Provide the matching target SDK or sysroot and cover
+  both glibc and musl for Linux archive validation.
   Every target produces a shared runtime bundle and offline installer under
   `dist/libraries/`. A clean release tag can resume from complete archives.
 - On FreeBSD 15.1 ARM64 and AMD64, move each extracted archive to a fresh
   prefix. Run all five tools and use the installed compiler to build and run
-  a shared-stdlib programme with the default backend and loader settings.
+  shared and embedded programmes with the default backend and loader settings.
   Check both providers' ELF machine, OS ABI and SONAME, the stdlib's runtime
   dependency, and the tools' `$ORIGIN/../lib` search path. Check for text
   relocations, exercise the runtime-only installer with `MEH_PREFIX` and
@@ -91,6 +97,8 @@ and guest backing-image hashes; keep credentials and images outside artefacts.
 Follow the [distribution/signing runbook](runbooks/distribution.md) for commands,
 output overrides, signing details and log locations. Install/remove according
 to the [installation guide](../meh/docs/installation.md#release-packages).
+For boot media and serial consoles see the
+[validation guest guide](../meh/docs/validation-guests.md).
 
 ## Release notes and publication
 
