@@ -1,0 +1,203 @@
+# ENBU bundle format, version 1
+
+ENBU stores applications, resources and installation archives in
+[IFF 2026](iff-2026.md). Its framing is independent of the operating system.
+ENCL supplies the executable wire format, and the consuming system supplies
+ABI, resource decoding, key trust and installation policy.
+
+## Object layout
+
+The IFF64BIT root type is `ENBUNDLE`. FLEXFORM and EA IFF 85 use `ENBU`.
+The root is a FORM. An application can consist of an ordinary `ENCL` and
+`ICON` chunk. A distribution can contain nested `ENBU` and `ENCL` forms.
+An ENCL form contains exactly one ordinary ENCL payload. A nested form's
+optional `NAME` control names it in the parent's scope.
+
+The spellings below are ASCII. IFF64BIT and EA IFF 85 right-pad identifiers
+with spaces to eight and four bytes respectively. FLEXFORM uses the
+spelling as written. EA IFF 85 supports only roles that fit four bytes.
+ENBU's fixed-width token rules apply to ENBU roles. The underlying IFF
+parser retains every identifier byte.
+
+| ID | Purpose |
+|---|---|
+| `ENCL` | Opaque ENCL executable bytes |
+| `ICON` | Application icon, with interpretation agreed by the application and host |
+| `IMGE` | Image with a representation-independent application contract |
+| `PNG`, `WEBP`, `JPEG` | Resources contractually using the indicated encoding |
+| `DATA` | General bytes |
+| `META` | Opaque application or installer policy data |
+| `CMPR` | A compressed resource with its exact encoding retained |
+| `NAME` | Name of this object, encoded as UTF-8 without a length prefix |
+| `REQS` | Mandatory control capabilities |
+| `HASH` | Unsigned content checks |
+| `MANF` | Canonical logical manifest |
+| `SIGN` | Selective signature |
+| `SEAL` | Complete-content signature |
+| `INDX` | Optional physical lookup index |
+
+All multibyte integers inside ENBU control records and resource envelopes
+are unsigned little-endian, including in a classic IFF bundle. A counted
+string is a u16 byte count followed by that many bytes of valid UTF-8.
+Strings have no NUL bytes or Unicode normalisation. A name has up to 4,096
+bytes. Byte equality is case-sensitive.
+
+The payload of an ordinary standard entry begins with a counted name
+followed by its unmodified content. A zero count leaves the entry unnamed.
+Names such as `toolbar/save` are opaque identifiers. An installer applies
+its own path policy when mapping names to paths. A name is unique across
+the immediate entries of one object. Child bundles have independent
+scopes. Anonymous entries remain visible in physical order.
+
+A role beginning with `X-` followed by an uppercase token can carry a
+named application extension using the same envelope. Other unknown chunks
+remain opaque.
+
+Each control occurs at most once per object. A REQS record is version byte
+1 followed by counted mandatory capability names. Version 1 capability
+names are the control IDs `HASH`, `MANF`, `SIGN`, `SEAL` and `INDX`.
+A reader rejects unknown mandatory capabilities and missing required
+records. When making an authenticated decision, the consumer verifies any
+required cryptographic controls with trusted keys. Unknown optional
+chunks can be skipped or copied as opaque IFF data.
+
+## Resource lookup and policy
+
+A reader can index chunk headers and entry names while leaving payloads
+in a seekable source. INDX is version byte 1 followed by pairs of a
+counted name and a u64 chunk-header offset relative to the containing FORM header.
+The index may contain a subset of named entries. Each pair must
+refer to a unique actual immediate child at the indicated boundary,
+and must match the child's name. Index positions do not participate
+in content identity. Indexes can be regenerated after moving entries.
+
+META contents belong to a policy schema. A distribution may carry shared
+policy for entries lacking their own policy. Application requests,
+installer policy and administrator restrictions are separate authorities.
+The consumer enforces precedence and decides which keys an application
+can set. Leaving a META outside a signature makes it mutable. To allow
+mutable META in a sealed object, the seal manifest names it explicitly.
+
+A CMPR entry has the ordinary name envelope. Its content is version byte 1,
+algorithm byte 1, the counted original resource role, a u64 decoded size,
+and one RFC 1950 zlib stream. Decode with separate stored and reconstructed
+size limits and require the exact decoded size. ENCL, META and CMPR are
+ineligible as original roles. The default digest covers stored CMPR
+content. Decoding undoes compression without changing the image encoding.
+
+IMGEs may be transformed only under an agreed fidelity contract preserving
+dimensions, alpha, colour interpretation and animation where applicable.
+Encoded PNG, WEBP and JPEG entries retain the specified encoding. Code
+compression and reconstructed executable identity belong to ENCL.
+ENBU can reference such identities through an explicit digest scheme.
+
+## Identities and manifests
+
+The default digest is SHA-256 over the entry's exact content bytes. The
+entry's name envelope and IFF chunk header are outside that digest and
+are bound separately by a manifest. An ordinary ENCL entry hashes its
+original ENCL bytes. A nested entry hashes its IFF payload beginning at
+its encoded type. A nested object's payload can contain its own integrity
+records. A manifest references immediate entries only and never hashes its
+own HASH, MANF, SIGN or SEAL control.
+
+HASH and MANF use the same record layout. HASH is unsigned. The first byte
+is version 1, then a u32 record count and that many records. Each record
+consists of these fields in order.
+
+| Field | Encoding |
+|---|---|
+| Entry name | Counted, non-empty |
+| Entry role | Counted, uppercase ASCII role token |
+| Logical executable name | Counted, empty for a non-variant |
+| Architecture and ABI | Two counted strings, both empty for a non-variant |
+| Required CPU features | u16 count followed by counted, non-empty feature names |
+| Flags | u8 bit 0 required, bit 1 mutable META, bit 2 permits variant filtering, bit 3 nested form |
+| Digest mode | u8, 1 for exact SHA-256, 2 for ENCL logical SHA-256, 0 for explicitly mutable META |
+| Digest | 32 bytes, zero for mutable META |
+
+Records are sorted by bytewise entry name. Feature names are sorted
+bytewise and unique. Reserved flag bits are zero. A variant uses role ENCL,
+a logical executable name, architecture and ABI. Every feature token is a
+required capability supplied by the consumer. Optimisation preferences can
+be recorded in authenticated metadata. A variant may opt into filtering.
+Mutable entries have role META and no variant descriptors. A verifier
+does not count their bytes as authenticated.
+
+Mode 2 uses the SHA-256 identity produced by an ENCL-specific verifier
+from its validated reconstructed executable. ENBU requires that verifier
+to recognise the ENCL version and validate the reconstructed identity.
+A verifier without that capability fails mode 2. Transformations may
+preserve a mode 2 identity only when the ENCL schema defines the same
+identity across both representations. Representation-independent image
+digests can be added by defining another digest mode.
+
+A bundle identity is SHA-256 of the ASCII bytes `ENBU-MANF-v1`, one zero
+byte and the canonical MANF bytes. It identifies the logical manifest
+without establishing which entries are present or who created them.
+[SHA-256 is specified in FIPS 180-4](https://csrc.nist.gov/pubs/fips/180-4/upd1/final).
+
+## Authentication
+
+Both authentication records contain version byte 1, algorithm byte 1,
+the 32-byte SHA-256 digest of the raw 32-byte Ed25519 public key, and
+a 64-byte Ed25519 signature. Callers supply acceptable public keys. The
+signature message is the ASCII domain `ENBU-SIGN-v1` or `ENBU-SEAL-v1`,
+one zero byte, and the canonical MANF bytes. The domains are distinct.
+[Ed25519 is specified in RFC 8032](https://www.rfc-editor.org/rfc/rfc8032).
+
+A selective signature requires every mandatory manifest entry. Each
+present referenced entry must match its name, role and digest.
+Unrelated objects may remain present. A successful result identifies
+the objects whose contents were authenticated.
+
+A complete seal adds the requirement that each immediate entry be
+declared. Only an explicit mutable META record can authorise contents
+without a digest. Additional, anonymous and duplicate objects fail.
+The root of a sealed object has no NAME or REQS controls. These fields
+can be authenticated as ordinary metadata or through an enclosing
+manifest that hashes the nested object payload. MANF, HASH, SIGN, SEAL
+and INDX are auxiliary control records. HASH does not supersede MANF.
+A strict seal and a selective signature are different verification
+results even when the package happens to have no extra objects.
+
+## Variants and installation projection
+
+Variants are grouped by logical executable name. Selection filters by
+matching architecture and ABI and requires every declared CPU feature.
+Among compatible variants, prefer the one with the most required
+features and use bytewise entry-name order as the tie break.
+Consumers may impose further ABI or loader constraints.
+
+A portable installation can retain the complete bundle. A filtered
+installation keeps the original signed MANF and SEAL as evidence of
+the original declaration. A projection verifier permits omission only
+of entries marked filterable, and requires each affected executable
+group to retain an authenticated compatible variant. It validates
+every retained authenticated entry and rejects undeclared additions.
+A projected install has projected authenticity and does not report
+an intact original package seal.
+
+Optimisation tooling verifies a transformed object's digest and the
+applicable authentication before replacing published output. New encodings,
+higher-level policy interpretation, key trust and atomic installation
+remain the responsibilities of the relevant format or host service.
+
+## Meh interfaces
+
+Import `formats/enbu` for memory and seekable readers, the writer, resource
+lookup, digest verification and the signature, seal and projection APIs.
+The executable identity interface accepts a version-aware ENCL verifier
+supplied by the consumer. Codecs for transformed ENCL representations are
+defined separately.
+
+Import `formats/enbu/wire` for allocation-free lookup of an immediate named
+resource in an in-memory object. It validates the requested framing and
+reports mandatory capabilities to the caller. Use the full schema reader
+and an accepted verification key to make authentication decisions.
+
+The host tool provides `enbu meta BUNDLE NAME` and
+`enbu set-meta BUNDLE NAME PAYLOAD OUTPUT`. Metadata rewriting checks
+the existing manifest and retains its signature records. It regenerates
+an existing index, stages the output beside the destination and verifies
+the rewritten metadata before publication.
