@@ -124,6 +124,10 @@ be recorded in authenticated metadata. A variant may opt into filtering.
 Mutable entries have role META and no variant descriptors. A verifier
 does not count their bytes as authenticated.
 
+Mode 2 applies to ordinary ENCL entries. Nested forms use exact digests
+so that independent object metadata stays bound. The shared ENCL codec
+implements the [COCO transport representation](encl-transport.md).
+
 Mode 2 uses the SHA-256 identity produced by an ENCL-specific verifier
 from its validated reconstructed executable. ENBU requires that verifier
 to recognise the ENCL version and validate the reconstructed identity.
