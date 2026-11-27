@@ -47,11 +47,11 @@ and `MEH_AMD64_CALLABLE_ABI=checked`. Set `MEH_BACKEND=llvm` for LLVM.
 | Area | Available | Remaining |
 | --- | --- | --- |
 | CPU lowering | Scalar arithmetic, raw/checked integer lanes, byte/raw-memory operations and nested plain records. | Remaining instruction families and general value layouts. |
-| Ownership | Automatic lifetimes for supported classes, records, collections, globals and closures, including weak class fields. | Manual object ownership, remaining managed fields and general module initialisation. |
-| Calls | Supported SysV scalar, record and handle boundaries, including borrowed and owned managed callbacks. Hosted macOS and Linux builds accept declared C and C++ sources. macOS also accepts Objective-C and Objective-C++. | General aggregate and callable ABI combinations and recursive target graphs. |
+| Ownership | Automatic lifetimes for supported classes, records, collections, globals and closures, including weak class fields and `@manual` ownership (`manualSlice`, `manualSliceField`, `manualTuple`, `manualInterface`). Shared mid-level ownership classification and unified `ScalarExpressionTypes` (`compact` vs full) replace per-backend opt-in flags. | Remaining managed fields and general module initialisation. |
+| Calls | Supported SysV scalar, record (including `error`, `list`, `map` and `set`) and handle boundaries, including borrowed and owned managed callbacks. Hosted macOS and Linux builds accept declared C and C++ sources. macOS also accepts Objective-C and Objective-C++. | General aggregate and callable ABI combinations and recursive target graphs. |
 | Hosted runtime | Embedded and shared runtime and standard-library providers on macOS, Linux and FreeBSD, with coroutine and channel support for accepted layouts. | Shared-provider compiler self-hosting and wider runtime coverage. |
-| Targets | macOS, Linux and FreeBSD hosted executables, Linux minimal executables, freestanding emission and scalar NetBSD/OpenBSD objects. | Wider platform and runtime acceptance. |
-| Build tools | Native assembly sidecars, source breakpoints and unwind tables for hosted macOS and Linux. macOS emits dSYM bundles. Hosted signed overflow checks with `--sanitize=undefined` and libc interception with `--sanitize=address`. | Further sanitiser coverage. |
+| Targets | macOS, Linux and FreeBSD hosted executables (including sysroot-free dynamic ELF cross-linking for pure-Meh targets via synthetic CRT and shared-library stubs), Linux minimal executables, freestanding emission and scalar NetBSD/OpenBSD objects. | Wider platform and runtime acceptance. |
+| Build tools | Native assembly sidecars, source breakpoints, unwind tables and `-D`/`--define` assembly preprocessor macros for `.s`/`.S` sources. macOS emits dSYM bundles. Hosted signed overflow checks with `--sanitize=undefined`, libc interception with `--sanitize=address`, and data-race detection with `--sanitize=thread`. | Further sanitiser coverage. |
 
 Use `--static-runtime --static-stdlib` to embed both providers in a hosted build.
 Use `--shared-runtime external` to link both native shared providers. Native
