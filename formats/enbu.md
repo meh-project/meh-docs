@@ -89,7 +89,9 @@ algorithm byte 1, the counted original resource role, a u64 decoded size,
 and one RFC 1950 zlib stream. Decode with separate stored and reconstructed
 size limits and require the exact decoded size. ENCL, META and CMPR are
 ineligible as original roles. The default digest covers stored CMPR
-content. Decoding undoes compression without changing the image encoding.
+content. A logical resource declaration binds the decoded role and the
+original encoded bytes. Decoding restores the same PNG, WEBP, JPEG or
+other resource encoding.
 
 IMGEs may be transformed only under an agreed fidelity contract preserving
 dimensions, alpha, colour interpretation and animation where applicable.
@@ -120,7 +122,7 @@ starts with these fields in order.
 | Architecture and ABI | Two counted strings, both empty for a non-variant |
 | Required CPU features | u16 count followed by counted, non-empty feature names |
 | Flags | u8 bit 0 required, bit 1 mutable META, bit 2 permits variant filtering, bit 3 nested form |
-| Digest mode | u8, 1 for exact SHA-256, 2 for ENCL logical SHA-256, 0 for explicitly mutable META |
+| Digest mode | u8, 1 for exact SHA-256, 2 for ENCL logical SHA-256, 3 for resource logical SHA-256, 0 for explicitly mutable META |
 | Digest | 32 bytes, zero for mutable META |
 
 Records are sorted by bytewise entry name. Feature names are sorted
@@ -158,6 +160,14 @@ A verifier without that capability fails mode 2. Transformations may
 preserve a mode 2 identity only when the ENCL schema defines the same
 identity across both representations. Representation-independent image
 digests can be added by defining another digest mode.
+
+Mode 3 applies to ordinary compressible resources. The declaration names
+the original resource role, such as `PNG`, and hashes the original encoded
+resource bytes with SHA-256. The entry may store those bytes directly or
+in a `CMPR` envelope with the declared role and exact reconstructed length.
+For verification, each stored and reconstructed size must fit the caller's
+limit. The same declaration can authenticate both storage representations.
+Pixel transcoding or altering the encoded resource changes its digest.
 
 A bundle identity is SHA-256 of the ASCII bytes `ENBU-MANF-v1`, one zero
 byte and the canonical MANF bytes. It identifies the logical manifest
@@ -262,3 +272,11 @@ Any HASH or MANF declaration for the selected entry must use the ENCL logical
 digest mode and match the reconstructed bytes. For applications performing
 their own staging, `formats/enbu/encl` provides `RewriteCompressed`. Callers
 verify authentication with their accepted keys before publishing.
+
+`enbu compress-resource BUNDLE NAME OUTPUT [PUBLIC-KEY ...]` wraps the
+original encoded resource in CMPR and uses the same bounds, authenticated
+staging and atomic publication as `compress-code`. A HASH or MANF
+declaration for the resource must use mode 3 and match the original role
+and reconstructed bytes. Library callers can use `DigestResource` to obtain
+the original role and digest and `RewriteResource` to wrap or unwrap a
+resource on a separate sink.
