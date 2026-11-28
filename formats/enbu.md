@@ -282,6 +282,10 @@ defined separately.
 `DecodeManifest` exposes each declaration's `Relationships`. Use
 `Bundle.Find` to resolve a relationship target in the current bundle.
 
+Entry reads and digests require an entry from the same open IFF document.
+An enclosing bundle can read entries from its nested objects because they
+share that document.
+
 `CopyObject` streams a named immediate ENBU or ENCL entry to a separate,
 empty sink with a caller-supplied output limit. A nested ENBU becomes a
 standalone file in its original IFF codec. Its FORM bytes, including its
