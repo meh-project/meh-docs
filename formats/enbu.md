@@ -70,7 +70,13 @@ counted name and a u64 chunk-header offset relative to the containing FORM heade
 The index may contain a subset of named entries. Each pair must
 refer to a unique actual immediate child at the indicated boundary,
 and must match the child's name. Index positions do not participate
-in content identity. Indexes can be regenerated after moving entries.
+in content identity.
+
+`RewriteIndex` adds or regenerates the root's index as its first child.
+It calculates the new offsets and streams existing chunk bodies to a
+separate seekable destination. The new index covers every named immediate
+entry, including nested objects. Inner indexes and control payloads
+retain their original bytes.
 
 META contents belong to a policy schema. A distribution may carry shared
 policy for entries lacking their own policy. To declare this, give each
