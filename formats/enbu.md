@@ -78,6 +78,13 @@ separate seekable destination. The new index covers every named immediate
 entry, including nested objects. Inner indexes and control payloads
 retain their original bytes.
 
+`OpenResources` opens a seekable reader for ordinary named root entries.
+It reads the immediate directory and the header level that carries nested
+object names. It checks root capabilities, unique names and any INDX
+against this directory. `ResourceReader.Read` seeks to the selected
+payload and applies separate stored and decoded size limits. Use the
+full `Bundle` API for nested traversal and authentication.
+
 META contents belong to a policy schema. A distribution may carry shared
 policy for entries lacking their own policy. To declare this, give each
 participating ENCL or nested ENBU entry a `POLICY` relationship to the same
