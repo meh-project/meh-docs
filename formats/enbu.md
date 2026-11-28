@@ -288,10 +288,12 @@ extracting. An extracted object's authentication can depend on the original
 distribution's manifest and seal.
 
 Import `formats/enbu/wire` for allocation-free lookup of an immediate named
-resource in an in-memory object. It validates the requested framing and
+resource in a mapped or seekable object. It validates the requested framing and
 reports mandatory capabilities to the caller. `Find` accepts an exact
 wire identifier. `FindRole` accepts a logical role and supplies the fixed
-width padding for the detected codec.
+width padding for the detected codec. `FindRoleSource` uses the same lookup
+with a synchronous IFF wire reader. It scans headers and matching names and
+returns the stored payload range. The caller reads that range separately.
 
 The Ennui SDK's `ennuibundle.Resource` wraps `FindRole` for caller-mapped
 bytes and returns a borrowed address, size and SDK status. Use the full
