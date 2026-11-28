@@ -84,9 +84,11 @@ index at its position among retained root children.
 `OpenResources` opens a seekable reader for ordinary named root entries.
 It reads root headers and the immediate children of nested ENBU and ENCL
 forms to find their names. For other forms, it checks the enclosing header
-and skips the contents. It checks root capabilities, unique names and any INDX
-against this directory. `ResourceReader.Read` seeks to the selected
-payload and applies separate stored and decoded size limits. Use the
+and skips the contents. It validates root capabilities, unique names and
+any INDX against the discovered entries. The reader retains named entries
+instead of an IFF tree. `ResourceReader.Read` seeks to the selected
+payload and applies separate stored and decoded size limits.
+`ResourceReader.ReadRange` reads a subrange of an uncompressed resource. Use the
 full `Bundle` API for nested traversal and authentication.
 
 META contents belong to a policy schema. A distribution may carry shared
