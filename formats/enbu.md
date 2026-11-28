@@ -251,8 +251,9 @@ undeclared additions. A successful result reports projected authenticity.
 
 `RewriteProjection` selects one preferred compatible variant from each
 executable group using the MANF bytes authenticated by the distribution
-seal. The rewrite requires a compatible executable in every group and
-the filterable flag on each omitted variant. The writer copies retained
+seal. A compatible non-filterable variant takes precedence. The rewrite
+requires a compatible executable in every group and the filterable flag
+on each omitted variant. The writer copies retained
 objects and preserves the original MANF, SIGN and SEAL records. It removes
 the omitted objects and relationships that target them from any unsigned
 HASH declaration. This includes optional variants already absent from the
