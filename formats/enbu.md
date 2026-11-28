@@ -309,6 +309,13 @@ Library callers obtain the same authenticated identity from
 `Verification.ManifestIdentity`. Compare it with a trusted expected identity
 when binding a file to a particular application or distribution.
 
+`Verification.ReadResource` reads a resource covered by the result.
+It authenticates the captured bytes against the stored or logical digest
+before returning the decoded resource, with separate size limits for the
+stored and decoded bytes. The caller keeps the source open for the read.
+Unsigned resources and mutable metadata are outside this API's coverage.
+`VerifiedDeclaration` returns a copy of the checked declaration.
+
 The host command `enbu extract BUNDLE NAME OUTPUT` extracts one named
 immediate object. It emits a standalone ENBU with its original FORM
 bytes, or validates and reconstructs loader-ready ENCL from direct or
