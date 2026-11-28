@@ -263,8 +263,13 @@ defined separately.
 
 Import `formats/enbu/wire` for allocation-free lookup of an immediate named
 resource in an in-memory object. It validates the requested framing and
-reports mandatory capabilities to the caller. Use the full schema reader
-and an accepted verification key to make authentication decisions.
+reports mandatory capabilities to the caller. `Find` accepts an exact
+wire identifier. `FindRole` accepts a logical role and supplies the fixed
+width padding for the detected codec.
+
+The Ennui SDK's `ennuibundle.Resource` wraps `FindRole` for caller-mapped
+bytes and returns a borrowed address, size and SDK status. Use the full
+schema reader and an accepted verification key to make authentication decisions.
 
 The host tool provides `enbu meta BUNDLE NAME` and
 `enbu set-meta BUNDLE NAME PAYLOAD OUTPUT`. Metadata rewriting checks
