@@ -128,7 +128,7 @@ own HASH, MANF, SIGN or SEAL control.
 
 HASH and MANF use the same record layout. HASH is unsigned. The first byte
 is the manifest version, followed by a u32 record count and that many
-records. Version 1 is used when there are no relationships. Each record
+records. Version 1 is used when no entry declares relationships or tuning. Each record
 starts with these fields in order.
 
 | Field | Encoding |
@@ -145,8 +145,7 @@ starts with these fields in order.
 Records are sorted by bytewise entry name. Feature names are sorted
 bytewise and unique. Reserved flag bits are zero. A variant uses role ENCL,
 a logical executable name, architecture and ABI. Every feature token is a
-required capability supplied by the consumer. Optimisation preferences can
-be recorded in authenticated metadata. A variant may opt into filtering.
+required capability supplied by the consumer. A variant may opt into filtering.
 Mutable entries have role META and no variant descriptors. A verifier
 does not count their bytes as authenticated.
 
@@ -158,6 +157,12 @@ declaration in the same manifest. The record owning the relationship is
 its source. Pairs are sorted first by the kind and then by the target's
 UTF-8 bytes. Duplicate pairs are invalid. A version 2 manifest must
 contain at least one relationship.
+
+Version 3 uses the version 2 record layout and appends one counted tuning
+label after each record's relationships. An empty label declares no tuning.
+Only executable variants may give a non-empty label. At least one variant
+must declare tuning to use version 3. The canonical tuning bytes participate
+in identity and signing. Older versions have no tuning labels.
 
 `POLICY` is valid once per ENCL or nested ENBU source and names a META
 target. Other kinds carry semantics defined by the consuming application.
@@ -219,9 +224,13 @@ results even when the package happens to have no extra objects.
 
 Variants are grouped by logical executable name. Selection filters by
 matching architecture and ABI and requires every declared CPU feature.
-Among compatible variants, prefer the one with the most required
-features and use bytewise entry-name order as the tie break.
-Consumers may impose further ABI or loader constraints.
+Among compatible variants, prefer the one with the most required features.
+At equal feature counts, prefer a variant whose tuning label exactly matches
+the optional non-empty preference supplied by the consumer. Resolve any
+remaining tie by bytewise entry-name order. Consumers may impose further
+ABI or loader constraints. The Meh library exposes the preference as
+`Target.Tuning` for variant selection and projection writing. The host
+command uses the default preference.
 
 A portable installation can retain the complete bundle. A filtered
 installation keeps the original signed MANF and SEAL as evidence of
