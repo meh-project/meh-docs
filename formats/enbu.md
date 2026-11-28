@@ -366,6 +366,10 @@ installation, also supply `--target ARCH ABI` and any relevant
 `--feature NAME` options. The tool verifies projected authenticity in
 that case and keeps the distribution's original signature records as evidence.
 
+A key supplied to a metadata or compression edit requires a valid
+signature or seal from an accepted key. An unsigned bundle can be edited
+without supplying a key.
+
 Metadata rewriting checks whether the manifest allows the edit, preserves
 the integrity records and regenerates an existing index. The tool verifies
 applicable integrity checks on the source and on the staged output before
