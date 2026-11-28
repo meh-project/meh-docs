@@ -79,8 +79,9 @@ entry, including nested objects. Inner indexes and control payloads
 retain their original bytes.
 
 `OpenResources` opens a seekable reader for ordinary named root entries.
-It reads the immediate directory and the header level that carries nested
-object names. It checks root capabilities, unique names and any INDX
+It reads root headers and the immediate children of nested ENBU and ENCL
+forms to find their names. For other forms, it checks the enclosing header
+and skips the contents. It checks root capabilities, unique names and any INDX
 against this directory. `ResourceReader.Read` seeks to the selected
 payload and applies separate stored and decoded size limits. Use the
 full `Bundle` API for nested traversal and authentication.
