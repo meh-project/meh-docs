@@ -299,6 +299,16 @@ The Ennui SDK's `ennuibundle.Resource` wraps `FindRole` for caller-mapped
 bytes and returns a borrowed address, size and SDK status. Use the full
 schema reader and an accepted verification key to make authentication decisions.
 
+The host command `enbu verify BUNDLE` checks the available integrity controls.
+With a SIGN or SEAL, supply one or more `--key FILE` arguments. Add
+`--target ARCH ABI` and any `--feature NAME` arguments to verify a filtered
+projection. The report distinguishes HASH, SIGN, SEAL and PROJECTION
+verification and lists hashed or authenticated entry names as JSON strings.
+Only accepted-key results include the hexadecimal MANF identity and key ID.
+Library callers obtain the same authenticated identity from
+`Verification.ManifestIdentity`. Compare it with a trusted expected identity
+when binding a file to a particular application or distribution.
+
 The host command `enbu extract BUNDLE NAME OUTPUT` extracts one named
 immediate object. It emits a standalone ENBU with its original FORM
 bytes, or validates and reconstructs loader-ready ENCL from direct or
