@@ -112,8 +112,10 @@ mutable META in a sealed object, the seal manifest names it explicitly.
 A CMPR entry has the ordinary name envelope. Its content is version byte 1,
 algorithm byte 1, the counted original resource role, a u64 decoded size,
 and one RFC 1950 zlib stream. Decode with separate stored and reconstructed
-size limits and require the exact decoded size. ENCL, META and CMPR are
-ineligible as original roles. The default digest covers stored CMPR
+size limits and require the exact decoded size. The Meh reader checks the
+stored size first. For a large stored entry it checks the decoded size in
+a bounded header read before fetching the full entry. ENCL, META and CMPR
+are ineligible as original roles. The default digest covers stored CMPR
 content. A logical resource declaration binds the decoded role and the
 original encoded bytes. Decoding restores the same PNG, WEBP, JPEG or
 other resource encoding.
