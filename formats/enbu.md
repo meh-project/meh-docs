@@ -286,12 +286,13 @@ publication. Each verified entry is subject to a 64 MiB limit.
 
 `enbu compress-code BUNDLE NAME OUTPUT [PUBLIC-KEY ...]` rewrites a named
 ordinary ENCL 3 entry into its COCO transport representation. It accepts one
-raw 32-byte Ed25519 public key per key file. The tool preserves the input
-authentication controls and verifies any HASH, SIGN and SEAL against the
-staged output. It checks the reconstructed executable identity, regenerates
-an existing index and publishes by renaming the staged file. OUTPUT may be
-the input path. The tool limits each executable
-representation and verified entry to 64 MiB.
+raw 32-byte Ed25519 public key per key file. Key files can appear as
+positional arguments or as repeatable `--key FILE` options. The tool preserves
+the input integrity records and verifies applicable controls before editing
+and on the staged output. It checks the reconstructed executable identity,
+regenerates an existing index and publishes by renaming the staged file. OUTPUT
+may be the input path. The tool limits each executable representation and
+verified entry to 64 MiB.
 
 Any HASH or MANF declaration for the selected entry must use the ENCL logical
 digest mode and match the reconstructed bytes. For applications performing
@@ -305,3 +306,9 @@ declaration for the resource must use mode 3 and match the original role
 and reconstructed bytes. Library callers can use `DigestResource` to obtain
 the original role and digest and `RewriteResource` to wrap or unwrap a
 resource on a separate sink.
+
+For either compression command, pass `--target ARCH ABI` and relevant
+`--feature NAME` options when editing a target-filtered installation.
+The tool verifies projected authenticity against the retained variants and
+the original signed manifest. It preserves the original signature and seal
+records, the projected HASH, and the selected object set.
