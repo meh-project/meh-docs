@@ -261,6 +261,17 @@ defined separately.
 `DecodeManifest` exposes each declaration's `Relationships`. Use
 `Bundle.Find` to resolve a relationship target in the current bundle.
 
+`CopyObject` streams a named immediate ENBU or ENCL entry to a separate,
+empty sink with a caller-supplied output limit. A nested ENBU becomes a
+standalone file in its original IFF codec. Its FORM bytes, including its
+own controls and relative index, are preserved. An ENCL object yields its
+stored executable bytes, whether stored directly or wrapped in an ENCL
+form. The wrapper's metadata remains in the distribution. Use
+`formats/enbu/encl.Executable` when the loader needs validated executable
+bytes reconstructed from COCO. Keep the source stable while verifying and
+extracting. An extracted object's authentication can depend on the original
+distribution's manifest and seal.
+
 Import `formats/enbu/wire` for allocation-free lookup of an immediate named
 resource in an in-memory object. It validates the requested framing and
 reports mandatory capabilities to the caller. `Find` accepts an exact
