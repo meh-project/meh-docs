@@ -282,6 +282,20 @@ The Ennui SDK's `ennuibundle.Resource` wraps `FindRole` for caller-mapped
 bytes and returns a borrowed address, size and SDK status. Use the full
 schema reader and an accepted verification key to make authentication decisions.
 
+The host command `enbu extract BUNDLE NAME OUTPUT` extracts one named
+immediate object. It emits a standalone ENBU with its original FORM
+bytes, or validates and reconstructs loader-ready ENCL from direct or
+wrapped storage. Each verified entry, captured object and reconstructed
+output is limited to 64 MiB. The source archive cannot be the output.
+
+Supply repeatable `--key FILE` options for signed or sealed input.
+The selected object must be covered by the verified manifest. For a
+filtered installation, also supply `--target ARCH ABI` and the applicable
+`--feature NAME` options. The tool checks the selected bytes against the
+verified declaration before publishing atomically. Distribution
+authentication is evidence for the extraction and remains in the source
+archive.
+
 The host tool provides `enbu meta BUNDLE NAME` and
 `enbu set-meta BUNDLE NAME PAYLOAD OUTPUT`. Supply a repeatable
 `--key FILE` for signed or sealed bundles. Each file contains a raw
