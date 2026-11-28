@@ -73,6 +73,12 @@ and must match the child's name. Index positions do not participate
 in content identity.
 Readers validate the index in bounded reads from the source.
 
+`BundleEncoder.ReserveIndex` reserves an INDX before the root's entries.
+Supply the named immediate entries to include. The root's optional NAME
+comes first when present. The writer records offsets as it writes resources
+and nested objects, then fills the index at finish. Every listed
+name must appear. The resource payloads are written in a single pass.
+
 `RewriteIndex` adds or regenerates the root's index as its first child.
 It calculates the new offsets and streams existing chunk bodies to a
 separate seekable destination. The new index covers every named immediate
