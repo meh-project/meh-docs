@@ -78,6 +78,8 @@ It calculates the new offsets and streams existing chunk bodies to a
 separate seekable destination. The new index covers every named immediate
 entry, including nested objects. Inner indexes and control payloads
 retain their original bytes.
+Metadata, executable, resource and projection rewrites regenerate an existing
+index at its position among retained root children.
 
 `OpenResources` opens a seekable reader for ordinary named root entries.
 It reads root headers and the immediate children of nested ENBU and ENCL
