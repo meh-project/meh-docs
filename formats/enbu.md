@@ -71,6 +71,7 @@ The index may contain a subset of named entries. Each pair must
 refer to a unique actual immediate child at the indicated boundary,
 and must match the child's name. Index positions do not participate
 in content identity.
+Readers validate the index in bounded reads from the source.
 
 `RewriteIndex` adds or regenerates the root's index as its first child.
 It calculates the new offsets and streams existing chunk bodies to a
