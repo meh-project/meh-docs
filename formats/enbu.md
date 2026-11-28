@@ -208,10 +208,11 @@ the rewritten metadata before publication.
 
 `enbu compress-code BUNDLE NAME OUTPUT [PUBLIC-KEY ...]` rewrites a named
 ordinary ENCL 3 entry into its COCO transport representation. It accepts one
-raw 32-byte Ed25519 public key per key file. The tool checks any HASH, SIGN
-and SEAL controls in the input and staged output, compares the reconstructed
-executable identity, regenerates an existing index and publishes by renaming
-the staged file. OUTPUT may be the input path. The tool limits each executable
+raw 32-byte Ed25519 public key per key file. The tool preserves the input
+authentication controls and verifies any HASH, SIGN and SEAL against the
+staged output. It checks the reconstructed executable identity, regenerates
+an existing index and publishes by renaming the staged file. OUTPUT may be
+the input path. The tool limits each executable
 representation and verified entry to 64 MiB.
 
 Any HASH or MANF declaration for the selected entry must use the ENCL logical
