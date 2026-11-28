@@ -205,3 +205,16 @@ The host tool provides `enbu meta BUNDLE NAME` and
 the existing manifest and retains its signature records. It regenerates
 an existing index, stages the output beside the destination and verifies
 the rewritten metadata before publication.
+
+`enbu compress-code BUNDLE NAME OUTPUT [PUBLIC-KEY ...]` rewrites a named
+ordinary ENCL 3 entry into its COCO transport representation. It accepts one
+raw 32-byte Ed25519 public key per key file. The tool checks any HASH, SIGN
+and SEAL controls in the input and staged output, compares the reconstructed
+executable identity, regenerates an existing index and publishes by renaming
+the staged file. OUTPUT may be the input path. The tool limits each executable
+representation and verified entry to 64 MiB.
+
+Any HASH or MANF declaration for the selected entry must use the ENCL logical
+digest mode and match the reconstructed bytes. For applications performing
+their own staging, `formats/enbu/encl` provides `RewriteCompressed`. Callers
+verify authentication with their accepted keys before publishing.
