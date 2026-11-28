@@ -73,8 +73,13 @@ and must match the child's name. Index positions do not participate
 in content identity. Indexes can be regenerated after moving entries.
 
 META contents belong to a policy schema. A distribution may carry shared
-policy for entries lacking their own policy. Application requests,
-installer policy and administrator restrictions are separate authorities.
+policy for entries lacking their own policy. To declare this, give each
+participating ENCL or nested ENBU entry a `POLICY` relationship to the same
+named META entry. This binds the association when the manifest is signed.
+The META declaration determines whether the policy bytes are authenticated.
+
+Application requests, installer policy and administrator restrictions
+are separate authorities.
 The consumer enforces precedence and decides which keys an application
 can set. Leaving a META outside a signature makes it mutable. To allow
 mutable META in a sealed object, the seal manifest names it explicitly.
@@ -103,8 +108,9 @@ records. A manifest references immediate entries only and never hashes its
 own HASH, MANF, SIGN or SEAL control.
 
 HASH and MANF use the same record layout. HASH is unsigned. The first byte
-is version 1, then a u32 record count and that many records. Each record
-consists of these fields in order.
+is the manifest version, followed by a u32 record count and that many
+records. Version 1 is used when there are no relationships. Each record
+starts with these fields in order.
 
 | Field | Encoding |
 |---|---|
@@ -124,6 +130,22 @@ required capability supplied by the consumer. Optimisation preferences can
 be recorded in authenticated metadata. A variant may opt into filtering.
 Mutable entries have role META and no variant descriptors. A verifier
 does not count their bytes as authenticated.
+
+Version 2 appends a u16 relationship count to each record after its digest.
+Each relationship consists of a counted kind and a counted target name.
+The kind is a non-empty ASCII token of up to 255 bytes, using
+`A–Z`, `0–9`, hyphen or underscore. Each target names a different
+declaration in the same manifest. The record owning the relationship is
+its source. Pairs are sorted first by the kind and then by the target's
+UTF-8 bytes. Duplicate pairs are invalid. A version 2 manifest must
+contain at least one relationship.
+
+`POLICY` is valid once per ENCL or nested ENBU source and names a META
+target. Other kinds carry semantics defined by the consuming application.
+The declaration flags determine whether an entry is required or
+filterable. Consumers resolve links against entries present in the
+current bundle and apply their own policy schema and authority rules.
+The canonical relationship bytes participate in identity and signing.
 
 Mode 2 applies to ordinary ENCL entries. Nested forms use exact digests
 so that independent object metadata stays bound. The shared ENCL codec
@@ -189,7 +211,8 @@ variant needs the filterable flag. A group with no compatible executable,
 or an omitted variant without that flag, prevents the rewrite. The writer
 copies retained objects and preserves the original MANF, SIGN and SEAL
 records. It removes the omitted objects from any unsigned HASH declaration
-and regenerates an existing INDX. Use `VerifyProjection` with the target and
+and drops unsigned HASH relationships to those objects. It regenerates
+an existing INDX. Use `VerifyProjection` with the target and
 accepted keys to verify the staged output before publishing. An original
 SIGN record can still refer to required objects omitted from the projection.
 
@@ -211,6 +234,9 @@ lookup, digest verification and the signature, seal and projection APIs.
 The executable identity interface accepts a version-aware ENCL verifier
 supplied by the consumer. Codecs for transformed ENCL representations are
 defined separately.
+
+`DecodeManifest` exposes each declaration's `Relationships`. Use
+`Bundle.Find` to resolve a relationship target in the current bundle.
 
 Import `formats/enbu/wire` for allocation-free lookup of an immediate named
 resource in an in-memory object. It validates the requested framing and
