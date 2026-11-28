@@ -293,6 +293,11 @@ bytes reconstructed from COCO. Keep the source stable while verifying and
 extracting. An extracted object's authentication can depend on the original
 distribution's manifest and seal.
 
+`CopyObjectForm` streams a named nested ENBU or ENCL as a standalone form.
+It preserves the codec, metadata, index and stored payload. The copy limit
+includes the standalone framing. Use `ExecutableForm` on a parsed standalone
+ENCL form to inspect its entries and metadata.
+
 Import `formats/enbu/wire` for allocation-free lookup of an immediate named
 resource in a mapped or seekable object. It validates the requested framing and
 reports mandatory capabilities to the caller. `Find` accepts an exact
@@ -333,6 +338,10 @@ bytes, or validates and reconstructs loader-ready ENCL from direct or
 wrapped storage. Each verified entry, captured object and reconstructed
 output is limited to 64 MiB. The source archive cannot be the output.
 
+Use `enbu extract-form BUNDLE NAME OUTPUT` to preserve the original nested
+ENCL or ENBU form. This keeps an ENCL wrapper's NAME, META and stored
+executable representation intact. The command requires a nested form.
+
 Supply repeatable `--key FILE` options for signed or sealed input.
 The selected object must be covered by the verified manifest. For a
 filtered installation, also supply `--target ARCH ABI` and the applicable
@@ -340,6 +349,14 @@ filtered installation, also supply `--target ARCH ABI` and the applicable
 verified declaration before publishing atomically. Distribution
 authentication is evidence for the extraction and remains in the source
 archive.
+
+`enbu extract-variant BUNDLE GROUP OUTPUT --key FILE --target ARCH ABI`
+verifies the distribution's SIGN or SEAL, selects a compatible executable
+from the authenticated declarations for GROUP, and publishes its validated
+loader-ready bytes. Pass the available features with repeatable
+`--feature NAME` options. Use named extraction with a target for an existing
+filtered installation. Meh callers can select from a verification result
+with `Verification.SelectVariant`, which returns a copy of the declaration.
 
 The host tool provides `enbu meta BUNDLE NAME` and
 `enbu set-meta BUNDLE NAME PAYLOAD OUTPUT`. Supply a repeatable
