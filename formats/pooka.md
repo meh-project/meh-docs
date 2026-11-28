@@ -7,9 +7,10 @@ on objects or on common CPU lowering.
 
 The independent implementation is `stdlib/object/pooka`. `Encode` and `Decode`
 convert between the model and bytes; `Apply` implements ARM64 relocations.
-`DecodeReader` reads stream input, and `Link` resolves objects directly into
-the supported ENCL executable subset. `tools/mob` inspects and round-trips
-objects; `tools/mld` links them.
+`DecodeReader` validates the stream header before buffering the declared
+payload and checks for trailing data with a one-byte probe. `Link` resolves
+objects directly into the supported ENCL executable subset. `tools/mob`
+inspects and round-trips objects. `tools/mld` links them.
 No compiler, ELF or Mach-O implementation is required by the module.
 
 ## Bootstrap and layouts
