@@ -209,11 +209,10 @@ Consumers may impose further ABI or loader constraints.
 A portable installation can retain the complete bundle. A filtered
 installation keeps the original signed MANF and SEAL as evidence of
 the original declaration. A projection verifier permits omission only
-of entries marked filterable, and requires each affected executable
-group to retain an authenticated compatible variant. It validates
-every retained authenticated entry and rejects undeclared additions.
-A projected install has projected authenticity and does not report
-an intact original package seal.
+of variants marked filterable. Every declared executable group must
+retain exactly one authenticated variant compatible with the target.
+The verifier validates every retained authenticated entry and rejects
+undeclared additions. A successful result reports projected authenticity.
 
 `RewriteProjection` starts with a verified distribution seal and keeps one
 preferred compatible variant from each executable group. Every omitted
@@ -221,7 +220,8 @@ variant needs the filterable flag. A group with no compatible executable,
 or an omitted variant without that flag, prevents the rewrite. The writer
 copies retained objects and preserves the original MANF, SIGN and SEAL
 records. It removes the omitted objects from any unsigned HASH declaration
-and drops unsigned HASH relationships to those objects. It regenerates
+and drops unsigned HASH relationships to those objects. This includes
+optional variants already absent from the distribution. It regenerates
 an existing INDX. Use `VerifyProjection` with the target and
 accepted keys to verify the staged output before publishing. An original
 SIGN record can still refer to required objects omitted from the projection.
