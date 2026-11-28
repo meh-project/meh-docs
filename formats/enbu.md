@@ -272,10 +272,17 @@ bytes and returns a borrowed address, size and SDK status. Use the full
 schema reader and an accepted verification key to make authentication decisions.
 
 The host tool provides `enbu meta BUNDLE NAME` and
-`enbu set-meta BUNDLE NAME PAYLOAD OUTPUT`. Metadata rewriting checks
-the existing manifest and retains its signature records. It regenerates
-an existing index, stages the output beside the destination and verifies
-the rewritten metadata before publication.
+`enbu set-meta BUNDLE NAME PAYLOAD OUTPUT`. Supply a repeatable
+`--key FILE` for signed or sealed bundles. Each file contains a raw
+32-byte Ed25519 public key accepted by the caller. For a target-filtered
+installation, also supply `--target ARCH ABI` and any relevant
+`--feature NAME` options. The tool verifies projected authenticity in
+that case and keeps the distribution's original signature records as evidence.
+
+Metadata rewriting checks whether the manifest allows the edit, preserves
+the integrity records and regenerates an existing index. The tool verifies
+applicable integrity checks on the source and on the staged output before
+publication. Each verified entry is subject to a 64 MiB limit.
 
 `enbu compress-code BUNDLE NAME OUTPUT [PUBLIC-KEY ...]` rewrites a named
 ordinary ENCL 3 entry into its COCO transport representation. It accepts one
