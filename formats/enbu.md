@@ -8,7 +8,8 @@ ABI, resource decoding, key trust and installation policy.
 ## Object layout
 
 The IFF64BIT root type is `ENBUNDLE`. FLEXFORM and EA IFF 85 use `ENBU`.
-The root is a FORM. An application can consist of an ordinary `ENCL` and
+The FORM is the only root and consumes the entire ENBU file in all three
+IFF representations. An application can consist of an ordinary `ENCL` and
 `ICON` chunk. A distribution can contain nested `ENBU` and `ENCL` forms.
 An ENCL form contains exactly one ordinary ENCL payload. A nested form's
 optional `NAME` control names it in the parent's scope.
