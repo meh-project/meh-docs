@@ -316,6 +316,11 @@ stored and decoded bytes. The caller keeps the source open for the read.
 Unsigned resources and mutable metadata are outside this API's coverage.
 `VerifiedDeclaration` returns a copy of the checked declaration.
 
+`Verification.ReadResourceRange` handles large uncompressed entries. It
+hashes the whole entry in bounded blocks and keeps only the requested
+subrange in memory. Its size limit applies to the whole entry, and an
+authentication failure returns no bytes.
+
 The host command `enbu extract BUNDLE NAME OUTPUT` extracts one named
 immediate object. It emits a standalone ENBU with its original FORM
 bytes, or validates and reconstructs loader-ready ENCL from direct or
