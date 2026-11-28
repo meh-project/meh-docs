@@ -231,8 +231,7 @@ At equal feature counts, prefer a variant whose tuning label exactly matches
 the optional non-empty preference supplied by the consumer. Resolve any
 remaining tie by bytewise entry-name order. Consumers may impose further
 ABI or loader constraints. The Meh library exposes the preference as
-`Target.Tuning` for variant selection and projection writing. The host
-command uses the default preference.
+`Target.Tuning` for variant selection and projection writing.
 
 A portable installation can retain the complete bundle. A filtered
 installation keeps the original signed MANF and SEAL as evidence of
@@ -255,7 +254,8 @@ accepted keys to verify the staged output before publishing. An original
 SIGN record can still refer to required objects omitted from the projection.
 
 The host command `enbu project BUNDLE OUTPUT ARCH ABI PUBLIC-KEY` accepts
-additional `--feature NAME` and `--key FILE` options. Key files contain raw
+additional `--feature NAME` and `--key FILE` options and an optional
+`--tuning LABEL` for the compatible-variant tie break. Key files contain raw
 32-byte Ed25519 public keys. The tool verifies the original seal and the
 staged projection before atomically publishing OUTPUT, which may be the
 input path. Its verification limit is 64 MiB per entry.
