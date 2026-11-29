@@ -53,6 +53,11 @@ amd64 uses the portable update without requiring optional CPU instructions.
 
 ## Semantics and caveats
 
+- **Private Windows AMD64 callbacks.** In runtime-free builds,
+  `rawSymbolAddress("mehfn.…")` can resolve a private Meh function with one
+  `int64` or `uint64` parameter and no result. `rawCallFn` passes that word in
+  RDI using the private Meh calling convention. A Windows C callback needs
+  a bridge that translates the calling convention.
 - **Offsets are bytes.** Loads and stores compute `address + offset` with no
   bounds check, so `address` must come from `rawAlloc`, a foreign allocator or
   another valid mapping.
