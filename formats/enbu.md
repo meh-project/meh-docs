@@ -310,8 +310,9 @@ resource in a mapped or seekable object. It validates the requested framing and
 reports mandatory capabilities to the caller. `Find` accepts an exact
 wire identifier. `FindRole` accepts a logical role and supplies the fixed
 width padding for the detected codec. `FindRoleSource` uses the same lookup
-with a synchronous IFF wire reader. It scans headers and matching names and
-returns the stored payload range. The caller reads that range separately.
+with a synchronous IFF wire reader. A lookup requires a non-empty, valid
+UTF-8 name with no NUL bytes. It scans headers and matching names and returns
+the stored payload range. The caller reads that range separately.
 
 The Ennui SDK's `ennuibundle.Resource` wraps `FindRole` for caller-mapped
 bytes and returns a borrowed address, size and SDK status. Use the full
