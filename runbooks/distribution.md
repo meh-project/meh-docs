@@ -1,6 +1,6 @@
 # Distribution and signing
 
-Keep clean sibling checkouts named `meh` and `meh-docs`, with their GitHub repositories configured as `origin`. Run the coordinator from Meh on macOS 15 or later with Xcode command-line tools, Go, Ruby, GitHub CLI and a working `mehc`. The packaging driver resolves the target sysroots through its toolchain plugins.
+Keep clean sibling checkouts named `meh` and `meh-docs`, with their GitHub repositories configured as `origin`. Run the coordinator from Meh on macOS 15 or later with Xcode command-line tools, Ruby, GitHub CLI and a working `mehc`. The packaging driver resolves the target sysroots through its toolchain plugins.
 
 ## Local packages
 
