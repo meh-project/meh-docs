@@ -2,6 +2,17 @@
 
 ## Functions
 
+### fn EncodeAMD64(o:Object) list:byte, error
+EncodeAMD64 serialises a generic x86_64 macOS MH_OBJECT. Relocation kinds
+use AMD64Reloc constants; all addends are in the section bytes.
+### fn EncodeAMD64Limit(o:Object, limit:int64) list:byte, error
+EncodeAMD64Limit additionally bounds file bytes before output allocation.
+### fn SectionAddressesAMD64(o:Object) list:uint64, error
+SectionAddressesAMD64 returns validated virtual section bases for AMD64 output.
+### fn DecodeAMD64(data:list:byte) Object, error
+DecodeAMD64 reads a generic x86_64 macOS relocatable Mach-O object.
+### fn DecodeAMD64WithAddresses(data:list:byte) Object, list:uint64, error
+DecodeAMD64WithAddresses also retains original bases for local relocations.
 ### fn DecodeARM64(data:list:byte) Object, error
 DecodeARM64 reads a 64-bit macOS ARM64 relocatable object, retaining native
 section, symbol and relocation records for a linker. Unsupported symbol or
@@ -22,29 +33,8 @@ It applies the same validation and layout as EncodeARM64, without mutation.
 ### fn EncodeARM64Limit(o:Object, limit:int64) list:byte, error
 EncodeARM64Limit additionally bounds file bytes before allocating the output.
 Virtual zero-fill extents do not consume file bytes.
-### fn EncodeAMD64(o:Object) list:byte, error
-EncodeAMD64 serialises a generic x86_64 macOS MH_OBJECT. Relocation kinds
-use AMD64Reloc constants; all addends are in the section bytes.
-### fn EncodeAMD64Limit(o:Object, limit:int64) list:byte, error
-EncodeAMD64Limit additionally bounds file bytes before output allocation.
-### fn SectionAddressesAMD64(o:Object) list:uint64, error
-SectionAddressesAMD64 returns validated virtual section bases for AMD64 output.
-### fn DecodeAMD64(data:list:byte) Object, error
-DecodeAMD64 reads a generic x86_64 macOS relocatable Mach-O object.
-### fn DecodeAMD64WithAddresses(data:list:byte) Object, list:uint64, error
-DecodeAMD64WithAddresses also retains original bases for local relocations.
 ## Constants
 
-### const SymbolUndefined:int64
-### const SymbolAbsolute:int64
-### const SymbolIndirect:int64
-### const SymbolSection:int64
-### const SymbolWeakReference:int64
-### const SymbolWeakDefinition:int64
-### const SymbolNoDeadStrip:int64
-### const SymbolAlternateEntry:int64
-### const SubsectionsViaSymbols:int64
-### const MaxObjectBytes:int64
 ### const AMD64RelocUnsigned:int64
 ### const AMD64RelocSigned:int64
 ### const AMD64RelocBranch:int64
@@ -55,6 +45,16 @@ DecodeAMD64WithAddresses also retains original bases for local relocations.
 ### const AMD64RelocSigned2:int64
 ### const AMD64RelocSigned4:int64
 ### const AMD64RelocTLV:int64
+### const SymbolUndefined:int64
+### const SymbolAbsolute:int64
+### const SymbolIndirect:int64
+### const SymbolSection:int64
+### const SymbolWeakReference:int64
+### const SymbolWeakDefinition:int64
+### const SymbolNoDeadStrip:int64
+### const SymbolAlternateEntry:int64
+### const SubsectionsViaSymbols:int64
+### const MaxObjectBytes:int64
 ### const RelocUnsigned:int64
 ### const RelocSubtractor:int64
 ### const RelocBranch26:int64

@@ -2,17 +2,6 @@
 
 ## Functions
 
-### fn MonthName(m:int64) string
-MonthName returns the full name of month m (1-12), or "" when out of range.
-### fn MonthAbbr(m:int64) string
-MonthAbbr returns the three-letter English abbreviation of month m (1-12),
-or "" when out of range.
-### fn WeekdayName(w:int64) string
-WeekdayName returns the full name of weekday w (0-6, Sunday = 0), or ""
-when out of range.
-### fn WeekdayAbbr(w:int64) string
-WeekdayAbbr returns the three-letter English abbreviation of weekday w
-(0-6, Sunday = 0), or "" when out of range.
 ### fn IsLeap(y:int64) bool
 IsLeap reports whether year y is a leap year in the Gregorian calendar.
 ### fn IsValidDate(year:int64, month:int64, day:int64) bool
@@ -29,6 +18,17 @@ Weekday uses Sunday = 0 and yearday uses January 1 = 0.
 UnixUTC converts a proleptic Gregorian UTC date and time to signed Unix
 seconds. Months, days, clock fields and leap seconds are validated; dates
 outside the int64 Unix range return an error.
+### fn MonthName(m:int64) string
+MonthName returns the full name of month m (1-12), or "" when out of range.
+### fn MonthAbbr(m:int64) string
+MonthAbbr returns the three-letter English abbreviation of month m (1-12),
+or "" when out of range.
+### fn WeekdayName(w:int64) string
+WeekdayName returns the full name of weekday w (0-6, Sunday = 0), or ""
+when out of range.
+### fn WeekdayAbbr(w:int64) string
+WeekdayAbbr returns the three-letter English abbreviation of weekday w
+(0-6, Sunday = 0), or "" when out of range.
 ## Constants
 
 ### const Nano:int64

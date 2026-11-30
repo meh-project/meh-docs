@@ -2,31 +2,68 @@
 
 ## Functions
 
-### fn IgnoreSignal(sig:int64) error
-IgnoreSignal selects the process's ignore disposition without cancelling
-Meh registrations. A later OnSignal resumes their queued delivery; the last
-Cancel restores the disposition saved before the first registration.
-Deliveries already queued before IgnoreSignal may still run.
-### fn DefaultSignal(sig:int64) error
-DefaultSignal selects the process's default disposition without cancelling
-Meh registrations. A later OnSignal resumes them, as with IgnoreSignal.
-### fn OnSignal(sig:int64, handler:fn:int64>error) SignalHandle, error
-OnSignal registers handler for sig and starts queued delivery on the normal
-Meh scheduler. Repeated signals are delivered in pipe order until the
-bounded native queue fills; additional signals are coalesced and counted by
-DroppedSignals. Registrations do not keep the programme alive. Delivery
-restarts if a new handler is registered after every earlier handle was
-cancelled. SIGKILL and SIGSTOP cannot be registered.
-A registration also reinstalls queued delivery after IgnoreSignal or
-DefaultSignal, preserving earlier registrations and their original saved
-disposition for the final Cancel. ResetSignal cancels registrations instead.
-### fn ResetSignal(sig:int64) error
-ResetSignal cancels every Meh callback for sig and restores the process's
-default disposition. A callback already copied for delivery may run once
-concurrently with ResetSignal or Cancel.
-### fn DroppedSignals() int64
-DroppedSignals returns the count of deliveries coalesced after the bounded
-native signal pipe became full. The native counter saturates instead of wrapping.
+### fn OpenFd(path:string, mode:string, perm:int64) int64, error
+OpenFd opens the file at path with the given mode and permission bits,
+returning the raw descriptor.
+### fn Close(fd:int64) error
+Close closes the descriptor fd.
+### fn Pipe() int64, int64, error
+Pipe creates a close-on-exec descriptor pair for unidirectional transfer.
+### fn Dup(fd:int64) int64, error
+Dup duplicates fd with close-on-exec enabled.
+### fn DupTo(fd:int64, target:int64) error
+DupTo atomically replaces target with fd and leaves target inheritable.
+### fn SetCloseOnExec(fd:int64, enabled:bool) error
+### fn CloseOnExec(fd:int64) bool, error
+### fn SetNonBlocking(fd:int64, enabled:bool) error
+### fn NonBlocking(fd:int64) bool, error
+### fn Poll(fds:list:int64, events:list:int64, timeoutMs:int64) list:int64, error
+Poll waits for descriptor readiness. events/revents use POSIX poll bits:
+read=1, write=4, error=8 and hangup=16. timeoutMs is -1 or milliseconds.
+### fn Flush(fd:int64) error
+Flush forces pending data on fd to its target.
+### fn Read(fd:int64, buf:list:byte) int64, error
+Read fills buf up to its capacity, trims its length, and returns the count read.
+### fn Write(fd:int64, data:list:byte) int64, error
+Write writes data to fd, returning the number of bytes written.
+### fn WriteStr(fd:int64, value:string) int64, error
+WriteStr writes the string value to fd, returning the number of bytes written.
+### fn WriteAllStr(fd:int64, value:string) error
+WriteAllStr writes the entire string to fd or returns a write error.
+### fn Seek(fd:int64, offset:int64, whence:int64) int64, error
+Seek moves fd's position by offset relative to whence (0 = start, 1 = current, 2 = end).
+### fn StdinFd() int64
+Standard descriptors are process constants, so they do not need a native
+runtime call.
+### fn StdoutFd() int64
+StdoutFd returns the standard output descriptor (1).
+### fn StderrFd() int64
+StderrFd returns the standard error descriptor (2).
+### fn Home() string, error
+Home provides a standard-library operation.
+### fn Tempdir() string
+Tempdir provides a standard-library operation.
+### fn Getenv(key:string) string, bool
+Environment calls remain ordinary Meh wrappers. Runtime owns the initial
+envp snapshot and applies mutations through its managed overlay.
+### fn Setenv(key:string, value:string) error
+Setenv sets the environment variable key to value.
+### fn Unsetenv(key:string) error
+Unsetenv removes the environment variable key.
+### fn Environ() list:string
+Environ returns the process environment as key=value strings.
+### fn Envstr(key:string, alt:string) string
+Envstr returns the value of the environment variable key, or alt when it is
+unset. The parsing helpers live in the runtime module.
+### fn Envbool(key:string, alt:bool) bool
+Envbool returns the boolean value of the environment variable key, or alt
+when it is unset or unparseable.
+### fn Envint(key:string, alt:int64) int64
+Envint returns the integer value of the environment variable key, or alt
+when it is unset or unparseable.
+### fn Envfloat(key:string, alt:float64) float64
+Envfloat returns the float value of the environment variable key, or alt
+when it is unset or unparseable.
 ### fn Open(path:string, mode:string) File, error
 Open opens path for reading and returns a File.
 ### fn OpenFile(path:string, mode:string, perm:int64) File, error
@@ -58,34 +95,37 @@ Stdin returns a File over standard input.
 Stdout returns a File over standard output.
 ### fn Stderr() File
 Stderr returns a File over standard error.
-### fn ReadfileBytesInfo(path:string) list:byte, FileInfo, error
-ReadfileBytesInfo reads a regular file and its metadata through one open
-descriptor, using ReadfileBytes' size limit. Metadata changes during reading
-invalidate the result; this detects changes rather than freezing the inode.
-Read failures retain partial bytes, but no error result supplies metadata.
-### fn ReadfileBytesInfoWithLimit(path:string, limit:int64) list:byte, FileInfo, error
-ReadfileBytesInfoWithLimit snapshots a regular file up to limit bytes.
-An already oversized file is rejected before allocating its buffer.
-### fn Isatty(fd:int64) bool
-Terminal controls use the platform syscall layer.
-### fn TerminalSize(fd:int64) int64, int64, error
-TerminalSize returns terminal columns and rows for fd.
-### fn TerminalState(fd:int64) list:byte, error
-### fn SetTerminalState(fd:int64, value:list:byte) error
-### fn RawTerminalState(value:list:byte) list:byte, error
-### fn TerminalMode(value:list:byte, canonical:bool, echo:bool, signals:bool, input:bool, output:bool) list:byte, error
-### fn TerminalControl(value:list:byte, name:string) int64, error
-### fn SetTerminalControl(value:list:byte, name:string, character:int64) list:byte, error
-### fn Getchar() int64, error
-Getchar reads a single byte from standard input.
-### fn Readline() string, bool, error
-Readline reads one line without its newline. eof is true when input ends
-before a newline, including an empty read, and partial input accompanies a
-read error.
-### fn ForegroundGroup(fd:int64) int64, error
-### fn SetForegroundGroup(fd:int64, group:int64) error
-### fn Input(prompt:string) string, error
-Input prints prompt and reads one line from standard input.
+### fn Exists(path:string) bool
+Exists, Isdir and Isreg share one platform stat operation. Predicates keep
+the historical bool-only contract: inaccessible or missing paths return
+false, while Stat exposes the underlying error.
+### fn Isdir(path:string) bool
+Isdir reports whether path is a directory.
+### fn Isreg(path:string) bool
+Isreg reports whether path is a regular file.
+### fn IsExecutable(path:string) bool
+IsExecutable reports whether path is a regular file executable by the current process.
+### fn Stat(path:string) list:int64, error
+Stat returns [size, mtime] metadata for path, or an error when it cannot be
+stat'ed.
+### fn StatInfo(path:string) FileInfo, error
+StatInfo reports metadata for path after following symbolic links.
+### fn Lstat(path:string) FileInfo, error
+Lstat reports metadata for path itself without following a symbolic link.
+### fn SameFile(pathA:string, pathB:string) bool, error
+SameFile reports whether pathA and pathB identify the same host filesystem
+object. Symbolic links are followed. A missing pathB is not an error.
+### fn Source(path:string) string
+Source reports which read-only source would satisfy a path. Predicates and
+metadata remain host-only; this is the explicit inspection API for callers
+that need to distinguish the immutable embedded fallback.
+### fn Hostname() string, error
+Hostname provides a standard-library operation.
+### fn Uname() list:string, error
+Uname provides a standard-library operation.
+### fn Strerror(err:int64) string
+Strerror provides a standard-library operation.
+### fn SignalContinue() int64
 ### fn PathJoin(a:string, b:string) string
 PathJoin concatenates two path components, inserting a separator unless
 either side is empty or the left already ends in one. It preserves leading
@@ -128,30 +168,14 @@ is the identity.
 ### fn FromSlash(path:string) string
 fromSlash replaces each slash in path with the Separator; on the Unix build
 it is the identity.
-### fn Exists(path:string) bool
-Exists, Isdir and Isreg share one platform stat operation. Predicates keep
-the historical bool-only contract: inaccessible or missing paths return
-false, while Stat exposes the underlying error.
-### fn Isdir(path:string) bool
-Isdir reports whether path is a directory.
-### fn Isreg(path:string) bool
-Isreg reports whether path is a regular file.
-### fn IsExecutable(path:string) bool
-IsExecutable reports whether path is a regular file executable by the current process.
-### fn Stat(path:string) list:int64, error
-Stat returns [size, mtime] metadata for path, or an error when it cannot be
-stat'ed.
-### fn StatInfo(path:string) FileInfo, error
-StatInfo reports metadata for path after following symbolic links.
-### fn Lstat(path:string) FileInfo, error
-Lstat reports metadata for path itself without following a symbolic link.
-### fn SameFile(pathA:string, pathB:string) bool, error
-SameFile reports whether pathA and pathB identify the same host filesystem
-object. Symbolic links are followed. A missing pathB is not an error.
-### fn Cwd() string, error
-Cwd provides a standard-library operation.
 ### fn Chdir(path:string) error
 Chdir changes the process working directory.
+### fn Mkdirall(path:string, perm:int64) error
+Mkdirall creates path and any missing parent directories.
+### fn Link(source:string, target:string) error
+Link creates a hard link to source. An existing target is preserved.
+### fn Cwd() string, error
+Cwd provides a standard-library operation.
 ### fn Remove(path:string) error
 Remove deletes the file at path.
 ### fn RemoveDir(path:string) error
@@ -170,53 +194,6 @@ Readlink returns the stored symlink target without resolving it.
 Umask sets the process umask and returns its previous value.
 ### fn Readdir(path:string) list:string, error
 Readdir lists the directory entries under path.
-### fn Mkdirall(path:string, perm:int64) error
-Mkdirall creates path and any missing parent directories.
-### fn OpenFd(path:string, mode:string, perm:int64) int64, error
-OpenFd opens the file at path with the given mode and permission bits,
-returning the raw descriptor.
-### fn Close(fd:int64) error
-Close closes the descriptor fd.
-### fn Pipe() int64, int64, error
-Pipe creates a close-on-exec descriptor pair for unidirectional transfer.
-### fn Dup(fd:int64) int64, error
-Dup duplicates fd with close-on-exec enabled.
-### fn DupTo(fd:int64, target:int64) error
-DupTo atomically replaces target with fd and leaves target inheritable.
-### fn SetCloseOnExec(fd:int64, enabled:bool) error
-### fn CloseOnExec(fd:int64) bool, error
-### fn SetNonBlocking(fd:int64, enabled:bool) error
-### fn NonBlocking(fd:int64) bool, error
-### fn Poll(fds:list:int64, events:list:int64, timeoutMs:int64) list:int64, error
-Poll waits for descriptor readiness. events/revents use POSIX poll bits:
-read=1, write=4, error=8 and hangup=16. timeoutMs is -1 or milliseconds.
-### fn Flush(fd:int64) error
-Flush forces pending data on fd to its target.
-### fn Read(fd:int64, buf:list:byte) int64, error
-Read fills buf up to its capacity, trims its length, and returns the count read.
-### fn Write(fd:int64, data:list:byte) int64, error
-Write writes data to fd, returning the number of bytes written.
-### fn WriteStr(fd:int64, value:string) int64, error
-WriteStr writes the string value to fd, returning the number of bytes written.
-### fn Seek(fd:int64, offset:int64, whence:int64) int64, error
-Seek moves fd's position by offset relative to whence (0 = start, 1 = current, 2 = end).
-### fn StdinFd() int64
-Standard descriptors are process constants, so they do not need a native
-runtime call.
-### fn StdoutFd() int64
-StdoutFd returns the standard output descriptor (1).
-### fn StderrFd() int64
-StderrFd returns the standard error descriptor (2).
-### fn Source(path:string) string
-Source reports which read-only source would satisfy a path. Predicates and
-metadata remain host-only; this is the explicit inspection API for callers
-that need to distinguish the immutable embedded fallback.
-### fn Hostname() string, error
-Hostname provides a standard-library operation.
-### fn Uname() list:string, error
-Uname provides a standard-library operation.
-### fn Strerror(err:int64) string
-Strerror provides a standard-library operation.
 ### fn Kill(pid:int64) error
 Kill sends a signal to the process with the given pid.
 ### fn Signal(pid:int64, sig:int64) error
@@ -248,15 +225,15 @@ wait failure.
 WaitTimeout waits for up to timeoutMs milliseconds. A still-running child
 returns -1 and remains available for a later Waitpid call.
 ### fn WaitEvent(pid:int64, flags:int64) int64, error
-WaitEvent observes a raw Unix wait state. flags combines 1 (no-hang), 2
-(stopped) and 8 (continued); a zero result means no state is ready.
-### fn Pid() int64
-Pid returns the current process id.
+flags combines 1 (no-hang), 2 (stopped) and 8 (continued).
+A zero result means no state is ready.
 ### fn PeakRSS() int64
 PeakRSS returns the process's peak resident set size in bytes.
 ### fn ProfileStop()
 ProfileStop stops the opt-in runtime sampler without discarding its report.
 The report is written during normal process shutdown.
+### fn Pid() int64
+Pid returns the current process id.
 ### fn Ppid() int64
 Ppid returns the id of the parent process.
 ### fn Uid() int64
@@ -267,40 +244,68 @@ Euid returns the effective user id of the process.
 Gid returns the real group id of the process.
 ### fn Egid() int64
 Egid returns the effective group id of the process.
+### fn RealpathInRoot(root:string, path:string) string, error
+RealpathInRoot resolves a system path using root as its filesystem root.
+Absolute symlinks and parent traversal use that root as they would in a chroot.
 ### fn Realpath(path:string) string, error
-Realpath returns an absolute path with all symlinks resolved. Every component
-must exist; directory separators are checked before applying dot/dot-dot.
-Resolution fails after 40 symlink traversals and never changes the cwd.
-### fn Home() string, error
-Home provides a standard-library operation.
-### fn Tempdir() string
-Tempdir provides a standard-library operation.
-### fn Getenv(key:string) string, bool
-Environment calls remain ordinary Meh wrappers. Runtime owns the initial
-envp snapshot and applies mutations through its managed overlay.
-### fn Setenv(key:string, value:string) error
-Setenv sets the environment variable key to value.
-### fn Unsetenv(key:string) error
-Unsetenv removes the environment variable key.
-### fn Environ() list:string
-Environ returns the process environment as key=value strings.
-### fn Envstr(key:string, alt:string) string
-Envstr returns the value of the environment variable key, or alt when it is
-unset. The parsing helpers live in the runtime module.
-### fn Envbool(key:string, alt:bool) bool
-Envbool returns the boolean value of the environment variable key, or alt
-when it is unset or unparseable.
-### fn Envint(key:string, alt:int64) int64
-Envint returns the integer value of the environment variable key, or alt
-when it is unset or unparseable.
-### fn Envfloat(key:string, alt:float64) float64
-Envfloat returns the float value of the environment variable key, or alt
-when it is unset or unparseable.
-### fn SignalContinue() int64
+Realpath returns an absolute existing path with all symlinks resolved.
+### fn IgnoreSignal(sig:int64) error
+IgnoreSignal selects the process's ignore disposition without cancelling
+Meh registrations. A later OnSignal resumes their queued delivery; the last
+Cancel restores the disposition saved before the first registration.
+Deliveries already queued before IgnoreSignal may still run.
+### fn DefaultSignal(sig:int64) error
+DefaultSignal selects the process's default disposition without cancelling
+Meh registrations. A later OnSignal resumes them, as with IgnoreSignal.
+### fn OnSignal(sig:int64, handler:fn:int64>error) SignalHandle, error
+OnSignal registers handler for sig and starts queued delivery on the normal
+Meh scheduler. Repeated signals are delivered in pipe order until the
+bounded native queue fills; additional signals are coalesced and counted by
+DroppedSignals. Registrations do not keep the programme alive. Delivery
+restarts if a new handler is registered after every earlier handle was
+cancelled. SIGKILL and SIGSTOP cannot be registered.
+A registration also reinstalls queued delivery after IgnoreSignal or
+DefaultSignal, preserving earlier registrations and their original saved
+disposition for the final Cancel. ResetSignal cancels registrations instead.
+### fn ResetSignal(sig:int64) error
+ResetSignal cancels every Meh callback for sig and restores the process's
+default disposition. A callback already copied for delivery may run once
+concurrently with ResetSignal or Cancel.
+### fn DroppedSignals() int64
+DroppedSignals returns the count of deliveries coalesced after the bounded
+native signal pipe became full. The native counter saturates instead of wrapping.
+### fn ReadfileBytesInfo(path:string) list:byte, FileInfo, error
+ReadfileBytesInfo reads a regular file and its metadata through one open
+descriptor, using ReadfileBytes' size limit. Metadata changes during reading
+invalidate the result; this detects changes rather than freezing the inode.
+Read failures retain partial bytes, but no error result supplies metadata.
+### fn ReadfileBytesInfoWithLimit(path:string, limit:int64) list:byte, FileInfo, error
+ReadfileBytesInfoWithLimit snapshots a regular file up to limit bytes.
+An already oversized file is rejected before allocating its buffer.
+### fn Isatty(fd:int64) bool
+Terminal controls use the platform syscall layer.
+### fn TerminalSize(fd:int64) int64, int64, error
+TerminalSize returns terminal columns and rows for fd.
+### fn TerminalState(fd:int64) list:byte, error
+### fn SetTerminalState(fd:int64, value:list:byte) error
+### fn RawTerminalState(value:list:byte) list:byte, error
+### fn TerminalMode(value:list:byte, canonical:bool, echo:bool, signals:bool, input:bool, output:bool) list:byte, error
+### fn TerminalControl(value:list:byte, name:string) int64, error
+### fn SetTerminalControl(value:list:byte, name:string, character:int64) list:byte, error
+### fn Getchar() int64, error
+Getchar reads a single byte from standard input.
+### fn Readline() string, bool, error
+Readline reads one line without its newline. eof is true when input ends
+before a newline, including an empty read, and partial input accompanies a
+read error.
+### fn ForegroundGroup(fd:int64) int64, error
+### fn SetForegroundGroup(fd:int64, group:int64) error
+### fn Input(prompt:string) string, error
+Input prints prompt and reads one line from standard input.
 ## Methods
 
-### Cancel(SignalHandle) error
-Cancel unregisters this callback. It is safe to call more than once.
+### WriteAll(File, data:list:byte) error
+WriteAll writes the complete buffer, retrying short writes.
 ### Name(File) string
 Name returns the path the file was opened from.
 ### StatInfo(File) FileInfo, error
@@ -315,16 +320,13 @@ IsSymlink reports whether this object is a symbolic link. It is useful
 with Lstat, since StatInfo follows links before collecting metadata.
 ### Permissions(FileInfo) int64
 Permissions returns the ordinary permission and special-mode bits.
+### Cancel(SignalHandle) error
+Cancel unregisters this callback. It is safe to call more than once.
 ## Constants
 
 ### const StatTypeMask:int64
 ### const StatTypeDirectory:int64
 ### const StatTypeRegular:int64
-### const Separator:string
-The path helpers use Unix separators and do not implement Windows drive or
-UNC rules. These constants describe the separators used by this build.
-### const ListSeparator:string
-ListSeparator separates path list entries (e.g. PATH).
 ### const SIGHUP:int64
 ### const SIGINT:int64
 ### const SIGQUIT:int64
@@ -346,9 +348,16 @@ ListSeparator separates path list entries (e.g. PATH).
 ### const SIGTSTP:int64
 ### const SIGTTIN:int64
 ### const SIGTTOU:int64
+### const Separator:string
+The path helpers use Unix separators and do not implement Windows drive or
+UNC rules. These constants describe the separators used by this build.
+### const ListSeparator:string
+ListSeparator separates path list entries (e.g. PATH).
+### const WaitNativeExitTag:int64
+WaitEvent returns an encoded process state plus one. Unix uses its
+native wait status. Windows uses the native exit code with this tag.
 ## Types
 
-### SignalHandle
 ### File
 File wraps an open descriptor with reads, writes, seeks and resource
 release, and satisfies the Reader and Writer interfaces. Reads fill up to
@@ -358,3 +367,4 @@ FileInfo describes a filesystem object. Time fields are Unix nanoseconds;
 Created is zero where the host filesystem does not report a birth time.
 Mode retains the POSIX type and permission bits, so callers can preserve
 special bits as well as testing the helper predicates.
+### SignalHandle

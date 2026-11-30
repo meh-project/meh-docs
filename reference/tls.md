@@ -2,6 +2,22 @@
 
 ## Functions
 
+### fn NewTlsCredentialsFromDER(certificateDER:list:list:byte, privateKeyDER:list:byte) TlsCredentials, error
+NewTlsCredentialsFromDER parses a leaf-first DER certificate chain and an
+RSA PKCS#1 or PKCS#8 private key. It verifies that the private key's public
+modulus and exponent match the leaf certificate before returning.
+### fn Tls13GenerateMLKEM1024KeyShare() Tls13PQKeyShare, error
+Tls13GenerateMLKEM1024KeyShare creates a standalone ML-KEM-1024 share.
+### fn Tls13GenerateX25519MLKEM1024KeyShare() Tls13PQKeyShare, error
+Tls13GenerateX25519MLKEM1024KeyShare creates a hybrid share.
+### fn Tls13GenerateX25519MLKEM768KeyShare() Tls13PQKeyShare, error
+Tls13GenerateX25519MLKEM768KeyShare provides a standard-library operation.
+### fn Tls13NegotiateKeyExchange(offered:list:int64, supported:list:int64) int64, error
+Tls13NegotiateKeyExchange selects the first locally supported offered group.
+### fn Tls13EncapsulatePQKeyShare(group:int64, clientPublicKey:list:byte) Tls13PQEncapsulation, error
+Tls13EncapsulatePQKeyShare encapsulates to a client's public share.
+### fn Tls13DecapsulatePQKeyShare(share:Tls13PQKeyShare, serverKeyShare:list:byte) list:byte, error
+Tls13DecapsulatePQKeyShare derives the client secret from a server share.
 ### fn TlsServer(conn:net.Conn, config:TlsServerConfig) SecureConn, error
 TlsServer upgrades an established connection using the configured server
 credentials. It takes ownership of conn and closes it on failure. On success
@@ -9,10 +25,6 @@ the handshake deadline is cleared; callers must set application deadlines.
 Callers must finish plaintext framing before invoking this function.
 ### fn ListenTLS(host:string, port:int64, backlog:int64, config:TlsServerConfig) TlsListener, error
 ListenTLS provides a standard-library operation.
-### fn NewTlsCredentialsFromDER(certificateDER:list:list:byte, privateKeyDER:list:byte) TlsCredentials, error
-NewTlsCredentialsFromDER parses a leaf-first DER certificate chain and an
-RSA PKCS#1 or PKCS#8 private key. It verifies that the private key's public
-modulus and exponent match the leaf certificate before returning.
 ### fn NewTlsSessionTicketStore(lifetime:int64) TlsSessionTicketStore
 NewTlsSessionTicketStore creates a disabled store.  Initialise is separate
 so callers can handle entropy failure during application startup.
@@ -30,18 +42,6 @@ extension is required to be last in ClientHello; this helper leaves that
 ordering decision to the caller.
 ### fn Tls13ParsePSKExtension(extension:list:byte) Tls13ParsedPSK, error
 Tls13ParsePSKExtension provides a standard-library operation.
-### fn Tls13GenerateMLKEM1024KeyShare() Tls13PQKeyShare, error
-Tls13GenerateMLKEM1024KeyShare creates a standalone ML-KEM-1024 share.
-### fn Tls13GenerateX25519MLKEM1024KeyShare() Tls13PQKeyShare, error
-Tls13GenerateX25519MLKEM1024KeyShare creates a hybrid share.
-### fn Tls13GenerateX25519MLKEM768KeyShare() Tls13PQKeyShare, error
-Tls13GenerateX25519MLKEM768KeyShare provides a standard-library operation.
-### fn Tls13NegotiateKeyExchange(offered:list:int64, supported:list:int64) int64, error
-Tls13NegotiateKeyExchange selects the first locally supported offered group.
-### fn Tls13EncapsulatePQKeyShare(group:int64, clientPublicKey:list:byte) Tls13PQEncapsulation, error
-Tls13EncapsulatePQKeyShare encapsulates to a client's public share.
-### fn Tls13DecapsulatePQKeyShare(share:Tls13PQKeyShare, serverKeyShare:list:byte) list:byte, error
-Tls13DecapsulatePQKeyShare derives the client secret from a server share.
 ### fn NewTlsClientConfig(store:crypto.TrustStore) TlsClientConfig
 NewTlsClientConfig provides a standard-library operation.
 ### fn TlsDialWithStore(host:string, port:int64, timeout:int64, store:crypto.TrustStore) SecureConn, error
@@ -130,6 +130,40 @@ Tls13Seal provides a standard-library operation.
 Tls13Open provides a standard-library operation.
 ## Methods
 
+### Leaf(TlsCredentials) crypto.X509Certificate
+Leaf provides a standard-library operation.
+### CertificateChain(TlsCredentials) list:crypto.X509Certificate
+CertificateChain provides a standard-library operation.
+### PrivateKey(TlsCredentials) crypto.RSAPrivateKey
+PrivateKey provides a standard-library operation.
+### ECDSAPrivateKey(TlsCredentials) crypto.ECDSAPrivateKey
+ECDSAPrivateKey provides a standard-library operation.
+### UsesECDSA(TlsCredentials) bool
+UsesECDSA provides a standard-library operation.
+### Ed25519PrivateKey(TlsCredentials) crypto.Ed25519PrivateKey
+Ed25519PrivateKey provides a standard-library operation.
+### UsesEd25519(TlsCredentials) bool
+UsesEd25519 provides a standard-library operation.
+### MLDSA65PrivateKey(TlsCredentials) crypto.MLDSA65PrivateKey
+MLDSA65PrivateKey provides a standard-library operation.
+### UsesMLDSA65(TlsCredentials) bool
+UsesMLDSA65 provides a standard-library operation.
+### MLDSA44PrivateKey(TlsCredentials) crypto.MLDSA44PrivateKey
+MLDSA44PrivateKey provides a standard-library operation.
+### UsesMLDSA44(TlsCredentials) bool
+UsesMLDSA44 provides a standard-library operation.
+### MLDSA87PrivateKey(TlsCredentials) crypto.MLDSA87PrivateKey
+MLDSA87PrivateKey provides a standard-library operation.
+### UsesMLDSA87(TlsCredentials) bool
+UsesMLDSA87 provides a standard-library operation.
+### Group(Tls13PQKeyShare) int64
+Group provides a standard-library operation.
+### PublicKey(Tls13PQKeyShare) list:byte
+PublicKey provides a standard-library operation.
+### ServerKeyShare(Tls13PQEncapsulation) list:byte
+ServerKeyShare provides a standard-library operation.
+### SharedSecret(Tls13PQEncapsulation) list:byte
+SharedSecret provides a standard-library operation.
 ### ALPN(TlsServerConfig, protocols:list:string)
 ALPN configures the server's preference-independent protocol set.
 ### Protocols(TlsServerConfig) list:string
@@ -173,32 +207,6 @@ Close provides a standard-library operation.
 Open provides a standard-library operation.
 ### SetTimeout(TlsListener, seconds:int64) error
 SetTimeout provides a standard-library operation.
-### Leaf(TlsCredentials) crypto.X509Certificate
-Leaf provides a standard-library operation.
-### CertificateChain(TlsCredentials) list:crypto.X509Certificate
-CertificateChain provides a standard-library operation.
-### PrivateKey(TlsCredentials) crypto.RSAPrivateKey
-PrivateKey provides a standard-library operation.
-### ECDSAPrivateKey(TlsCredentials) crypto.ECDSAPrivateKey
-ECDSAPrivateKey provides a standard-library operation.
-### UsesECDSA(TlsCredentials) bool
-UsesECDSA provides a standard-library operation.
-### Ed25519PrivateKey(TlsCredentials) crypto.Ed25519PrivateKey
-Ed25519PrivateKey provides a standard-library operation.
-### UsesEd25519(TlsCredentials) bool
-UsesEd25519 provides a standard-library operation.
-### MLDSA65PrivateKey(TlsCredentials) crypto.MLDSA65PrivateKey
-MLDSA65PrivateKey provides a standard-library operation.
-### UsesMLDSA65(TlsCredentials) bool
-UsesMLDSA65 provides a standard-library operation.
-### MLDSA44PrivateKey(TlsCredentials) crypto.MLDSA44PrivateKey
-MLDSA44PrivateKey provides a standard-library operation.
-### UsesMLDSA44(TlsCredentials) bool
-UsesMLDSA44 provides a standard-library operation.
-### MLDSA87PrivateKey(TlsCredentials) crypto.MLDSA87PrivateKey
-MLDSA87PrivateKey provides a standard-library operation.
-### UsesMLDSA87(TlsCredentials) bool
-UsesMLDSA87 provides a standard-library operation.
 ### Ticket(TlsSessionTicket) list:byte
 Ticket provides a standard-library operation.
 ### PSK(TlsSessionTicket) list:byte
@@ -257,14 +265,6 @@ ObfuscatedAge provides a standard-library operation.
 Identities provides a standard-library operation.
 ### Binders(Tls13ParsedPSK) list:list:byte
 Binders provides a standard-library operation.
-### Group(Tls13PQKeyShare) int64
-Group provides a standard-library operation.
-### PublicKey(Tls13PQKeyShare) list:byte
-PublicKey provides a standard-library operation.
-### ServerKeyShare(Tls13PQEncapsulation) list:byte
-ServerKeyShare provides a standard-library operation.
-### SharedSecret(Tls13PQEncapsulation) list:byte
-SharedSecret provides a standard-library operation.
 ### ClientCredentials(TlsClientConfig, credentials:TlsCredentials)
 ClientCredentials provides a standard-library operation.
 ### SessionCache(TlsClientConfig, cache:TlsClientSessionBackend)
@@ -328,6 +328,14 @@ PrivateKey provides a standard-library operation.
 PublicKey provides a standard-library operation.
 ## Constants
 
+### const TLS13GroupMLKEM1024:int64
+MLKEM1024 uses the assigned TLS Supported Group identifier. The hybrid
+implementation is not one of the currently assigned X25519/ML-KEM groups,
+so it remains private-use until its exact standardised construction lands.
+### const TLS13GroupX25519MLKEM1024:int64
+TLS13GroupX25519MLKEM1024 identifies a standard-library constant.
+### const TLS13GroupX25519MLKEM768:int64
+TLS13GroupX25519MLKEM768 identifies a standard-library constant.
 ### const TLSCipherAES128GCM:int64
 TLSCipherAES128GCM is the TLS 1.2 cipher suite id for ECDHE-RSA with
 AES-128-GCM.
@@ -342,22 +350,14 @@ TLSRecordAlert is the alert record type.
 TLSRecordHandshake is the handshake record type.
 ### const TLSRecordApplicationData:int64
 TLSRecordApplicationData is the application_data record type.
+### const RootBundle:string
+Bundled root certificates (PEM), the default trust store.
 ### const TlsClientAuthNone:int64
 TlsClientAuthNone identifies a standard-library constant.
 ### const TlsClientAuthRequest:int64
 TlsClientAuthRequest identifies a standard-library constant.
 ### const TlsClientAuthRequire:int64
 TlsClientAuthRequire identifies a standard-library constant.
-### const TLS13GroupMLKEM1024:int64
-MLKEM1024 uses the assigned TLS Supported Group identifier. The hybrid
-implementation is not one of the currently assigned X25519/ML-KEM groups,
-so it remains private-use until its exact standardised construction lands.
-### const TLS13GroupX25519MLKEM1024:int64
-TLS13GroupX25519MLKEM1024 identifies a standard-library constant.
-### const TLS13GroupX25519MLKEM768:int64
-TLS13GroupX25519MLKEM768 identifies a standard-library constant.
-### const RootBundle:string
-Bundled root certificates (PEM), the default trust store.
 ### const TLS13CipherAES128GCM:int64
 TLS13CipherAES128GCM identifies a standard-library constant.
 ### const TLS13CipherAES256GCM:int64
@@ -372,6 +372,19 @@ TLS13Version identifies a standard-library constant.
 TLS12Version identifies a standard-library constant.
 ## Types
 
+### TlsCredentials
+TlsCredentials contains a validated RSA certificate chain and its matching
+private key. PEM and filesystem loading deliberately remain outside this
+protocol-facing object.
+### HandshakeState
+HandshakeState carries everything the client handshake needs across its
+records and messages.
+### Tls13LiveState
+Tls13LiveState describes a standard-library data type.
+### Tls13PQKeyShare
+Tls13PQKeyShare describes a standard-library data type.
+### Tls13PQEncapsulation
+Tls13PQEncapsulation describes a standard-library data type.
 ### SocketBuffer
 SocketBuffer wraps a net.Conn so a record can be read in several TCP reads
 without losing any bytes that arrived ahead of the record boundary.
@@ -386,10 +399,6 @@ TlsServerState describes a standard-library data type.
 ### TlsListener
 TlsListener accepts and completes TLS handshakes before returning secure
 connections to the caller.
-### TlsCredentials
-TlsCredentials contains a validated RSA certificate chain and its matching
-private key. PEM and filesystem loading deliberately remain outside this
-protocol-facing object.
 ### TlsSessionTicket
 TlsSessionTicket describes a standard-library data type.
 ### TlsSessionTicketBackend
@@ -413,10 +422,6 @@ Implementations must provide their own durable replay tracking.
 Tls13PSKIdentity describes a standard-library data type.
 ### Tls13ParsedPSK
 Tls13ParsedPSK describes a standard-library data type.
-### Tls13PQKeyShare
-Tls13PQKeyShare describes a standard-library data type.
-### Tls13PQEncapsulation
-Tls13PQEncapsulation describes a standard-library data type.
 ### TlsClientConfig
 TlsClientConfig contains opt-in state for features that are not part of
 the historical dial signatures. The existing TlsDial* functions continue
@@ -425,11 +430,6 @@ to use a fresh handshake and keep these options disabled.
 SecureConn is a verified TLS connection. It owns the TCP socket, the record
 buffer and the record cipher, and pages decrypted application data to its
 caller in read() calls.
-### Tls13LiveState
-Tls13LiveState describes a standard-library data type.
-### HandshakeState
-HandshakeState carries everything the client handshake needs across its
-records and messages.
 ### Tls13ServerHello
 Tls13ServerHello describes a standard-library data type.
 ### Tls13HandshakeState

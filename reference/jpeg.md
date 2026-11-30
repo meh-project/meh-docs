@@ -2,6 +2,8 @@
 
 ## Functions
 
+### fn JpegConfig(data:list:byte) image.Config, error
+### fn JpegDecode(data:list:byte, limit:int64) image.Image, error
 ### fn JpegEncode(img:image.Image, quality:int64) list:byte, error
 ### fn Decode(data:list:byte) image.Image, error
 Decode decodes an 8-bit JPEG using image.DefaultLimit.
@@ -26,8 +28,6 @@ EncodeQuality encodes img with a validated quality from 1 through 100.
 ### fn EncodeWriter(writer:io.Writer, img:image.Image) error
 EncodeWriter writes complete deterministic JPEG output and handles short
 writes from writer.
-### fn JpegConfig(data:list:byte) image.Config, error
-### fn JpegDecode(data:list:byte, limit:int64) image.Image, error
 ## Constants
 
 ### const DefaultQuality:int64

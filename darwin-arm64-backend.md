@@ -56,7 +56,7 @@ Unsupported reachable shapes should report source-labelled errors; unused
 unsupported code should not block a build.
 
 Emitter implementation starts in
-[arm64_backend.meh](../meh/mehc/arm64_backend.meh) and is divided among
+[arm64_backend.meh](../meh/mehc/arm64/lowering/statements/arm64_backend.meh) and is divided among
 call, record, class, collection, constructor, interface, lifetime, equality
 and boxed-`any` helpers. Fixtures and the driver are in
 [../meh-bench/darwin-arm64](../meh-bench/darwin-arm64).
@@ -210,8 +210,8 @@ workloads off the machine.
 Small scalar helpers may be expanded automatically. Inlining is an optimisation,
 not a language guarantee; there is no `@inline` directive. LLVM makes its own
 inlining decisions. Exact eligibility and budgets live beside the implementation
-in [arm64_scalar_inline.meh](../meh/mehc/arm64_scalar_inline.meh) and
-[arm64_scalar_calls.meh](../meh/mehc/arm64_scalar_calls.meh).
+in [arm64_scalar_inline.meh](../meh/mehc/arm64/lowering/expressions/arm64_scalar_inline.meh) and
+[arm64_scalar_calls.meh](../meh/mehc/arm64/abi/arm64_scalar_calls.meh).
 
 Debug information, `--profile-symbols`, undefined-behaviour sanitisation and
 thread sanitisation disable the native scalar paths. `--strip=never` retains

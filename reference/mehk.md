@@ -77,8 +77,8 @@ A target adds dependencies through its source directives, such as
 Kernel marks a binary as a freestanding kernel build: it selects the
 none/arm64 target unless another triple is declared, and records the
 linker script, entry symbol and output format (elf, raw, elf,raw or gzip).
-Use an empty linker script with format pooka to select ennui/arm64 and
-produce a relocatable object.
+Format pooka selects ennui/arm64 and produces a relocatable object.
+A supplied linker script is embedded for the kernel link.
 ## Types
 
 ### BuildTarget

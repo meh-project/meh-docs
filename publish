@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+docs=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec "$docs/../meh/publish" "$@"

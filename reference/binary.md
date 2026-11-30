@@ -2,24 +2,6 @@
 
 ## Functions
 
-### fn U16LE(data:list:byte, at:int64) int64, error
-U16LE reads a checked little-endian 16-bit value.
-### fn U16BE(data:list:byte, at:int64) int64, error
-U16BE reads a checked big-endian 16-bit value.
-### fn U32LE(data:list:byte, at:int64) int64, error
-U32LE reads a checked little-endian 32-bit value.
-### fn U32BE(data:list:byte, at:int64) int64, error
-U32BE reads a checked big-endian 32-bit value.
-### fn PutU16LE(data:list:byte, at:int64, value:int64) error
-PutU16LE writes a checked little-endian 16-bit value.
-### fn PutU16BE(data:list:byte, at:int64, value:int64) error
-PutU16BE writes a checked big-endian 16-bit value.
-### fn PutU32LE(data:list:byte, at:int64, value:int64) error
-PutU32LE writes a checked little-endian 32-bit value.
-### fn PutU32BE(data:list:byte, at:int64, value:int64) error
-PutU32BE writes a checked big-endian 32-bit value.
-### fn Hex(data:list:byte) string
-Hex returns lowercase hexadecimal, preserving leading zero bytes.
 ### fn Equal(a:list:byte, b:list:byte) bool
 Equal reports ordinary byte-for-byte equality.
 ### fn Compare(a:list:byte, b:list:byte) int64
@@ -50,6 +32,24 @@ zero bytes as part of the value.
 ### fn FromString(value:string) list:byte
 FromString returns an independent byte slice containing value's UTF-8
 bytes.
+### fn U16LE(data:list:byte, at:int64) int64, error
+U16LE reads a checked little-endian 16-bit value.
+### fn U16BE(data:list:byte, at:int64) int64, error
+U16BE reads a checked big-endian 16-bit value.
+### fn U32LE(data:list:byte, at:int64) int64, error
+U32LE reads a checked little-endian 32-bit value.
+### fn U32BE(data:list:byte, at:int64) int64, error
+U32BE reads a checked big-endian 32-bit value.
+### fn PutU16LE(data:list:byte, at:int64, value:int64) error
+PutU16LE writes a checked little-endian 16-bit value.
+### fn PutU16BE(data:list:byte, at:int64, value:int64) error
+PutU16BE writes a checked big-endian 16-bit value.
+### fn PutU32LE(data:list:byte, at:int64, value:int64) error
+PutU32LE writes a checked little-endian 32-bit value.
+### fn PutU32BE(data:list:byte, at:int64, value:int64) error
+PutU32BE writes a checked big-endian 32-bit value.
+### fn Hex(data:list:byte) string
+Hex returns lowercase hexadecimal, preserving leading zero bytes.
 ## Methods
 
 ### Error(Cursor) error

@@ -2,16 +2,6 @@
 
 ## Functions
 
-### fn Encode(img:image.Image) list:byte, error
-Encode encodes img as deterministic, non-interlaced RGBA8 PNG without
-ancillary metadata.
-### fn EncodeWithMetadata(img:image.Image, metadata:Metadata) list:byte, error
-EncodeWithMetadata encodes img as deterministic non-interlaced RGBA8 PNG
-with canonical typed metadata and valid safe-to-copy ancillary records.
-### fn EncodeWriter(writer:io.Writer, img:image.Image) error
-EncodeWriter writes a complete PNG encoding, handling short writes.
-### fn EncodeWithMetadataWriter(writer:io.Writer, img:image.Image, metadata:Metadata) error
-EncodeWithMetadataWriter writes a PNG with metadata, handling short writes.
 ### fn DecodeAnimation(data:list:byte) Animation, error
 DecodeAnimation decodes a complete APNG using image.DefaultLimit.
 ### fn DecodeAnimationLimit(data:list:byte, limit:int64) Animation, error
@@ -27,6 +17,16 @@ thumbnail makes the first frame the PNG default image; a supplied thumbnail
 is emitted as a separate static default image.
 ### fn EncodeAnimationWriter(writer:io.Writer, animation:Animation) error
 EncodeAnimationWriter writes a complete APNG encoding, handling short writes.
+### fn Encode(img:image.Image) list:byte, error
+Encode encodes img as deterministic, non-interlaced RGBA8 PNG without
+ancillary metadata.
+### fn EncodeWithMetadata(img:image.Image, metadata:Metadata) list:byte, error
+EncodeWithMetadata encodes img as deterministic non-interlaced RGBA8 PNG
+with canonical typed metadata and valid safe-to-copy ancillary records.
+### fn EncodeWriter(writer:io.Writer, img:image.Image) error
+EncodeWriter writes a complete PNG encoding, handling short writes.
+### fn EncodeWithMetadataWriter(writer:io.Writer, img:image.Image, metadata:Metadata) error
+EncodeWithMetadataWriter writes a PNG with metadata, handling short writes.
 ### fn NewMetadata() Metadata
 NewMetadata creates empty metadata suitable for EncodeWithMetadata.
 ### fn Decode(data:list:byte) image.Image, error

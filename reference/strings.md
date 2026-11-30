@@ -34,36 +34,6 @@ ToUpper uppercases ASCII letters in s.
 ToTitle upper-cases the first letter of each word, leaving the rest as-is.
 ### fn EqualFold(s:string, t:string) bool
 EqualFold reports whether s and t are equal ignoring ASCII case.
-### fn Replace(s:string, old:string, replacement:string) string
-Replace returns s with every non-overlapping occurrence of old replaced by
-replacement. An empty old and a no-match input return s unchanged; an
-overflowing result length returns an empty string.
-### fn Repeat(s:string, n:int64) string
-Repeat returns s repeated n times. A negative or overflowing length returns
-an empty string.
-### fn Quote(value:string) string
-Quote returns a double-quoted, lossless string literal. It uses familiar
-short escapes for common controls and \xNN for every other control byte.
-Non-ASCII UTF-8 bytes are preserved unchanged.
-### fn Unquote(value:string) string, error
-Unquote decodes the string-literal form emitted by Quote. Other quote
-styles, malformed escapes and unescaped control bytes are rejected.
-### fn Substring(s:string, lo:int64, count:int64) string
-Substring returns count bytes of s starting at byte offset lo, clamped to
-the string bounds.
-### fn ByteAt(s:string, i:int64) int64
-ByteAt returns the byte at index i of s, or -1 when out of range.
-### fn DropPrefix(s:string, p:string) string
-DropPrefix returns s with the leading p removed (the caller checks hasPrefix).
-### fn ParseHex(s:string) int64, bool
-ParseHex parses an ASCII hexadecimal string via parseInt's 0x handling.
-### fn Cut(s:string, sep:string) string, string, bool
-Cut splits s at the first occurrence of sep, returning the parts before and
-after and whether sep was found at all.
-### fn CutPrefix(s:string, prefix:string) string, bool
-CutPrefix removes a leading prefix when present, reporting whether it was.
-### fn CutSuffix(s:string, suffix:string) string, bool
-CutSuffix removes a trailing suffix when present, reporting whether it was.
 ### fn Contains(s:string, sub:string) bool
 Contains reports whether s contains sub.
 ### fn HasPrefix(s:string, p:string) bool
@@ -127,6 +97,36 @@ RegexReplace is the compatibility spelling for regex.Replace.
 Strlen returns the byte length of s.
 ### fn Strcmp(s:string, t:string) int32
 Strcmp compares s and t byte-wise, returning -1, 0 or 1.
+### fn Replace(s:string, old:string, replacement:string) string
+Replace returns s with every non-overlapping occurrence of old replaced by
+replacement. An empty old and a no-match input return s unchanged; an
+overflowing result length returns an empty string.
+### fn Repeat(s:string, n:int64) string
+Repeat returns s repeated n times. A negative or overflowing length returns
+an empty string.
+### fn Quote(value:string) string
+Quote returns a double-quoted, lossless string literal. It uses familiar
+short escapes for common controls and \xNN for every other control byte.
+Non-ASCII UTF-8 bytes are preserved unchanged.
+### fn Unquote(value:string) string, error
+Unquote decodes the string-literal form emitted by Quote. Other quote
+styles, malformed escapes and unescaped control bytes are rejected.
+### fn Substring(s:string, lo:int64, count:int64) string
+Substring returns count bytes of s starting at byte offset lo, clamped to
+the string bounds.
+### fn ByteAt(s:string, i:int64) int64
+ByteAt returns the byte at index i of s, or -1 when out of range.
+### fn DropPrefix(s:string, p:string) string
+DropPrefix returns s with the leading p removed (the caller checks hasPrefix).
+### fn ParseHex(s:string) int64, bool
+ParseHex parses an ASCII hexadecimal string via parseInt's 0x handling.
+### fn Cut(s:string, sep:string) string, string, bool
+Cut splits s at the first occurrence of sep, returning the parts before and
+after and whether sep was found at all.
+### fn CutPrefix(s:string, prefix:string) string, bool
+CutPrefix removes a leading prefix when present, reporting whether it was.
+### fn CutSuffix(s:string, suffix:string) string, bool
+CutSuffix removes a trailing suffix when present, reporting whether it was.
 ## Methods
 
 ### Grow(Builder, additional:int64) error

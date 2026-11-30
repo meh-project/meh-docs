@@ -1,118 +1,23 @@
 # Distribution and signing
 
-Run commands from the compiler checkout. For required acceptance and explicit
-tag/upload decisions, use the [release checklist](../RELEASING.md).
+Keep clean sibling checkouts named `meh` and `meh-docs`, with their GitHub repositories configured as `origin`. Run the coordinator from Meh on macOS 15 or later with Xcode command-line tools, Go, Ruby, GitHub CLI and a working `mehc`. The packaging driver resolves the target sysroots through its toolchain plugins.
 
-## Local signed macOS package
+## Local packages
 
-The `scripts/dist-signed-darwin.sh` wrapper builds both the tarball and the
-`.pkg` on macOS with signing and notarization, reading the Developer ID
-certificates from your login keychain. It is the strict release path: it
-**fails rather than ship unsigned artifacts**, and verifies both products
-before finishing. Run without arguments to build and verify, or with a release
-tag to also attach them to that release:
+`./package` builds seven compiler archives under `dist/`, matching versioned runtime archives and Unix runtime installer scripts under `dist/libraries/`, and the documentation archive under `../meh-docs/dist/`. Run `./package` in meh-docs to build only the guides and generated reference. Each target uses the same UTC build date. The documentation manifest records the compiler version and both Git revisions.
 
-```sh
-# Build a signed, notarized macOS tarball + pkg.
-./scripts/dist-signed-darwin.sh
+A clean tagged compiler reports `mehc vX.Y.Z`. Development builds append the first eight characters of the commit ID and the UTC date. Builds before a release tag use the prefix `dev`. Builds without Git history report `dev`.
 
-# ... then attach them to an existing release (requires the tag to exist and
-# gh to be authenticated).
-./scripts/dist-signed-darwin.sh v0.73.0
-```
+## Release a version
 
-Before it builds, the wrapper needs:
+Run `./release vX.Y.Z` for the explicitly selected version. This creates or reuses both annotated local tags, even when the docs commit also carries an earlier tag. It builds the archives and both native Mac installers, runs acceptance, checks both remote tags, and publishes one release at [Meh releases](https://github.com/meh-project/meh/releases). Earlier unpaired tag histories remain historical.
 
-- a **Developer ID Application** identity (from the keychain or
-  `MEH_SIGNING_IDENTITY`), used to codesign the tarball's `bin/mehc` and
-  `bin/mehshape` and `bin/mob`;
-- a **Developer ID Installer** identity (from the keychain or
-  `MEH_INSTALLER_IDENTITY`), used to sign the package — the single signing
-  step for a `.pkg`; and
-- `MEH_APPLE_ID`, `MEH_TEAM_ID` and `MEH_APP_PASSWORD`, to notarize and staple
-  the package afterwards.
+Set `MEH_SIGNING_IDENTITY` to the Developer ID Application identity, `MEH_INSTALLER_IDENTITY` to the corresponding Installer identity, and `MEH_TEAM_ID` to their Apple team. Configure a notarytool Keychain profile named `Meh`, or set `MEH_NOTARY_PROFILE` to its name. Apple signing tools and the authenticated GitHub CLI retrieve their own credentials. The cold static build comparison accepts a matching pinned compiler via `MEH_BASELINE_BUILDER` and builds one locally by default.
 
-The package is signed in one step with `productsign`, then notarized and
-stapled — the enclosed binary does not need its own signature for Gatekeeper to
-accept the installer. The wrapper then verifies the results with
-`codesign --verify`, `spctl -a -v --type install`, `pkgutil --check-signature`
-and `xcrun stapler validate`, exiting non-zero on any failure. The binary in
-the tarball is codesigned, but a tarball cannot carry the notarization ticket,
-so tarball users may need to remove the quarantine attribute after unpacking —
-the `.pkg` is the fully notarized, user-friendly install.
+Each installer contains binaries and libraries from the corresponding compiler archive, individually signed with Developer ID. Its components install at `/usr/local/meh` and add `/etc/paths.d/meh`. Acceptance checks the package signature, team, Gatekeeper decision, stapled ticket, scripts, and signed payload against the archive.
 
-Every distribution build runs the shared self-hosting gate: three successive
-forced `--opt=balanced` builds, each with its own temporary cache. The second and third
-outputs must match exactly, except that Mach-O UUIDs and signing metadata are
-normalised. Failed builds, normalisation, hashes or comparisons stop packaging.
-The benchmark uses the same implementation; its optional timing samples remain
-outside the packaging gate.
+## Verify or resume
 
-The combined signed macOS command validates and stages once, runs memory
-coverage once, then creates both artefacts from that stage. Each standalone
-command validates independently. Staged and extracted packaged compilers must
-match the validated compiler, accounting for Mach-O signing metadata. Build logs,
-memory reports and gate timings remain under `BUILD_DIR/verification.*` (by
-default `build/dist/verification.*`). Benchmark logs remain in the temporary
-directory printed by its runner. Disposable caches may be removed after review.
+Run `./publish --check vX.Y.Z` in Meh to check both clean tagged revisions and local assets. Keep only the selected release's assets in the distribution directories. The separately versioned VSIX can remain in Meh's `dist/`.
 
-The repository-root `package` script creates the six portable compiler
-archives below, where `<version>` is derived from the checkout:
-
-- `dist/meh-<version>-darwin-arm64.tgz`
-- `dist/meh-<version>-darwin-x86_64.tgz`
-- `dist/meh-<version>-linux-arm64.tgz`
-- `dist/meh-<version>-linux-x86_64.tgz`
-- `dist/meh-<version>-freebsd-arm64.tgz`
-- `dist/meh-<version>-freebsd-x86_64.tgz`
-
-All six targets ship the shared runtime and standard library under `lib/`
-in the compiler archive. Each target also has two runtime-only artefacts:
-
-- `dist/libraries/meh-runtime-<platform>-<arch>.tgz`
-- `dist/libraries/install-meh-runtime-<platform>-<arch>.sh`
-
-The installer embeds its own archive, so installing the shared libraries needs
-no download and no network. It refuses to run on the wrong platform and
-installs into `${MEH_PREFIX:-/usr/local/meh}/lib`, which the caller may need to
-run with `sudo`. It lives in its own directory so `check-dist-archives.sh` only
-sees the compiler archives.
-
-Check the contents and embedded compiler identity of every generated archive
-with `scripts/check-dist-archives.sh`. It checks the packaged version and
-target OS/architecture without executing cross-target binaries; pass a
-different archive directory as its first argument when needed.
-
-Run it as `./package` from any working directory. Set `MEHC` to select the
-compiler driver; otherwise `mehc` must be on `PATH`. All six targets require
-Clang, LLVM tools and LLD. Linux cross-builds also require the matching musl
-toolchain or sysroot; the script installs the pinned FreeBSD 15.1 sysroots with
-`mehc tool install` into the plugin cache (`MEH_PLUGIN_DIR` overrides its path).
-The script packages macOS ARM64 first, before sysroot downloads, then macOS
-x86-64, Linux ARM64 and x86-64, and FreeBSD ARM64 and x86-64. On a clean
-release tag, it resumes from complete archives, restores missing runtime
-bundles from the archived libraries and rebuilds incomplete archives.
-Use `./package --force` to rebuild every target. Cross-builds replace the
-checkout binaries. The script keeps a separate compiler driver for the run.
-
-`scripts/dist-tarball.sh` and `scripts/dist-pkg.sh` build one artifact each and
-sign when the relevant identity/credentials are present, but stay permissive —
-without them they produce unsigned artifacts. All of the scripts
-honour `MEH_PREFIX`, `BUILD_DIR`, `STAGE_DIR`, `TARBALL_OUTPUT`/`PKG_OUTPUT`
-(and `OUTPUT`), and the signing variables below.
-Each payload is one Meh root containing `bin/`, `lib/`, `docs/` and `stdlib/`;
-`README.md` is in `docs/`, and `lib/` holds the shared runtime and standard
-library. It contains no compiler-specific `share/` or `scripts/` tree.
-
-### Signing environment
-
-| Variable                 | Meaning                                              |
-|--------------------------|------------------------------------------------------|
-| `MEH_SIGNING_IDENTITY`   | Override the Developer ID Application identity for `codesign`. |
-| `MEH_INSTALLER_IDENTITY` | Override the Developer ID Installer identity for the pkg.      |
-| `MEH_APPLE_ID`           | Apple ID used by `notarytool`.                       |
-| `MEH_TEAM_ID`            | Apple Developer team ID.                             |
-| `MEH_APP_PASSWORD`       | App-specific password for notarization.              |
-
-When no identity resolves and the credentials are unset, packaging still
-completes with unsigned artifacts, so the scripts double as a dry run.
+Run `./publish vX.Y.Z` from either checkout when both annotated tags are already on their remotes. Publication checks all assets, generates one `SHA256SUMS`, uploads missing files to a draft, and verifies every remote name, size and SHA-256 before making it public. The release notes identify both commits. Retry `./release vX.Y.Z` after an interrupted tag push and `./publish vX.Y.Z` after an interrupted upload. A conflicting tag or asset stops the operation and identifies the expected value.

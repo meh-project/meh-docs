@@ -1,16 +1,12 @@
 # Releasing Meh
 
-Run this checklist manually from the compiler checkout. Retain acceptance
-reports for the exact sources being released. Tagging and uploading are explicit
-operator decisions; building packages does not authorise either action.
+Use the paired commands in the [distribution and signing guide](runbooks/distribution.md) for the selected version. Retain acceptance reports for the exact sources being released.
 
 ## Prerequisites
 
 - Select the intended compiler revision and version with the operator. Releases
   use annotated `vX.Y.Z` tags; do not invent a version or create a tag implicitly.
-  Only a clean checkout at that tag reports exactly `vX.Y.Z`; other builds report
-  the highest version tag with `-dirty`, or `dev-dirty` without tags. This identity
-  also appears in `build.Version()`; no installed VERSION file is used.
+  Development identities include the commit and UTC build date. This identity also appears in `build.Version()`.
 - Follow [installation and toolchain requirements](../meh/docs/installation.md#toolchain-prerequisites).
   Use matching compiler, runtime and standard-library inputs. Darwin, Linux
   and FreeBSD default to native code generation on ARM64 and AMD64. Ennui
@@ -63,42 +59,7 @@ and guest backing-image hashes; keep credentials and images outside artefacts.
 
 ## Package and verify
 
-- Run `./package` for the six Darwin, Linux and FreeBSD ARM64/x86_64 compiler
-  archives. It installs the pinned FreeBSD sysroots as needed and may replace
-  checkout binaries. Provide the matching target SDK or sysroot and cover
-  both glibc and musl for Linux archive validation.
-  Every target produces a shared runtime bundle and offline installer under
-  `dist/libraries/`. A clean release tag can resume from complete archives.
-- On FreeBSD 15.1 ARM64 and AMD64, move each extracted archive to a fresh
-  prefix. Run all five tools and use the installed compiler to build and run
-  shared and embedded programmes with the default backend and loader settings.
-  Check both providers' ELF machine, OS ABI and SONAME, the stdlib's runtime
-  dependency, and the tools' `$ORIGIN/../lib` search path. Check for text
-  relocations, exercise the runtime-only installer with `MEH_PREFIX` and
-  confirm release resume restores the provider pair from the archive.
-- For the strict signed macOS tarball and installer, run
-  `./scripts/dist-signed-darwin.sh` without arguments. Provide Developer ID
-  Application and Installer identities (`MEH_SIGNING_IDENTITY` and
-  `MEH_INSTALLER_IDENTITY` override discovery), plus `MEH_APPLE_ID`, `MEH_TEAM_ID`
-  and `MEH_APP_PASSWORD`. Missing signing/notarisation inputs must fail this path.
-- Standalone `scripts/dist-tarball.sh` and `scripts/dist-pkg.sh` each run their own
-  acceptance/staging gate but permit unsigned output when credentials are absent.
-  Treat those outputs accordingly. The combined strict path validates/stages and
-  runs memory coverage once for both products.
-- Run `scripts/check-dist-archives.sh [ARCHIVE_DIRECTORY]` for contents, embedded
-  version and target identity without executing cross-target binaries. Verify
-  staged/extracted compiler identity and retained guides. Payloads contain bin,
-  lib, essential docs and stdlib only; full language documentation is separate.
-- Verify signed binaries with `codesign --verify`, installer signatures with
-  `pkgutil --check-signature` and `spctl -a -v --type install`, and notarisation
-  with `xcrun stapler validate`. The strict wrapper performs these checks. Tarballs
-  carry signed binaries but no stapled notarisation ticket.
-
-Follow the [distribution/signing runbook](runbooks/distribution.md) for commands,
-output overrides, signing details and log locations. Install/remove according
-to the [installation guide](../meh/docs/installation.md#release-packages).
-For boot media and serial consoles see the
-[validation guest guide](../meh/docs/validation-guests.md).
+Build the portable archives with `./package`. The [distribution and signing guide](runbooks/distribution.md) describes the notarised Mac installers, paired tags, archive checks and resumable draft uploads. Follow the [installation guide](../meh/docs/installation.md#release-packages) for the installed layout.
 
 ## Release notes and publication
 
@@ -110,6 +71,4 @@ For boot media and serial consoles see the
 - Use the [release-note helper](README.md#release-note-helper) when concatenating
   history. Its directory argument overrides `MEH_DOCS_ROOT`, then checkout-local
   `changelog` is the fallback.
-- After all gates pass, obtain the explicit operator decision to tag and upload.
-  Passing a tag to `scripts/dist-signed-darwin.sh vX.Y.Z` uploads to that existing
-  release and requires authenticated `gh`; omit it for build/verification only.
+- Run `./release vX.Y.Z` from Meh for the selected version. Both repositories receive an annotated tag, and the single public release records both revisions.

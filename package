@@ -1,0 +1,47 @@
+#!/bin/sh
+set -eu
+docs=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+meh=$(CDPATH= cd -- "$docs/../meh" && pwd)
+export MEH_BUILD_DATE=${MEH_BUILD_DATE:-$(date -u +%Y%m%d)}
+version=$("$meh/scripts/source-version.sh" "$meh")
+archive=$docs/dist/meh-docs-${version#v}.tgz
+case $#:${1:-} in
+0:) check=no ;;
+1:--check) check=yes ;;
+*) echo 'usage: ./package [--check]' >&2; exit 2 ;;
+esac
+work=$(mktemp -d "${TMPDIR:-/tmp}/meh-docs.XXXXXX")
+trap 'rm -rf "$work"' EXIT
+trap 'exit 1' HUP INT TERM
+stage=$work/expected/meh-docs
+revision=$(git -C "$meh" rev-parse HEAD)
+docs_revision=$(git -C "$docs" rev-parse HEAD)
+mkdir -p "$stage"
+cd "$docs"
+git ls-files -- '*.md' 'reference/stdlib.json' LICENSE > "$work/files"
+while IFS= read -r file; do
+	[ -f "$file" ] && [ ! -L "$file" ] || { echo "$file: expected regular documentation file" >&2; exit 1; }
+	mkdir -p "$stage/$(dirname "$file")"
+	cp "$file" "$stage/$file"
+done < "$work/files"
+for file in LICENSE README.md spec.md reference/index.md reference/stdlib.json; do
+	[ -s "$stage/$file" ] || { echo "$file: expected nonempty documentation" >&2; exit 1; }
+done
+"${MEHC:-mehc}" build scripts/generate-reference.meh --static --stdlib "$meh/stdlib" -o "$work/generate" >/dev/null
+"$work/generate" "$meh/stdlib" "$work/reference"
+diff -qr "$work/reference" "$stage/reference" || { echo 'reference/: expected generated reference for the current Meh revision' >&2; exit 1; }
+ref=$revision
+case $version in v*) if git -C "$meh" rev-parse -q --verify "refs/tags/$version^{commit}" >/dev/null; then ref=$version; fi ;; esac
+(cd "$stage" && ruby "$docs/scripts/check-links.rb" --archive "$ref" "$meh")
+printf '{"version":"%s","meh":"%s","meh-docs":"%s"}\n' "$version" "$revision" "$docs_revision" > "$stage/release.json"
+if [ -f "$archive" ]; then
+	if "$meh/scripts/release-tool" unpack "$archive" "$work/existing" && "$meh/scripts/release-tool" compare "$work/expected" "$work/existing"; then exit 0; fi
+fi
+if [ "$check" = yes ]; then echo "$archive: expected current documentation and both release revisions" >&2; exit 1; fi
+mkdir -p "$docs/dist"
+output=$(mktemp "$docs/dist/.docs.XXXXXX")
+trap 'rm -rf "$work"; rm -f "$output"' EXIT
+COPYFILE_DISABLE=1 tar -czf "$output" -C "$work/expected" meh-docs
+chmod 644 "$output"
+mv -f "$output" "$archive"
+echo "$archive"

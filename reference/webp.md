@@ -2,6 +2,10 @@
 
 ## Functions
 
+### fn WebpInfo(data:list:byte) Info, error
+### fn WebpDecode(data:list:byte, limit:int64) image.Image, error
+### fn WebpAnimation(data:list:byte, limit:int64) Animation, error
+### fn WebpEncode(img:image.Image, quality:float64, lossless:bool) list:byte, error
 ### fn NewOptions() Options
 NewOptions returns validated-default WebP encoding options.
 ### fn Decode(data:list:byte) image.Image, error
@@ -34,10 +38,6 @@ EncodeLossless encodes a still WebP without loss of RGBA samples.
 EncodeWithOptions validates options and emits deterministic still WebP.
 ### fn EncodeWriter(writer:io.Writer, img:image.Image) error
 EncodeWriter writes a complete WebP encoding and handles short writes.
-### fn WebpInfo(data:list:byte) Info, error
-### fn WebpDecode(data:list:byte, limit:int64) image.Image, error
-### fn WebpAnimation(data:list:byte, limit:int64) Animation, error
-### fn WebpEncode(img:image.Image, quality:float64, lossless:bool) list:byte, error
 ## Constants
 
 ### const DefaultQuality:float64

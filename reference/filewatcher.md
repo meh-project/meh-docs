@@ -3,7 +3,7 @@
 ## Functions
 
 ### fn New() Watcher, error
-New creates a watcher using the native Unix notification backend.
+New creates a watcher using the platform's notification backend.
 ## Methods
 
 ### Add(Watcher, path:string) error

@@ -2,13 +2,6 @@
 
 ## Functions
 
-### fn NewSurface(data:list:byte, width:int64, height:int64, stride:int64, format:PixelFormat) Surface, error
-NewSurface validates a surface's storage layout and returns its description.
-Premultiplied channel values are checked when a surface is read by
-FromSurface or CopyFrom, so empty output surfaces remain constructible.
-### fn FromSurface(surface:Surface) Image, error
-FromSurface creates an owned RGBA8 image from a validated surface using
-New's default allocation limit.
 ### fn RectEmpty(rect:Rect) bool
 RectEmpty reports whether rect has zero area. Negative dimensions are
 invalid rectangles and are not treated as empty.
@@ -20,14 +13,15 @@ New creates an owned RGBA8 image using the default 256 MiB allocation cap.
 ### fn NewLimit(width:int64, height:int64, limit:int64) Image, error
 NewLimit creates an owned RGBA8 image whose allocation may not exceed
 limit bytes. Zero-sized dimensions are valid and allocate no pixel bytes.
+### fn NewSurface(data:list:byte, width:int64, height:int64, stride:int64, format:PixelFormat) Surface, error
+NewSurface validates a surface's storage layout and returns its description.
+Premultiplied channel values are checked when a surface is read by
+FromSurface or CopyFrom, so empty output surfaces remain constructible.
+### fn FromSurface(surface:Surface) Image, error
+FromSurface creates an owned RGBA8 image from a validated surface using
+New's default allocation limit.
 ## Methods
 
-### CopyFrom(Image, surface:Surface) error
-CopyFrom replaces the image pixels with a checked conversion from a
-surface having exactly the image dimensions.
-### CopyTo(Image, surface:Surface) error
-CopyTo replaces a checked surface with the image pixels converted to its
-format. The surface dimensions must exactly match the image dimensions.
 ### Width(Image) int64
 Width returns the image width in pixels.
 ### Height(Image) int64
@@ -51,6 +45,12 @@ semantics for overlapping regions.
 CopyRectAt copies sourceRect from source to destination with memmove
 semantics for overlapping regions. Source and destination bounds are
 half-open, and a valid empty rectangle is a no-op.
+### CopyFrom(Image, surface:Surface) error
+CopyFrom replaces the image pixels with a checked conversion from a
+surface having exactly the image dimensions.
+### CopyTo(Image, surface:Surface) error
+CopyTo replaces a checked surface with the image pixels converted to its
+format. The surface dimensions must exactly match the image dimensions.
 ## Constants
 
 ### const DefaultLimit:int64
@@ -58,15 +58,6 @@ DefaultLimit is the maximum owned RGBA8 allocation used by New.
 Codecs use the same value as their default total decode budget.
 ## Types
 
-### PixelFormat
-PixelFormat identifies the byte layout of a caller-owned surface. RGBA8 and
-BGRA8 store straight alpha; the Premultiplied variants store channels no
-greater than alpha.
-### Surface
-Surface describes caller-owned pixel storage. Its explicit dimensions,
-stride and PixelFormat make it the boundary for codecs and foreign graphics
-APIs. Stride is the byte distance between adjacent row starts and may
-include padding. Public consumers validate a surface before accessing it.
 ### RGBA
 RGBA is one straight-alpha red, green, blue and alpha colour.
 ### Point
@@ -81,3 +72,12 @@ from DecodeConfig so applications can choose an allocation limit first.
 Image owns tightly packed, row-major, top-left-origin RGBA8 pixels with
 straight alpha. New and NewLimit are the only allocation constructors; a
 zero width or height is valid and owns no pixel bytes.
+### PixelFormat
+PixelFormat identifies the byte layout of a caller-owned surface. RGBA8 and
+BGRA8 store straight alpha; the Premultiplied variants store channels no
+greater than alpha.
+### Surface
+Surface describes caller-owned pixel storage. Its explicit dimensions,
+stride and PixelFormat make it the boundary for codecs and foreign graphics
+APIs. Stride is the byte distance between adjacent row starts and may
+include padding. Public consumers validate a surface before accessing it.

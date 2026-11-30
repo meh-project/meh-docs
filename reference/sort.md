@@ -2,11 +2,6 @@
 
 ## Functions
 
-### fn RadixSort[T:integer](xs:list:T)
-RadixSort stably sorts integers in place.
-### fn CountingSort[T:integer](xs:list:T)
-CountingSort stably sorts integers in place. Broad value ranges use radix
-sort instead.
 ### fn QuickSort[T](xs:list:T, less:fn:T;T>bool)
 QuickSort sorts xs in place using quicksort and less. It is not stable and
 has quadratic worst-case time when the input repeatedly defeats partitioning.
@@ -26,6 +21,11 @@ is intended for small or nearly ordered inputs.
 ### fn HeapSort[T](xs:list:T, less:fn:T;T>bool)
 HeapSort sorts xs in place using heapsort and less. It is not stable and
 uses O(1) auxiliary storage with O(n log n) worst-case time.
+### fn RadixSort[T:integer](xs:list:T)
+RadixSort stably sorts integers in place.
+### fn CountingSort[T:integer](xs:list:T)
+CountingSort stably sorts integers in place. Broad value ranges use radix
+sort instead.
 ### fn Sort[T](xs:list:T)
 Sort stably sorts xs in ascending order in place using TimSort. It is the
 general-purpose default for ordered values, including strings. For integer

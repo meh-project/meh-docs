@@ -14,15 +14,15 @@ NewString returns a JsonValue wrapping value.
 NewArray returns an empty JSON array value.
 ### fn NewObject() JsonValue
 NewObject returns an empty JSON object value.
-### fn Marshal(v:JsonValue) string
-Marshal serialises a JsonValue to compact JSON text. Number values must be
-finite float64 values, and strings and object keys must contain valid UTF-8.
-Values must form an acyclic graph. Invalid inputs terminate with a diagnostic.
 ### fn Parse(text:string) JsonValue, error
 Parse reads a JSON document and returns its root value, or a JsonNull value
 with a non-nil error when the document is malformed.
 Strings must contain valid Unicode. Numbers round to float64; overflow
 returns an error, while underflow may produce signed zero.
+### fn Marshal(v:JsonValue) string
+Marshal serialises a JsonValue to compact JSON text. Number values must be
+finite float64 values, and strings and object keys must contain valid UTF-8.
+Values must form an acyclic graph. Invalid inputs terminate with a diagnostic.
 ## Methods
 
 ### IsNull(JsonValue) bool

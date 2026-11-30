@@ -21,6 +21,12 @@ the workload's stable default count.
 FormatDuration formats benchmark durations without losing the nanosecond
 value used for comparisons. Sub-millisecond values remain integral; longer
 values use a fixed three-decimal millisecond representation.
+### fn MedianBounds(values:list:int64) MedianInterval
+MedianBounds gives a distribution-free confidence interval for the median
+of independent observations. Two 97.5% intervals have joint coverage of
+at least 95%. Short series can have an unbounded interval.
+### fn Compare(before:list:int64, after:list:int64) string
+Compare reports a direction only for disjoint median confidence intervals.
 ## Types
 
 ### Bench
@@ -28,3 +34,4 @@ A Bench times named steps. The runner constructs one per benchmark
 function; report() prints the collected table.
 Step spans use the runtime's monotonic nanosecond counter.
 timeCommand returns [elapsed nanoseconds, peak RSS in KiB, exit status].
+### MedianInterval
