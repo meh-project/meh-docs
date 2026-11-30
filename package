@@ -27,7 +27,7 @@ done < "$work/files"
 for file in LICENSE README.md spec.md reference/index.md reference/stdlib.json; do
 	[ -s "$stage/$file" ] || { echo "$file: expected nonempty documentation" >&2; exit 1; }
 done
-"${MEHC:-mehc}" build scripts/generate-reference.meh --static --stdlib "$meh/stdlib" -o "$work/generate" >/dev/null
+"${MEHC:-mehc}" build scripts/generate-reference.meh --static-runtime --static-stdlib --stdlib "$meh/stdlib" -o "$work/generate" >/dev/null
 "$work/generate" "$meh/stdlib" "$work/reference"
 diff -qr "$work/reference" "$stage/reference" || { echo 'reference/: expected generated reference for the current Meh revision' >&2; exit 1; }
 ref=$revision
