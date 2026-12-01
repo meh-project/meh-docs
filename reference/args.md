@@ -7,6 +7,9 @@ runApp parses args against the root command, descends through nested
 commands, and runs the leaf handler. -h/--help at any level and the
 auto-registered `help` / `help <path>` command print the relevant help.
 Returns an error describing the first failure; help never fails.
+### fn RunAppWithBoundary(root:Command, args:list:string, boundary:list:int64) error
+RunAppWithBoundary also reports the selected command's option terminator.
+A nonempty boundary receives the preceding positional count in element 0.
 ## Types
 
 ### Kind
