@@ -8,7 +8,7 @@ The compiler builds and installs independently of this repository.
 - [Raw memory](raw-memory.md), [script support](script-support.md), [TLS](tls.md) and [security requirements](security.md)
 - [Project goals](goals.md), [backend guide](darwin-arm64-backend.md) and [release checklist](RELEASING.md)
 - [Component guides](components/README.md) and [current compiler findings](compiler-status.md)
-- [Release history](changelog/historical.md), [v0.75.0](changelog/v0.75.0.md), [v0.76.0](changelog/v0.76.0.md), [v0.77.0](changelog/v0.77.0.md), [v0.78.0](changelog/v0.78.0.md), [v0.79.0](changelog/v0.79.0.md), [v0.80.0](changelog/v0.80.0.md), [v0.81.0](changelog/v0.81.0.md) and [v0.82.0](changelog/v0.82.0.md)
+- [Release history](changelog/historical.md), [v0.75.0](changelog/v0.75.0.md), [v0.76.0](changelog/v0.76.0.md), [v0.77.0](changelog/v0.77.0.md), [v0.78.0](changelog/v0.78.0.md), [v0.79.0](changelog/v0.79.0.md), [v0.80.0](changelog/v0.80.0.md), [v0.81.0](changelog/v0.81.0.md), [v0.82.0](changelog/v0.82.0.md), [v0.82.1](changelog/v0.82.1.md) and [v0.82.2](changelog/v0.82.2.md)
 
 Keep `meh`, `meh-docs`, `meh-tests`, `meh-bench` and `meh-bootstrap` as sibling
 checkouts when following development and release links. Compiler implementation
