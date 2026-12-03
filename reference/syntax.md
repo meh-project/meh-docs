@@ -11,6 +11,9 @@ Emit appends text to out indented by depth tab characters.
 ### fn Hex2(c:int64) string
 Hex2 returns the two lowercase hex digits for the byte value c.
 ### fn CopyEditorNodes(nodes:list:Node) list:Node
+### fn ShapeParsed(source:string) string, list:Node, error
+ShapeParsed parses Meh source once and returns both the canonical formatted
+text and the parsed top-level items, or an error when the source does not parse.
 ### fn Shape(source:string) string, error
 Shape parses Meh source and returns it in canonical form, or an error when
 the source does not parse. This is the entry point tools call. (Named shape
@@ -49,7 +52,5 @@ EditorSource retains a pristine parse for one document revision. Each
 analysis receives independent nodes because name resolution rewrites them.
 ### LineKind
 ### SyntaxParser
-SyntaxParser is the Meh-written recursive-descent parser over a token
-stream, producing a top-level item list or a list of errors.
 ### Printer
 Printer emits canonical Meh source for a parsed item list.

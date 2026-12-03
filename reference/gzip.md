@@ -3,36 +3,22 @@
 ## Functions
 
 ### fn Gzip(data:list:byte) list:byte
-Gzip compresses data as one deterministic gzip member.
+Gzip compresses data as one deterministic RFC 1952 gzip member.
 ### fn Gunzip(data:list:byte) list:byte, error
-Gunzip decompresses gzip members and checks their headers and trailers.
+Gunzip decompresses a concatenated gzip stream (RFC 1952), verifying each
+member's header, CRC-32, and ISIZE trailer.
+### fn GunzipLimit(data:list:byte, limit:int64) list:byte, error
+GunzipLimit decompresses a concatenated gzip stream (RFC 1952), enforcing
+limit on the complete uncompressed result.
 ### fn NewReader(source:io.Reader) GzipReader
-NewReader provides a standard-library operation.
+NewReader creates a streaming gzip reader with the default output limit.
 ### fn NewReaderLimit(source:io.Reader, limit:int64) GzipReader, error
-NewReaderLimit provides a standard-library operation.
+NewReaderLimit creates a streaming gzip reader bounded to limit bytes.
 ### fn NewWriter(destination:io.Writer) GzipWriter
-NewWriter provides a standard-library operation.
-## Methods
-
-### Bits(BitReader, n:int64) int64
-### Error(BitReader) error
+NewWriter creates a streaming gzip writer targeting destination.
 ## Types
 
-### DynTrees
-### BitReader
-BitReader preserves the gzip API while delegating to deflate.BitReader.
-### Huffman
-Huffman preserves the gzip API while delegating to deflate.Huffman.
-### GzipInflateState
-GzipInflateState is the persistent state for one raw DEFLATE member.
-### GzipInflateTrees
-GzipInflateTrees describes a standard-library data type.
-GzipInflateTrees preserves the public pair of gzip Huffman trees.
-### BitWriter
-BitWriter preserves the gzip API while delegating to deflate.BitWriter.
 ### GzipReader
-GzipReader describes a standard-library data type.
+GzipReader reads and decompresses one or more concatenated gzip members.
 ### GzipWriter
-GzipWriter describes a standard-library data type.
-### DeflateScratch
-DeflateScratch preserves the gzip API while delegating to deflate.DeflateScratch.
+GzipWriter streams compressed bytes as one RFC 1952 gzip member.

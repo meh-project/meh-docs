@@ -2,14 +2,6 @@
 
 ## Functions
 
-### fn CrcTable() list:int64
-CrcTable builds the standard CRC-32 table (polynomial 0xEDB88320).
-### fn Crc32(data:list:byte) int64
-Crc32 computes the CRC-32 checksum of data.
-### fn Crc32Range(data:list:byte, start:int64, count:int64) int64
-Crc32Range computes CRC-32 over a byte-list range without taking a slice.
-Byte-list slices are copies in Meh, so keeping the range in the existing
-list avoids a second full output allocation during dfdeflateGunzip verification.
 ### fn Capacity(data:list:byte) int64
 ### fn Blocks(data:list:byte, w:BitWriter)
 ### fn QuickMatch(data:list:byte, start:int64, blockEnd:int64, table:list:byte) int64
@@ -20,8 +12,6 @@ hash-chain matcher, while a hit leaves the existing compressor unchanged.
 ### fn ResetHashTable(table:list:byte)
 ### fn ResetLongHashTable(table:list:byte)
 ### fn Block(data:list:byte, start:int64, blockEnd:int64, head:list:byte, prev:list:byte, scratch:DeflateScratch, w:BitWriter, bfinal:int64, lbase:list:int64, lextra:list:int64, dbase:list:int64, dextra:list:int64)
-### fn Gzip(data:list:byte) list:byte
-Gzip encodes data as an RFC 1952 gzip stream.
 ### fn BuildTrees(litFreq:list:int64, distFreq:list:int64, scratch:DeflateScratch) DynTrees
 BuildTrees constructs the three Huffman trees for a block from the token
 frequencies, including the code-length tree and the length lists (with their
@@ -51,10 +41,6 @@ byte-aligned after the block.
 ### fn StoredRange(w:BitWriter, data:list:byte, start:int64, blockEnd:int64, bfinal:int64)
 StoredRange writes data[start:blockEnd] as stored blocks, splitting ranges
 above DEFLATE's 65535-byte limit and aligning each block's length fields.
-### fn Gunzip(data:list:byte) list:byte, error
-Gunzip decodes a concatenated RFC 1952 gzip stream.
-### fn GunzipLimit(data:list:byte, limit:int64) list:byte, error
-GunzipLimit decodes concatenated gzip members with an exact output limit.
 ### fn HuffmanSymbol(symbols:list:byte, index:int64) int64
 ### fn HuffmanBuildLong(table:list:byte, symbols:list:byte, counts:list:int64) list:byte
 Extend the primary table only when long codes exist. Each root prefix gets
@@ -124,6 +110,10 @@ limit. Trailing bytes and malformed streams are reported as errors.
 InflateLimit decodes one complete raw stream and bounds output allocation.
 ### fn InflateWindowLimit(data:list:byte, limit:int64, window:int64) list:byte, error
 InflateWindowLimit also bounds how far a match can refer into prior output.
+### fn InflateAt(data:list:byte, start:int64, out:list:byte, limit:int64, fixedLit:Huffman, fixedDist:Huffman) int64, error
+InflateAt decodes one raw RFC 1951 stream starting at data[start:], appending
+decoded bytes to out up to limit, and returns the byte offset immediately
+following the stream.
 ### fn LengthCodeIndex(length:int64) int64
 ### fn DistCodeIndex(distance:int64) int64
 DistCodeIndex finds the distance code index for a distance.
@@ -167,6 +157,8 @@ Huffman holds a canonical Huffman code: per-length counts and the symbols
 in canonical order, built from a list of code lengths. decode reads one
 symbol, returning -1 and setting err on failure or when the bit reader has
 already recorded an error.
+### InflateState
+InflateState is the persistent state for incremental raw DEFLATE decoding.
 ### BitWriter
 ### DeflateScratch
 DeflateScratch owns the reusable token and frequency buffers for one

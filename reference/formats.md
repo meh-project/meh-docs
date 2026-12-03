@@ -84,15 +84,8 @@ VerifySignature verifies SIGN and all of its present or required references.
 SelectVariant picks a present compatible executable. Callers verify its manifest
 and identity before installing or executing it.
 ### fn FindRole(address:uint64, size:int64, role:uint64, roleSize:int64, name:uint64, nameSize:int64) int64, int64
-FindRole accepts an unpadded ENBU role and borrows the mapped bytes.
 ### fn FindRoleSource(source:uint64, size:int64, reader:uint64, role:uint64, roleSize:int64, name:uint64, nameSize:int64) int64, int64
-FindRoleSource searches via a synchronous exact read-at callback. The raw
-function accepts one request address. Use iffwire.ReadArguments to obtain
-the byte range and iffwire.CompleteRead after copying it. Keep the source
-stable for lookup and any later use of the returned range.
 ### fn Find(address:uint64, size:int64, id:uint64, idSize:int64, name:uint64, nameSize:int64) int64, int64
-Find locates an immediate, name-enveloped entry of an exact raw identifier.
-The caller supplies readable byte ranges for the document, ID and name.
 ### fn NewWriter(format:iff.Format, sink:iff.Sink, limits:iff.Limits, name:string) BundleEncoder, error
 NewWriter opens an ENBU encoder on a seekable sink.
 ### fn NewBufferWriter(format:iff.Format, limits:iff.Limits, name:string) BundleEncoder, error
@@ -126,30 +119,15 @@ Parse indexes a byte buffer. Keep the input unchanged while using the document.
 ### fn LengthShift(format:int64, index:int64) int64
 ### fn ValidFormat(format:int64) bool
 ### fn Length(format:int64, address:uint64) uint64
-Length decodes a length field from a validated readable range.
 ### fn ReadArguments(request:uint64) uint64, int64, uint64, int64
-ReadArguments unpacks the request passed to a synchronous raw reader.
 ### fn CompleteRead(request:uint64)
-CompleteRead acknowledges that every requested byte was copied.
 ### fn Range(source:uint64, reader:uint64, offset:int64, count:int64, scratch:uint64) uint64
-Range uses a caller-supplied scratch window for an exact seekable read.
-A zero reader borrows a range from an in-memory source. A seekable reader
-receives one request address and acknowledges completion before returning.
 ### fn Detect(address:uint64, size:int64) int64
-Detect identifies an outer signature in a readable memory window.
 ### fn DetectSource(source:uint64, size:int64, reader:uint64) int64
-DetectSource reads at most eight bytes of the outer signature.
 ### fn Header(format:int64, address:uint64, start:int64, end:int64) int64, int64, int64, int64
-Header reads a chunk's ID range, payload offset and following offset within
-a caller-owned memory window. A negative following offset signals failure.
 ### fn HeaderSource(format:int64, source:uint64, reader:uint64, start:int64, end:int64, scratch:uint64) uint64, int64, int64, int64, int64
-HeaderSource returns the ID address and length, payload offset and length,
-and following offset. A seekable reader requires 263 writable scratch bytes.
 ### fn Identifier(format:int64, address:uint64, start:int64, end:int64) int64, int64
-Identifier reads the extent of a format's raw identifier in a memory window.
 ### fn IdentifierSource(format:int64, source:uint64, reader:uint64, start:int64, end:int64, scratch:uint64) uint64, int64, int64
-IdentifierSource returns the ID address and length, and the offset after it.
-A seekable reader requires 255 writable scratch bytes.
 ### fn DataChunkSize(format:Format, id:list:byte, payload:int64) int64, error
 DataChunkSize returns the wire size of an ordinary chunk, including framing and padding.
 ### fn NewWriter(format:Format, sink:Sink, limits:Limits) Encoder, error

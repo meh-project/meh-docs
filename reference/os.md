@@ -125,7 +125,6 @@ Hostname provides a standard-library operation.
 Uname provides a standard-library operation.
 ### fn Strerror(err:int64) string
 Strerror provides a standard-library operation.
-### fn SignalContinue() int64
 ### fn PathJoin(a:string, b:string) string
 PathJoin concatenates two path components, inserting a separator unless
 either side is empty or the left already ends in one. It preserves leading
@@ -324,30 +323,6 @@ Permissions returns the ordinary permission and special-mode bits.
 Cancel unregisters this callback. It is safe to call more than once.
 ## Constants
 
-### const StatTypeMask:int64
-### const StatTypeDirectory:int64
-### const StatTypeRegular:int64
-### const SIGHUP:int64
-### const SIGINT:int64
-### const SIGQUIT:int64
-### const SIGILL:int64
-### const SIGTRAP:int64
-### const SIGABRT:int64
-### const SIGBUS:int64
-### const SIGFPE:int64
-### const SIGKILL:int64
-### const SIGUSR1:int64
-### const SIGSEGV:int64
-### const SIGUSR2:int64
-### const SIGPIPE:int64
-### const SIGALRM:int64
-### const SIGTERM:int64
-### const SIGCHLD:int64
-### const SIGCONT:int64
-### const SIGSTOP:int64
-### const SIGTSTP:int64
-### const SIGTTIN:int64
-### const SIGTTOU:int64
 ### const Separator:string
 The path helpers use Unix separators and do not implement Windows drive or
 UNC rules. These constants describe the separators used by this build.

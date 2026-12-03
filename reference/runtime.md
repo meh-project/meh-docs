@@ -4,8 +4,6 @@
 
 ### fn RuntimeMeasureAllocations(body:fn:>) int64, int64
 RuntimeMeasureAllocations measures raw allocation requests made by body.
-### fn RuntimeMeasureAllocations(_body:fn:>) int64, int64
-Hosted allocation observations require a native harness.
 ### fn BuilderReserve(data:list:byte, need:int64) error
 BuilderReserve grows an existing byte list while preserving its length.
 ### fn BuilderClear(data:list:byte)
@@ -106,6 +104,12 @@ versions so the loader can reject an incompatible runtime.
 ### const AllocChunkSize:uint64
 ### const AllocLargeLimit:uint64
 ### const DirectFlag:uint64
+### const AllocWorkerCacheClasses:int64
+### const AllocWorkerCacheMax:int64
+### const AllocWorkerCacheFlush:int64
+### const AllocWorkerCacheRefill:int64
+### const AllocWorkerSlabSize:uint64
+### const AllocWorkerPoolCacheOffset:int64
 ### const ChanSendHeadOffset:int64
 Channel policy, ported from meh_runtime.cpp. Meh owns the channel state and
 all sender and receiver waiter lists. Select waiters share those queues with
@@ -374,185 +378,6 @@ indices remain stable for tools which consume the older counters.
 ProcessStderrFd identifies a standard-library constant.
 ### const ProcessExecFailure:int64
 ProcessExecFailure identifies a standard-library constant.
-### const CoroContextSize:int64
-### const SyscallRead:uint64
-WASI has no stable six-argument Unix syscall ABI. The generic host layer
-remains type-checkable with these constants, while every unsupported call
-returns ENOSYS and is converted into an ordinary Meh error by its caller.
-### const SyscallWrite:uint64
-### const SyscallOpen:uint64
-### const SyscallOpenat:uint64
-### const SyscallClose:uint64
-### const SyscallFsync:uint64
-### const SyscallLseek:uint64
-### const SyscallGetppid:uint64
-### const SyscallGetpid:uint64
-### const SyscallGetuid:uint64
-### const SyscallGeteuid:uint64
-### const SyscallGetgid:uint64
-### const SyscallGetegid:uint64
-### const SyscallClockGettime:uint64
-### const SyscallNanosleep:uint64
-### const SyscallGettimeofday:uint64
-### const SyscallSelect:uint64
-### const SyscallPoll:uint64
-### const SyscallPpoll:uint64
-### const SyscallPipe:uint64
-### const SyscallDup2:uint64
-### const SyscallSocket:uint64
-### const SyscallAccept:uint64
-### const SyscallShutdown:uint64
-### const SyscallConnect:uint64
-### const SyscallBind:uint64
-### const SyscallListen:uint64
-### const SyscallSetsockopt:uint64
-### const SyscallGetsockopt:uint64
-### const SyscallSendto:uint64
-### const SyscallRecvfrom:uint64
-### const SyscallGetsockname:uint64
-### const SyscallGetpeername:uint64
-### const NetAfInet:uint64
-### const NetAfInet6:uint64
-### const NetAfUnix:uint64
-### const NetUnixPathOffset:int64
-### const NetUnixPathMax:int64
-### const NetSockaddrFamilyOffset:int64
-### const NetSockaddrLengthOffset:int64
-### const NetSockStream:uint64
-### const NetSockDatagram:uint64
-### const NetSolSocket:uint64
-### const NetSoReuseaddr:uint64
-### const NetSoNosigpipe:uint64
-### const NetSoRcvtimeo:uint64
-### const NetSoSndtimeo:uint64
-### const ClockRealtime:uint64
-### const ClockMonotonic:uint64
-### const SyscallFork:uint64
-### const ProcessForkFlags:uint64
-### const SyscallExecve:uint64
-### const SyscallExit:uint64
-### const SyscallProcessExit:uint64
-### const SyscallWait4:uint64
-### const SyscallKill:uint64
-### const SyscallSetpgid:uint64
-### const SyscallSetsid:uint64
-### const SyscallGetpgid:uint64
-### const SyscallGetsid:uint64
-### const SyscallSigaction:uint64
-### const ProcessUsageRssOffset:int64
-### const ProcessUsageRssDivisor:int64
-### const SyscallUnlink:uint64
-### const SyscallRename:uint64
-### const SyscallRmdir:uint64
-### const SyscallMkdir:uint64
-### const SyscallChmod:uint64
-### const SyscallFchmodat:uint64
-### const SyscallSymlink:uint64
-### const SyscallReadlink:uint64
-### const SyscallReadlinkat:uint64
-### const SyscallUmask:uint64
-### const SyscallGetcwd:uint64
-### const SyscallFcntl:uint64
-### const SyscallChdir:uint64
-### const FcntlDupFd:uint64
-### const FcntlGetFd:uint64
-### const FcntlSetFd:uint64
-### const FcntlGetFl:uint64
-### const FcntlSetFl:uint64
-### const FdCloseOnExec:uint64
-### const OpenNonBlocking:uint64
-### const FcntlGetpath:uint64
-### const SyscallUname:uint64
-### const SyscallGethostname:uint64
-### const SyscallGetrandom:uint64
-### const SyscallSysctl:uint64
-### const SyscallIoctl:uint64
-### const IoctlIsattyRequest:uint64
-### const IoctlWinsizeRequest:uint64
-### const IoctlGetForegroundGroup:uint64
-### const IoctlSetForegroundGroup:uint64
-### const IoctlTermiosGet:uint64
-### const IoctlTermiosSet:uint64
-### const TermiosSize:int64
-### const TermiosIflagOffset:int64
-### const TermiosOflagOffset:int64
-### const TermiosLflagOffset:int64
-### const TermiosControlOffset:int64
-### const TermiosVminIndex:int64
-### const TermiosVtimeIndex:int64
-### const TermiosInterruptIndex:int64
-### const TermiosQuitIndex:int64
-### const TermiosEraseIndex:int64
-### const TermiosKillIndex:int64
-### const TermiosEofIndex:int64
-### const TermiosIcrnl:uint64
-### const TermiosIxOn:uint64
-### const TermiosOpost:uint64
-### const TermiosIcanon:uint64
-### const TermiosEcho:uint64
-### const TermiosIsig:uint64
-### const RandomMaxChunk:uint64
-### const UnameFieldSize:int64
-### const UnameFieldCount:int64
-### const UnameFieldStorageCount:int64
-### const SyscallStat64:uint64
-### const SyscallGetdirentries64:uint64
-### const DarwinStatModeOffset:int64
-### const DarwinStatMtimeOffset:int64
-### const DarwinStatSizeOffset:int64
-### const StatTypeMask:int64
-### const StatTypeDirectory:int64
-### const StatTypeRegular:int64
-### const SyscallUnlinkat:uint64
-### const SyscallRenameat:uint64
-### const SyscallMkdirat:uint64
-### const SyscallSymlinkat:uint64
-### const OpenRead:uint64
-### const OpenWrite:uint64
-### const OpenReadWrite:uint64
-### const OpenCreate:uint64
-### const OpenExclusive:uint64
-### const OpenTruncate:uint64
-### const OpenAppend:uint64
-### const ErrnoNoEntry:int64
-### const ErrnoExist:int64
-### const AtFdcwd:int64
-### const RuntimePageSize:int64
-### const CoroExecRootsOffset:int64
-### const CoroExecSize:int64
-### const CoroExecStackOffset:int64
-### const CoroExecReservationOffset:int64
-### const CoroExecCommittedOffset:int64
-### const CoroExecArenaOffset:int64
-### const CoroExecUsableOffset:int64
-### const CoroExecGuardOffset:int64
-### const CoroExecScrubOffset:int64
-### const CoroExecStartedOffset:int64
-### const CoroSlabStride:int64
-### const SyscallPipe2:uint64
-### const OpenCloseOnExec:uint64
-### const FcntlDupFdCloseOnExec:uint64
-### const SyscallAccess:uint64
-### const SyscallFaccessat:uint64
-### const WaitContinuedFlag:uint64
-### const WaitContinuedStatus:int64
-### const TermiosCflagOffset:int64
-### const TermiosIgnbrk:uint64
-### const TermiosBrkint:uint64
-### const TermiosIgnpar:uint64
-### const TermiosParmrk:uint64
-### const TermiosInpck:uint64
-### const TermiosIstrip:uint64
-### const TermiosInlcr:uint64
-### const TermiosIgncr:uint64
-### const TermiosIxOff:uint64
-### const TermiosIxAny:uint64
-### const TermiosCsize:uint64
-### const TermiosParenb:uint64
-### const TermiosCs8:uint64
-### const TermiosEchonl:uint64
-### const TermiosIexten:uint64
-### const TermiosPendin:uint64
 ## Types
 
 ### BuilderOptions
