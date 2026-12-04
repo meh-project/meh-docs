@@ -75,7 +75,7 @@ ELF64, Mach-O `.o`, COFF `.o` and POOKA objects:
 - `--hex` streams section bytes in hex and ASCII (optionally narrowed with `--section <name>`).
 - `--relocs` prints symbol-resolved relocation tables with architectural type names and addends (optionally narrowed with `--section <name>` or formatted with `--json`).
 - `-d` / `--disassemble` disassembles executable `arm64` and `amd64` sections with label and relocation resolution.
-- `--emit-asm` emits re-assemblable assembly (sections, alignments, labels, relocations, data and `.zero` directives) for closed-loop verification with `mas`.
+- `-E` / `--emit-asm` emits re-assemblable assembly (sections, alignments, labels, relocations, data and `.zero` directives) for closed-loop verification with `mas`.
 - `--cpu <profile>` enforces CPU feature gating during disassembly (`generic`, `apple-m1`, `cortex-a76`, `x86-64`, `x86-64-v2`, `x86-64-v3`).
 - `--syntax <att|intel>` selects AT&T (default) or Intel syntax for `amd64` disassembly.
 
