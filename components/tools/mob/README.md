@@ -69,6 +69,16 @@ produce a diagnostic when DWARF decoding is requested; ordinary ELF inspection
 continues to show the native container records independently. See the
 [object reader limits](../../stdlib/object/README.md).
 
+Relocatable object inspection and disassembly share a single object view across
+ELF64, Mach-O `.o`, COFF `.o` and POOKA objects:
+
+- `--hex` streams section bytes in hex and ASCII (optionally narrowed with `--section <name>`).
+- `--relocs` prints symbol-resolved relocation tables with architectural type names and addends (optionally narrowed with `--section <name>` or formatted with `--json`).
+- `-d` / `--disassemble` disassembles executable `arm64` and `amd64` sections with label and relocation resolution.
+- `--emit-asm` emits re-assemblable assembly (sections, alignments, labels, relocations, data and `.zero` directives) for closed-loop verification with `mas`.
+- `--cpu <profile>` enforces CPU feature gating during disassembly (`generic`, `apple-m1`, `cortex-a76`, `x86-64`, `x86-64-v2`, `x86-64-v3`).
+- `--syntax <att|intel>` selects AT&T (default) or Intel syntax for `amd64` disassembly.
+
 ```sh
 mehc build tools/mob/main.meh -o /tmp/mob
 /tmp/mob object.pook
@@ -77,6 +87,11 @@ mehc build tools/mob/main.meh -o /tmp/mob
 /tmp/mob program.dSYM/Contents/Resources/DWARF/program
 /tmp/mob program.elf
 /tmp/mob --dwarf program.elf
+/tmp/mob --hex --section .text object.o
+/tmp/mob --relocs object.o
+/tmp/mob -d --cpu cortex-a76 object.o
+/tmp/mob -d --syntax intel --cpu x86-64-v3 object.o
+/tmp/mob --cpu cortex-a76 --emit-asm object.o > roundtrip.s
 /tmp/mob roundtrip object.pook rewritten.pook
 ```
 
@@ -112,3 +127,10 @@ maps with `dsymutil` for Apple/mld executables and dylibs, including dead
 stripping, local names, archives and paths containing spaces. Wire controls
 cover unsigned values, missing definitions, record budgets and malformed pairs
 and ranges. Invalid maps produce no partial inspection output.
+
+`sh tests/toolchain/mob_inspection_test.sh /path/to/mob` checks `--hex`,
+`--relocs`, `--section` and `--json` across ELF, Mach-O, COFF and POOKA objects.
+`sh tests/toolchain/mas_mob_roundtrip_test.sh /path/to/mas /path/to/mob`
+verifies closed-loop `mas -> mob --emit-asm -> mas` byte and relocation parity
+and CPU profile guardrails across `amd64`, baseline `arm64`, `cortex-a76` and
+`ennui/arm64` POOKA objects.
