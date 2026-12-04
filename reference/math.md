@@ -2,6 +2,20 @@
 
 ## Functions
 
+### fn Big(v:int64) BigInt
+big builds a BigInt from a signed int64.
+### fn BigModInverse(a:BigInt, m:BigInt) BigInt, error
+BigModInverse returns x such that a * x = 1 (mod m), with 0 <= x < m.
+It returns an error if m is non-positive or a and m are not coprime.
+### fn Parse(s:string) BigInt, error
+parse builds a BigInt from a decimal string, optionally signed.
+### fn Decimal64(text:string) uint64, error
+Decimal64 returns IEEE binary64 bits, rounding the exact decimal value to
+nearest with ties to even. It preserves signed zero, rounds underflow through
+subnormals and returns infinity on overflow, matching assembler constants.
+Grammar is [sign]digits[.digits][e[sign]digits], with at least one mantissa
+digit; .5 and 1. are accepted. Whitespace, separators and inf/nan are rejected.
+Conversion uses integer arithmetic only, independent of host FP rounding.
 ### fn Sqrt(v:float64) float64
 Sqrt returns the square root of v.
 ### fn Cbrt(v:float64) float64
@@ -63,3 +77,43 @@ Min returns the smaller of a and b.
 Max returns the larger of a and b.
 ### fn Clamp[T](v:T, lo:T, hi:T) T
 Clamp returns v bounded to [lo, hi].
+### fn Random(n:int64) list:uint8, error
+Random provides a standard-library operation.
+### fn Bytes(n:int64) list:uint8, error
+Bytes returns n cryptographically secure random bytes.
+### fn Uint64() uint64
+uint64 returns a random value spanning the full uint64 range.
+### fn Int64() int64
+int64 returns a random non-negative value below 2^56, the full width that
+fits an int64 without reinterpretation.
+### fn Intn(n:int64) int64
+Intn returns an unbiased random integer in [0, n) for every positive int64
+bound. Full-width samples are rejected at or above a multiple of n to avoid modulo
+bias. n <= 0 returns 0; n == 1 returns 0 without drawing entropy.
+### fn Float64() float64
+float64 returns a random value in [0, 1) from 48 random bits.
+### fn Bool() bool
+bool returns a fair random coin flip.
+### fn Choice[T](xs:list:T) T
+choice returns a uniformly random element of xs. An empty list aborts with a
+bounds diagnostic, like indexing an empty list.
+### fn Shuffle[T](xs:list:T)
+shuffle permutes xs in place with an unbiased Fisher-Yates shuffle, so every
+ordering is equally likely.
+## Methods
+
+### Mul(Montgomery, a:BigInt, b:BigInt) BigInt
+Mul returns a * b mod m.
+### Add(Montgomery, a:BigInt, b:BigInt) BigInt
+Add returns a + b mod m.
+### Sub(Montgomery, a:BigInt, b:BigInt) BigInt
+Sub returns a - b mod m.
+## Types
+
+### BigInt
+BigInt is an arbitrary-precision signed integer.
+### Montgomery
+Montgomery caches the parameters for repeated modular multiplication by a
+fixed positive odd modulus. Mul, Add and Sub accept signed integers and
+return non-negative residues. Already reduced operands need no division,
+which is the fast path for elliptic-curve field arithmetic.

@@ -1,7 +1,46 @@
-# macholink
+# link
 
 ## Functions
 
+### fn DeveloperDirectory() string, error
+DeveloperDirectory honours DEVELOPER_DIR, the system xcode-select symlink,
+then the standard Xcode/Command Line Tools locations. Explicit errors never
+select another installation. No developer utility is executed.
+### fn ToolchainDirectories(developer:string) list:string, error
+ToolchainDirectories resolves TOOLCHAINS as an ordered comma-separated list.
+A missing explicit selection is an error, including within a selection list.
+### fn StringProperty(data:list:byte, key:string) string, bool, error
+StringProperty reads a root dictionary string from binary/XML Apple plist
+metadata. Input and decoded key work are bounded to 1 MiB. Other dictionary
+values are not deserialised; a present non-string field is an error.
+### fn SDKDirectory(developer:string, selector:string) string, error
+SDKDirectory resolves a macOS SDK name/version, or an explicit directory.
+macosx selects the developer installation's MacOSX.sdk alias. Unknown named
+versions never select another SDK. Paths and aliases are resolved natively.
+### fn Tool(name:string) string, error
+Tool resolves an Apple developer utility inside the selected toolchains,
+with developer-level tools afterwards. It never launches xcrun or searches
+PATH, and reports a selected configuration's errors without substitution.
+### fn ToolWithSDK(name:string, selector:string) string, error
+ToolWithSDK gives an explicit SDK selector precedence over SDKROOT. An empty
+selector requests developer/toolchain tools without an SDK-specific override.
+### fn VersionNumber(value:string) int64, error
+VersionNumber validates a Mach-O major[.minor[.patch]] version and returns
+its ordered packed value. Components fit the native 16/8/8-bit fields.
+### fn Arguments(description:Description) list:string, error
+Arguments renders the native macOS linker dialect for an executable
+or dylib. Input/library/framework/rpath order belongs to the producer.
+### fn OptionOperands(option:string) int64
+OptionOperands reports the following operands consumed by a raw Darwin linker
+option, allowing consumers to preserve metadata when it resembles an input.
+### fn DirectFlags(values:list:string) list:string, error
+DirectFlags translates compiler-driver forwarding into Apple linker argv.
+Order and operand boundaries are retained; unknown native options pass to the
+selected linker. Unsupported compiler-only options fail instead of vanishing.
+### fn SplitFlags(value:string) list:string, error
+SplitFlags splits declarative linker flags into argv, retaining quoted spaces
+and empty arguments. Backslash escapes the next byte outside single quotes.
+No shell expansion, substitution or comment processing takes place.
 ### fn AddressInputs(units:list:Unit, sections:SectionPlan, segments:SegmentPlan) AddressedInputs, error
 AddressInputs connects section contributions to their final segment
 placements, retaining original input bases for local pointer relocations.
@@ -216,11 +255,37 @@ definitions in other images; they need no pointer site in this image.
 CoalescedAtoms identifies losing weak definitions after symbol selection.
 Aliases can still require the original body; reachability handles those
 references separately from retention of the coalesced weak name itself.
+### fn ValidDefaultLibraryReference(name:string) bool
+ValidDefaultLibraryReference accepts names and ordinary Windows paths.
+### fn DLLImportName(inputs:list:Input, outputName:string) string, error
+DLLImportName returns the module name used for imports.
+### fn ImageImportName(inputs:list:Input, outputName:string, dll:bool) string, error
+ImageImportName returns the module name encoded in the image's import library.
+### fn SplitArguments(data:list:byte) list:string, error
+SplitArguments tokenises a Windows linker argument string or COFF directive section.
+### fn LibraryPaths(paths:list:string) list:string
+LibraryPaths appends directories selected by the Windows toolchain.
+### fn FindDefaultLibrary(name:string, paths:list:string) pelink.Input, error
+FindDefaultLibrary resolves a COFF library reference using the configured directories.
+### fn ReplayDefaultLibrary(name:string, paths:list:string) pelink.Input, error
+ReplayDefaultLibrary confines path-qualified cache lookups to their search roots.
+### fn LocateDefaultLibrary(name:string, paths:list:string) string, error
+LocateDefaultLibrary finds the canonical archive path without reading its contents.
+### fn ReplayDefaultLibraryPath(name:string, paths:list:string) string, error
+### fn ImportLibrary(dll:string, names:list:string) list:byte, error
+ImportLibrary builds a COFF archive of short, named code import objects.
+### fn Link(inputs:list:Input, options:Options) list:byte, error
+Link builds a PE32+ executable or DLL from AMD64 COFF objects, archives and resource files.
+### fn LinkWithImportLibrary(inputs:list:Input, options:Options) list:byte, list:byte, error
+LinkWithImportLibrary builds an image and its matching COFF import library.
 ## Methods
 
 ### Lookup(DynamicIndex, roots:list:string, name:string) DynamicMatch, bool, error
+### IsArchive(Input) bool
 ## Constants
 
+### const Executable:int64
+### const Dylib:int64
 ### const DynamicWarningMissingIndirect:int64
 ### const ImageExecutable:int64
 ### const ImageDylib:int64
@@ -230,8 +295,13 @@ references separately from retention of the coalesced weak name itself.
 ### const DefinitionStrong:int64
 ### const DefinitionWeak:int64
 ### const DefinitionCommon:int64
+### const MaxInputBytes:int64
 ## Types
 
+### Description
+Description holds common native Darwin link metadata and ordered arguments.
+Arguments are already direct-linker operands; translate user driver forms
+separately with DirectFlags. No tool, filesystem or environment is consulted.
 ### InputSectionBases
 InputSectionBases retains input and output addresses in section order.
 ### AddressedInputs
@@ -363,3 +433,5 @@ DyldWeakBind identifies a pointer which dyld must coalesce by symbol name.
 Its site may also appear in the ordinary rebase or bind stream.
 ### DyldWeakInfo
 DyldWeakInfo contains weak-binding opcodes and strong-override metadata.
+### Input
+### Options

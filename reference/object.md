@@ -55,6 +55,51 @@ addresses, filling gaps with zeroes and omitting trailing zero-fill.
 ELFDefinitionVersions returns GNU version names for defined dynamic symbols.
 The separate hidden map distinguishes explicit-only names from default
 versions that also satisfy an unversioned reference.
+### fn EncodeLinuxExecutable(input:Object, machine:int64, entry:string) list:byte, error
+EncodeLinuxExecutable places a closed, runtime-free ELF object at a fixed
+address. It resolves references within that object and never modifies it.
+The entry symbol must identify a file-backed executable byte.
+### fn LinkLinuxHosted(request:LinuxLinkRequest) LinuxLinkResult, error
+LinkLinuxHosted links ordered native inputs into an ELF64 executable or shared image.
+### fn LinkLinuxExecutable(inputs:list:Object, machine:int64, entry:string) list:byte, error
+LinkLinuxExecutable resolves ordered relocatable inputs for a closed Linux
+executable. The input objects and all of their records remain unchanged.
+### fn EncodeAMD64(o:Object) list:byte, error
+EncodeAMD64 emits a little-endian ELF64 x86_64 ET_REL object.
+### fn ValidateAMD64(o:Object) error
+ValidateAMD64 checks records and layout without allocating encoded file bytes.
+### fn EncodeARM64(o:Object) list:byte, error
+EncodeARM64 emits a little-endian ELF64 AArch64 ET_REL object.
+### fn ValidateARM64(o:Object) error
+ValidateARM64 checks records and layout without allocating encoded file bytes.
+### fn EncodeAMD64Limit(o:Object, limit:int64) list:byte, error
+EncodeAMD64Limit bounds output allocation before emitting an x86_64 object.
+### fn EncodeARM64Limit(o:Object, limit:int64) list:byte, error
+EncodeARM64Limit bounds output allocation before emitting an AArch64 object.
+### fn BindsLocally(s:Symbol) bool
+BindsLocally reports binding policy for a defined symbol. Weak definitions
+may be replaced even with hidden visibility; default-visible globals may be
+interposed. Record validity remains the object's validator's responsibility.
+### fn ReferenceAddend(addend:int64, bias:int64, offset:int64) int64, error
+ReferenceAddend combines a signed source constant, PC bias and label offset
+without rejecting representable sums because an intermediate term overflows.
+### fn DecodeRelocatable(data:list:byte) Object, int64, error
+DecodeRelocatable reads an ELF64 AMD64 or ARM64 RELA object into the
+writer model, preserving section and symbol references.
+### fn StripRelocatableDebug(data:list:byte) list:byte, error
+StripRelocatableDebug rewrites an ELF64 RELA object without DWARF sections,
+their relocation tables, or symbols defined in those sections.
+### fn LinkScriptELF(inputs:list:Object, machine:int64, source:string, entry:string, omitLocals:bool) list:byte, string, error
+LinkScriptELF links closed ARM64 or AMD64 objects using the freestanding ELF
+script subset. An explicit entry overrides ENTRY; absent both, use _start.
+### fn LinkScriptELFFile(inputs:list:Object, machine:int64, path:string, entry:string, omitLocals:bool) list:byte, string, error
+LinkScriptELFFile reads the script and its INCLUDE directives from disk.
+### fn LinkKernelARM64(inputs:list:Object, source:string, entry:string) list:byte, string, error
+LinkKernelARM64 links an ARM64 kernel using its four KiB mapping granule.
+### fn EncodeTextExecutable(text:list:byte, machine:int64) list:byte, error
+EncodeTextExecutable wraps resolved text with a Linux entry point at its
+first instruction. The image has one read-execute load and a non-executable
+stack. Its caller resolves all symbols before passing the text.
 ### fn PutLE(data:list:byte, at:int64, width:int64, value:uint64)
 PutLE stores the low bytes of value in a validated output range.
 ### fn CheckedAdd(backend:string, a:int64, b:int64) int64, error
@@ -75,6 +120,37 @@ compressed COCO transport chunk. Pass the maximum reconstructed file size.
 ### fn CompressCode(data:list:byte, limit:int64) list:byte, error
 CompressCode explicitly creates a COCO transfer representation of ENCL 3.
 A loader that only supports CODE must receive ReconstructCode's result.
+### fn EncodeAMD64(o:Object) list:byte, error
+EncodeAMD64 serialises a generic x86_64 macOS MH_OBJECT. Relocation kinds
+use AMD64Reloc constants; all addends are in the section bytes.
+### fn EncodeAMD64Limit(o:Object, limit:int64) list:byte, error
+EncodeAMD64Limit additionally bounds file bytes before output allocation.
+### fn SectionAddressesAMD64(o:Object) list:uint64, error
+SectionAddressesAMD64 returns validated virtual section bases for AMD64 output.
+### fn DecodeAMD64(data:list:byte) Object, error
+DecodeAMD64 reads a generic x86_64 macOS relocatable Mach-O object.
+### fn DecodeAMD64WithAddresses(data:list:byte) Object, list:uint64, error
+DecodeAMD64WithAddresses also retains original bases for local relocations.
+### fn DecodeARM64(data:list:byte) Object, error
+DecodeARM64 reads a 64-bit macOS ARM64 relocatable object, retaining native
+section, symbol and relocation records for a linker. Unsupported symbol or
+load-command forms fail rather than silently losing their link semantics.
+### fn DecodeARM64WithAddresses(data:list:byte) Object, list:uint64, error
+DecodeARM64WithAddresses also returns the original section addresses in
+section order. They are needed to relocate local section-relative pointers
+after placing input sections at their final addresses.
+### fn DecodeARM64ForLink(data:list:byte, addresses:list:uint64, instructionRows:list:list:uint64) Object, error
+DecodeARM64ForLink retains ordered instruction relocations as packed words
+in the corresponding section row. All other rows use Section.relocations.
+### fn EncodeARM64(o:Object) list:byte, error
+EncodeARM64 serialises an MH_OBJECT using native ARM64/macOS load commands.
+### fn SectionAddresses(o:Object) list:uint64, error
+SectionAddresses returns the writer's virtual section bases without encoding
+file bytes. Consumers use these for local section-relative data relocations.
+It applies the same validation and layout as EncodeARM64, without mutation.
+### fn EncodeARM64Limit(o:Object, limit:int64) list:byte, error
+EncodeARM64Limit additionally bounds file bytes before allocating the output.
+Virtual zero-fill extents do not consume file bytes.
 ### fn DecodeMachODebugMap(image:MachOImage) MachODebugMap, error
 DecodeMachODebugMap interprets object-backed Darwin STABS maps. Raw symbol
 records, including legacy STABS outside N_OSO groups, remain in the image.
@@ -179,8 +255,43 @@ Size returns the section memory size, deriving initialised sizes from data.
 Apply resolves one relocation without changing bytes on failure. Target is
 the symbol address, place the field's final address, and addend is signed.
 Operations validate instruction families, field alignment and exact ranges.
+### fn ParseDirective(name:string) Directive, bool, error
+ParseDirective decodes supported $ld$ metadata without applying it. It
+returns false for ordinary symbols and an error for malformed or unsupported
+directives, so callers cannot mistake one for a normal export.
+### fn MatchesMacOS(directive:Directive, deployment:int64) bool
+MatchesMacOS compares the directive's condition with a packed macOS
+deployment version. Previous directives use an inclusive start and an
+exclusive end; the other supported conditions match exactly. This does not
+determine whether the action is supported or change a library or symbol.
+### fn Parse(text:string) list:Document, error
+Parse reads the structured subset of TAPI v4 text stubs used by Apple SDKs.
+It retains unknown fields for later policy decisions and rejects unsupported
+YAML syntax instead of silently interpreting it. No target filtering occurs.
+### fn BuildProvider(selected:TargetDocument, deployment:int64) Provider, error
+BuildProvider applies supported deployment directives to a selected stub.
+It retains re-export markers and previous-library redirects for the linker's
+provider lookup, but does not traverse libraries or enforce client policy.
+### fn BuildProviderDependencies(selected:TargetDocument, deployment:int64) Provider, error
+BuildProviderDependencies validates a provider and retains only metadata
+needed to traverse its re-exported and previous libraries.
+### fn SelectMacOSARM64(source:Document) TargetDocument, bool, error
+SelectMacOSARM64 selects one architecture from a TAPI v4 document and
+filters each target-scoped group. The exact ARM64 target takes precedence;
+Apple ld accepts ARM64e and then ARM64e.x1 when an exact target is absent.
+A false result means the document does not contain a compatible target.
+No symbol, version or linker-directive policy is applied here.
+### fn SelectMacOSAMD64(source:Document) TargetDocument, bool, error
+SelectMacOSAMD64 filters TAPI groups for the general macOS x86_64 target.
 ## Methods
 
+### Error(SymbolReferences) error
+Error returns an error encountered while indexing the supplied symbols.
+### Lookup(SymbolReferences, name:string) int64, bool
+Lookup returns the original index of a named symbol.
+### Section(SymbolReferences, section:int64, offset:int64, addend:int64, bias:int64) int64, int64, error
+Section resolves an offset within a section to a local section symbol and
+explicit signed addend. Sections must exist before resolving references.
 ### Next(UniversalMachOTable) UniversalMachOSlice, error
 Next returns the next slice, or nil with no error at the end of the table.
 ## Constants
@@ -208,6 +319,123 @@ Next returns the next slice, or nil with no error at the end of the table.
 ### const MaxBytes:int64
 ### const MaxELFImageRecords:int64
 MaxELFImageRecords bounds expanded program, section and payload records.
+### const SectionGroup:int64
+### const GroupMember:uint64
+### const MachineAMD64:int64
+### const MachineARM64:int64
+### const Progbits:int64
+### const Nobits:int64
+### const InitArray:int64
+### const AMD64Unwind:int64
+### const Write:uint64
+### const Alloc:uint64
+### const Exec:uint64
+### const Merge:uint64
+### const Strings:uint64
+### const TLS:uint64
+### const Local:int64
+### const Global:int64
+### const Weak:int64
+### const NoType:int64
+### const ObjectType:int64
+### const Function:int64
+### const SectionType:int64
+### const File:int64
+### const TLSType:int64
+### const GNUIndirectFunction:int64
+### const Undefined:int64
+### const Absolute:int64
+### const Common:int64
+### const MaxObjectBytes:int64
+### const AMD64Abs64:int64
+### const AMD64PC32:int64
+### const AMD64PLT32:int64
+### const AMD64GOTPCREL:int64
+### const AMD64Abs32:int64
+### const AMD64Abs32S:int64
+### const AMD64DTPOFF64:int64
+### const AMD64TPOFF64:int64
+### const AMD64TLSGD:int64
+### const AMD64TLSLD:int64
+### const AMD64DTPOFF32:int64
+### const AMD64GOTTPOFF:int64
+### const AMD64TPOFF32:int64
+### const AMD64PC64:int64
+### const AMD64GOTPC32TLSDesc:int64
+### const AMD64TLSDescCall:int64
+### const AMD64GOTPCRELX:int64
+### const AMD64REXGOTPCRELX:int64
+### const ARM64Abs64:int64
+### const ARM64Abs32:int64
+### const ARM64Abs16:int64
+### const ARM64Prel64:int64
+### const ARM64Prel32:int64
+### const ARM64Prel16:int64
+### const ARM64Literal19:int64
+### const ARM64ADRPrelLo21:int64
+### const ARM64ADRPrelPageHi21:int64
+### const ARM64AddAbsLo12:int64
+### const ARM64LDST8AbsLo12:int64
+### const ARM64TestBranch14:int64
+### const ARM64CondBranch19:int64
+### const ARM64Jump26:int64
+### const ARM64Call26:int64
+### const ARM64LDST16AbsLo12:int64
+### const ARM64LDST32AbsLo12:int64
+### const ARM64LDST64AbsLo12:int64
+### const ARM64LDST128AbsLo12:int64
+### const ARM64ADRGOTPage:int64
+### const ARM64LD64GOTLo12:int64
+### const ARM64LD64GOTPageLo15:int64
+### const ARM64TLSGDADRLo21:int64
+### const ARM64TLSGDADRPage:int64
+### const ARM64TLSGDAddLo12:int64
+### const ARM64TLSLDADRLo21:int64
+### const ARM64TLSLDADRPage:int64
+### const ARM64TLSLDAddLo12:int64
+### const ARM64TLSLDAddDTPRELHi12:int64
+### const ARM64TLSLDAddDTPRELLo12:int64
+### const ARM64TLSLDAddDTPRELLo12NC:int64
+### const ARM64TLSIEADRGOTTPRELPage:int64
+### const ARM64TLSIELD64GOTTPRELLo12:int64
+### const ARM64TLSLEAddTPRELHi12:int64
+### const ARM64TLSLEAddTPRELLo12Checked:int64
+### const ARM64TLSLEAddTPRELLo12:int64
+### const ARM64TLSDESCADRPage:int64
+### const ARM64TLSDESCLD64Lo12:int64
+### const ARM64TLSDESCAddLo12:int64
+### const ARM64TLSDESCCall:int64
+### const AMD64RelocUnsigned:int64
+### const AMD64RelocSigned:int64
+### const AMD64RelocBranch:int64
+### const AMD64RelocGOTLoad:int64
+### const AMD64RelocGOT:int64
+### const AMD64RelocSubtractor:int64
+### const AMD64RelocSigned1:int64
+### const AMD64RelocSigned2:int64
+### const AMD64RelocSigned4:int64
+### const AMD64RelocTLV:int64
+### const SymbolUndefined:int64
+### const SymbolAbsolute:int64
+### const SymbolIndirect:int64
+### const SymbolSection:int64
+### const SymbolWeakReference:int64
+### const SymbolWeakDefinition:int64
+### const SymbolNoDeadStrip:int64
+### const SymbolAlternateEntry:int64
+### const SubsectionsViaSymbols:int64
+### const MaxObjectBytes:int64
+### const RelocUnsigned:int64
+### const RelocSubtractor:int64
+### const RelocBranch26:int64
+### const RelocPage21:int64
+### const RelocPageOff12:int64
+### const RelocGOTPage21:int64
+### const RelocGOTPageOff12:int64
+### const RelocPointerToGOT:int64
+### const RelocTLVPPage21:int64
+### const RelocTLVPPageOff12:int64
+### const RelocAddend:int64
 ### const MaxMachODebugMapRecords:int64
 ### const MaxMachOSignatureRecords:int64
 MaxMachOSignatureRecords bounds decoded blobs and scatter-vector entries.
@@ -276,6 +504,7 @@ Ldst8, Ldst16, Ldst32, Ldst64 and Ldst128 resolve scaled memory page offsets.
 CondBranch19 resolves a B.cond, CBZ or CBNZ signed displacement.
 ### const Adr21:int64
 Adr21 resolves an ADR signed byte displacement.
+### const MaxStubBytes:int64
 ## Types
 
 ### COFFRelocation
@@ -366,6 +595,36 @@ ELFImageSymbolTable identifies its source section and linked string/index
 tables. Symbols retain file order; extendedIndexes includes unused zeros.
 ### ELFSeekReader
 ELFSeekReader permits reading selected file ranges without retaining the image.
+### LinuxLinkInput
+LinuxLinkInput is one ordered input to a hosted link. A group is searched
+repeatedly for archive members. AsNeeded applies to shared objects.
+### LinuxLinkRequest
+LinuxLinkRequest describes a hosted ELF executable or shared library. Interpreter
+is the target's runtime path. Its presence selects a PIE with entry
+at the named symbol, defaulting to _start.
+### LinuxLinkResult
+LinuxLinkResult returns the image and the inputs that entered the link.
+### Relocation
+Relocation is an ELF64 RELA record. Symbol indexes the original Object.symbols
+list from zero; the writer remaps it after stable local/global grouping.
+Signed addends are explicit, never inferred from section contents.
+### Section
+Section contains native flags and file bytes or a NOBITS virtual extent.
+Alignment is a power-of-two exponent. Entry size retains merge/string policy.
+Generated symbol/string/relocation tables are owned by the writer.
+### Symbol
+Symbol retains ELF binding, type, visibility, extent and section-relative
+value. Section ordinals start at one; Undefined/Absolute/Common are explicit.
+Common values represent alignment. Empty names are permitted for section symbols.
+### Object
+Object holds relocatable sections and symbols without compiler dependencies.
+OS ABI and ABI version retain target policy; machine selection is explicit
+in EncodeAMD64/EncodeARM64. e_flags is zero for both supported architectures.
+### SymbolReferences
+SymbolReferences indexes a producer's named symbols and synthesises local
+section symbols for temporary references. Named symbols must be unique; the
+caller owns byte layout. Do not modify the symbol list after construction
+except through Section, which appends symbols without changing old indexes.
 ### Label
 Label records the layout position and enclosing atom of a source label.
 ### Fixup
@@ -377,6 +636,25 @@ children follow their parent in file order; depth is zero at executable level.
 ### Image
 Image indexes a validated legacy or chunked ENCL executable without copying
 CODE or DATA. Build identity bytes remain opaque in the original file.
+### Section
+Section holds file bytes or a zero-fill extent. Alignment is a power-of-two
+exponent. Flags retain native section type/attributes, including TLS/debug.
+Size is required for zero-fill; other sections derive it from data.
+### Symbol
+Symbol uses a one-based section ordinal and a section-relative value for
+SymbolSection. Absolute/common values retain all 64 bits. Indirect aliases
+use target instead of value. Descriptor retains native n_desc flags.
+### Object
+Object describes a native relocatable Mach-O object. Section and symbol
+input order is retained, except for the required local/defined/undefined
+symbol-table grouping. The writer never modifies input records or byte lists.
+### Relocation
+Relocation retains an architecture-specific relocation field; use Reloc
+constants for ARM64 and AMD64Reloc constants for amd64. Offset is section-relative;
+length is log2(bytes). External targets index Object.symbols from zero before
+symbol-table grouping; local targets are one-based section ordinals (or zero
+for absolute). ADDEND instead uses target as a signed 24-bit byte addend.
+Section contents already contain any in-place data addends.
 ### MachODebugSymbol
 MachODebugSymbol joins a function's N_FUN pair or a data STABS record.
 Record indices refer to MachOImage.symbols. A missing native definition
@@ -472,3 +750,26 @@ Relocation names a section-relative field, symbol and signed addend.
 ### Object
 Object separates sections, symbols and relocation operations from encoding.
 Metadata is optional opaque chunks wrapped by object-level META.
+### Directive
+Directive is linker metadata embedded in a text-stub symbol list. Versions
+use the Mach-O packed major.minor.patch representation.
+### Field
+Field retains a text-stub field and its scalar or flow-list values.
+### Group
+Group is one target-scoped mapping within a text-stub section.
+### Section
+Section retains its name and ordered target-scoped mappings.
+### Document
+Document retains all fields, including linker directives, without applying
+architecture or deployment-target policy.
+### Export
+Export describes one symbol exposed by a target-selected text stub.
+### PreviousExport
+PreviousExport redirects a symbol to its former library for the selected
+deployment target. Versions are packed as in Mach-O dylib commands.
+### Provider
+Provider retains a target-selected stub's exported names and re-exported
+libraries. metadata retains target-scoped attributes for later policy.
+### TargetDocument
+TargetDocument contains the target-scoped portions of a text stub. Fields
+and groups remain in source order, including unprocessed linker directives.

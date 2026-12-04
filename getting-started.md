@@ -121,7 +121,7 @@ failed assertions. Directory runs discover test modules recursively. Use
 
 `mehc bench` uses the same discovery pattern for `benchXxx` functions taking
 `benchmark.Bench`. See [testing and benchmarking](tutorial/27.4.testing-and-benchmarking.md)
-and the [benchmark reference](reference/benchmark.md).
+and the [test and benchmark reference](reference/test.md).
 
 ## Compiler options
 

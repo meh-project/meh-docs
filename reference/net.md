@@ -27,11 +27,37 @@ may be a DNS name or an IP literal.
 ### fn DialTimeout(host:string, port:int64, timeout:int64) Conn, error
 dialTimeout connects with a read/write deadline in seconds; 0 leaves the OS
 defaults.
+### fn Resolve(host:string) list:string, error
+Resolve returns numeric IPv4/IPv6 candidates in resolver order. Numeric
+literals are accepted without touching the configured DNS servers.
+### fn ResolveAt(host:string, server:string, port:int64) list:string, error
+ResolveAt resolves host through one explicit numeric DNS server and port.
+It is useful for applications with a private resolver and for deterministic
+resolver tests; search-domain expansion is intentionally left to Resolve.
+### fn LookupIP(host:string) list:string, error
+LookupIP is the explicit spelling for callers that want to document that
+the result contains address literals rather than host names.
 ### fn DialUnix(path:string, timeout:int64) Conn, error
 DialUnix connects to a filesystem Unix-domain socket.
 ### fn ListenUnix(path:string, backlog:int64) Listener, error
 ListenUnix binds a filesystem Unix-domain socket. Closing the listener
 removes its filesystem path.
+### fn QueryEscape(text:string) string
+QueryEscape escapes text for safe placement in a URL query component.
+### fn QueryUnescape(text:string) string, error
+QueryUnescape decodes a percent- and plus-encoded query component.
+### fn PathEscape(text:string) string
+PathEscape escapes text for safe placement in a URL path segment.
+### fn PathUnescape(text:string) string, error
+PathUnescape decodes a percent-encoded URL path segment.
+### fn ParseQuery(text:string) QueryValues, error
+ParseQuery decodes a query string and preserves repeated keys.
+### fn Parse(text:string) URL, error
+Parse parses an RFC 3986 URI or URL reference.
+Raw ASCII controls, spaces and DEL are rejected; percent escapes must have
+two hex digits and remain intact in Path. Explicit ports must be in 1..65535.
+### fn Resolve(base:string, ref:string) string, error
+Resolve parses base and resolves ref against it, returning the resulting URI string.
 ## Methods
 
 ### Shutdown(Conn, how:int64) error
@@ -74,6 +100,34 @@ SetTimeout bounds an idle Accept call. It is useful for coroutine
 servers that need periodic scheduler time while waiting for clients.
 ### Open(Listener) bool
 Open provides a standard-library operation.
+### Get(QueryValues, key:string) string
+Get returns the first value for key, or an empty string.
+### All(QueryValues, key:string) list:string
+All returns every value for key in wire order.
+### Has(QueryValues, key:string) bool
+Has reports whether key was present, including an empty value.
+### Add(QueryValues, key:string, value:string)
+Add appends a new key/value pair.
+### Set(QueryValues, key:string, value:string)
+Set replaces all existing values for key with value.
+### Del(QueryValues, key:string)
+Del removes all values associated with key.
+### Encode(QueryValues) string
+Encode serialises all pairs into an application/x-www-form-urlencoded query string.
+### HostPort(URL) string
+HostPort formats host (bracketing bare IPv6 addresses) and any explicit port.
+### Authority(URL) string
+Authority formats the optional userinfo and host[:port] authority component.
+### String(URL) string
+String reconstructs the URI/URL string from its components.
+### Resolve(URL, ref:string) URL, error
+Resolve resolves a relative or absolute reference against self.
+## Constants
+
+### const ResolverQueryRetries:int64
+ResolverQueryRetries sets the number of DNS query retries before failure.
+### const ResolverQueryTimeout:int64
+ResolverQueryTimeout identifies a standard-library constant.
 ## Types
 
 ### Conn
@@ -88,3 +142,10 @@ CIDR is a masked IPv4 or IPv6 network. network is always canonicalised,
 so Contains can compare masked bytes without allocating a second address.
 ### Listener
 Listener is a TCP socket accepting incoming connections.
+### QueryPair
+QueryPair is one decoded query key and value.
+### QueryValues
+QueryValues preserves repeated decoded query values in wire order.
+### URL
+URL is the parsed form of an RFC 3986 URI or URL reference.
+Path remains escaped; Query contains decoded query values.
