@@ -32,6 +32,47 @@ parseTar reads every entry in a tar archive. GNU long names ('L') and long
 link names ('K'), and pax path/linkpath overrides, are folded into the
 entry that follows them; pax header entries themselves are consumed and
 skipped.
+### fn Extract(data:list:byte, dest:string) error
+Extract safely unpacks a plain ZIP archive into dest, creating dest if it
+does not yet exist. Entries that would escape dest, collide with duplicates,
+or overwrite existing files are rejected before any files are written.
+### fn ExtractFile(zipPath:string, dest:string) error
+ExtractFile reads a ZIP archive from zipPath and safely extracts it into dest.
+### fn Pack(entries:list:Entry) list:byte, error
+Pack builds a plain ZIP archive in memory from a slice of entries.
+### fn ArchiveDir(sourceDir:string, destZip:string) error
+ArchiveDir walks sourceDir and writes all regular files and directories into
+a plain ZIP archive at destZip using relative forward-slash paths.
+### fn Parse(data:list:byte) list:Entry, error
+Parse reads every entry in a plain ZIP archive using the default
+uncompressed output limit (256 MiB).
+### fn ParseLimit(data:list:byte, maxUncompressed:int64) list:Entry, error
+ParseLimit reads every entry in a plain ZIP archive while bounding total
+uncompressed bytes to maxUncompressed.
+### fn ReadFile(path:string) list:Entry, error
+ReadFile reads a plain ZIP archive from path and parses its entries.
+## Methods
+
+### SetComment(ZipWriter, comment:string) error
+SetComment sets the archive-level ZIP comment (at most 65535 bytes).
+### AddFile(ZipWriter, name:string, data:list:byte) error
+AddFile adds a regular file using Deflate (falling back to Store when
+Deflate does not reduce size).
+### AddStored(ZipWriter, name:string, data:list:byte) error
+AddStored adds a regular file without compression (MethodStore).
+### AddDir(ZipWriter, name:string) error
+AddDir adds a directory entry, appending a trailing '/' if absent.
+### AddEntry(ZipWriter, entry:Entry) error
+AddEntry adds a configured Entry to the archive.
+### Bytes(ZipWriter) list:byte, error
+Bytes finalises the Central Directory and End of Central Directory record
+and returns the complete ZIP archive bytes.
+### WriteFile(ZipWriter, path:string) error
+WriteFile finalises the archive and writes it to path.
+### IsDir(Entry) bool
+IsDir reports whether this entry represents a directory.
+### IsFile(Entry) bool
+IsFile reports whether this entry represents a regular file.
 ## Constants
 
 ### const MaxArchiveBytes:int64
@@ -41,6 +82,8 @@ deliberately unsupported: their members are not self-contained byte streams.
 ### const FormatGNU:int64
 ### const FormatDarwin:int64
 ### const FormatCOFF:int64
+### const MethodStore:int64
+### const MethodDeflate:int64
 ## Types
 
 ### Member
@@ -51,3 +94,7 @@ Symbol associates an exported name with its zero-based regular member.
 ### TarWriter
 ### Entry
 Entry is one member of an archive.
+### ZipWriter
+ZipWriter builds a plain ZIP archive in memory.
+### Entry
+Entry is one member of a ZIP archive.

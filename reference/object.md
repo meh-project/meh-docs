@@ -324,8 +324,11 @@ MaxELFImageRecords bounds expanded program, section and payload records.
 ### const MachineAMD64:int64
 ### const MachineARM64:int64
 ### const Progbits:int64
+### const Note:int64
 ### const Nobits:int64
 ### const InitArray:int64
+### const FiniArray:int64
+### const PreinitArray:int64
 ### const AMD64Unwind:int64
 ### const Write:uint64
 ### const Alloc:uint64

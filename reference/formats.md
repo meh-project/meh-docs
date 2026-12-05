@@ -2,6 +2,30 @@
 
 ## Functions
 
+### fn DefaultOptions() Options
+DefaultOptions returns standard RFC 4180 comma-separated options without
+headers.
+### fn ParseWith(text:string, opts:Options) Table, error
+ParseWith parses text according to opts and returns a Table.
+### fn Parse(text:string) list:list:string, error
+Parse parses a comma-separated document without headers.
+### fn ParseDelimited(text:string, delimiter:string) list:list:string, error
+ParseDelimited parses a document without headers using a custom delimiter.
+### fn ParseHeaders(text:string) Table, error
+ParseHeaders parses a comma-separated document whose first row contains
+column headers.
+### fn ParseHeadersWith(text:string, delimiter:string) Table, error
+ParseHeadersWith parses a document with headers using a custom delimiter.
+### fn Load(path:string, opts:Options) Table, error
+Load reads and parses a CSV file from path using opts.
+### fn Marshal(rows:list:list:string) string, error
+Marshal serialises rows as comma-separated RFC 4180 CSV without headers.
+### fn MarshalDelimited(rows:list:list:string, delimiter:string) string, error
+MarshalDelimited serialises rows without headers using a custom delimiter.
+### fn MarshalTable(table:Table) string, error
+MarshalTable serialises a Table, including its Headers row when present.
+### fn Save(path:string, table:Table) error
+Save writes table to path.
 ### fn CompressResource(role:string, content:list:byte) list:byte, error
 CompressResource returns CMPR content carrying the exact original resource
 encoding. The caller decides whether the resource schema allows wrapping it.
@@ -154,6 +178,29 @@ CheckLinks reports unresolved relative links using the supplied known paths.
 Fragment links and web URLs are intentionally left to CheckAnchors or callers.
 ## Methods
 
+### RowCount(Table) int64
+RowCount returns the number of data rows (excluding the header row).
+### ColCount(Table) int64
+ColCount returns the column count of the header row when present, or the
+first data row otherwise.
+### ColumnIndex(Table, name:string) int64
+ColumnIndex returns the zero-based index of header name, or -1 if absent.
+### Get(Table, row:int64, col:int64) string, bool
+Get returns the field at (row, col), or ("", false) when out of bounds.
+### GetByHeader(Table, row:int64, header:string) string, bool
+GetByHeader returns the field in data row matching header name, or
+("", false) when the header or row is absent.
+### RowMap(Table, row:int64) map:string:string, error
+RowMap returns a single data row keyed by header name.
+### Records(Table) list:map:string:string, error
+Records returns all data rows as maps keyed by header name.
+### AddRow(Table, fields:list:string)
+AddRow appends a data row to the table.
+### Marshal(Table) string, error
+Marshal serialises the table using its configured Delimiter, Headers and
+UseCRLF settings.
+### Save(Table, path:string) error
+Save writes the marshalled table to path.
 ### Find(Bundle, name:string) Entry
 Find returns the entry named name in this bundle's immediate scope.
 ### Control(Bundle, role:string) iff.Chunk
@@ -330,6 +377,10 @@ Save writes the document with normal user-file permissions.
 ### const Invalid:int64
 ## Types
 
+### Options
+Options configures CSV parsing and formatting.
+### Table
+Table holds a parsed or constructed CSV document, with optional headers.
 ### Entry
 Entry describes an ordinary resource or an independently stored object.
 ### Bundle
