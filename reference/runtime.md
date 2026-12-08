@@ -101,15 +101,23 @@ versions so the loader can reject an incompatible runtime.
 ## Constants
 
 ### const AllocHeaderSize:uint64
-### const AllocChunkSize:uint64
+### const AllocSlabSize:uint64
+### const AllocSlabHeaderSize:uint64
 ### const AllocLargeLimit:uint64
 ### const DirectFlag:uint64
 ### const AllocWorkerCacheClasses:int64
 ### const AllocWorkerCacheMax:int64
 ### const AllocWorkerCacheFlush:int64
 ### const AllocWorkerCacheRefill:int64
-### const AllocWorkerSlabSize:uint64
 ### const AllocWorkerPoolCacheOffset:int64
+### const SlabOffSizeClass:int64
+### const SlabOffLiveCount:int64
+### const SlabOffCapacity:int64
+### const SlabOffCursor:int64
+### const SlabOffFreeHead:int64
+### const SlabOffPrev:int64
+### const SlabOffNext:int64
+### const SlabOffState:int64
 ### const ChanSendHeadOffset:int64
 Channel policy, ported from meh_runtime.cpp. Meh owns the channel state and
 all sender and receiver waiter lists. Select waiters share those queues with
