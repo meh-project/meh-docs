@@ -2,6 +2,10 @@
 
 ## Functions
 
+### fn NewParsedNode(kind:int64) Node
+NewParsedNode constructs a Node whose optional child lists share empty
+sentinels until populated via AddExtra/AddMore/AddTail/AddTparam/AddComment
+or assigned a fresh slice.
 ### fn DumpAst(source:string) string, error
 DumpAst parses Meh source with the syntax module's own lexer and parser and
 returns the canonical AST dump that `mehc dump-ast` prints. The two are
@@ -34,6 +38,13 @@ quoted string literal text, returning the raw contents.
 StrHasPrefix reports whether the string s starts with the prefix p.
 ### fn DeclaredNames(items:list:Node) list:string
 DeclaredNames returns the top-level names a parsed file declares.
+## Methods
+
+### AddExtra(Node, child:Node)
+### AddMore(Node, child:Node)
+### AddTail(Node, child:Node)
+### AddTparam(Node, child:Node)
+### AddComment(Node, text:string)
 ## Types
 
 ### Tok

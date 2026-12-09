@@ -9,6 +9,9 @@ EncodeCOFFSymbolTable writes standard COFF symbol records and their string table
 ### fn EncodeCOFF(input:COFFObject) list:byte, error
 EncodeCOFF writes a deterministic AMD64 relocatable object.
 ### fn COFFRelocationWidth(kind:int64) int64
+### fn NewEmitter(version:int64, addressSize:int64, bigEndian:bool) Emitter, error
+NewEmitter creates a DWARF v4 or v5 section emitter with the given target
+address size (4 or 8) and byte order.
 ### fn DecodeInfo(sections:Sections) Info, error
 DecodeInfo reads DWARF 2–5 information units, abbreviations and typed
 attributes, resolving strings, indexed addresses and DIE references.
@@ -285,6 +288,59 @@ No symbol, version or linker-directive policy is applied here.
 SelectMacOSAMD64 filters TAPI groups for the general macOS x86_64 target.
 ## Methods
 
+### SetWide(Emitter, wide:bool)
+SetWide selects 64-bit DWARF (offsetSize = 8) when true, or 32-bit DWARF
+(offsetSize = 4) when false.
+### AddString(Emitter, text:string) uint64
+### AddLineString(Emitter, text:string) uint64
+### BeginUnit(Emitter, unitType:int64) UnitBuilder, error
+BeginUnit starts a new compilation (or other) unit in .debug_info and
+returns a UnitBuilder for emitting its DIE tree.
+### AddLineTable(Emitter, lt:LineTableBuilder) uint64, error
+AddLineTable encodes a DWARF v4 or v5 line-number program into
+.debug_line and returns its section-relative offset for DW_AT_stmt_list.
+### AddAddressRangeSet(Emitter, unitOffset:uint64, ranges:list:AddressRange) error
+AddAddressRangeSet encodes one .debug_aranges contribution for unitOffset.
+### Build(Emitter) Sections, error
+Build returns the assembled Sections payload ready for object emission
+or round-trip decoding via DecodeInfo.
+### Offset(UnitBuilder) uint64
+### BeginDIE(UnitBuilder, tag:uint64, hasChildren:bool)
+### AttrAddr(UnitBuilder, name:uint64, addr:uint64)
+### AttrData1(UnitBuilder, name:uint64, value:uint64)
+### AttrData2(UnitBuilder, name:uint64, value:uint64)
+### AttrData4(UnitBuilder, name:uint64, value:uint64)
+### AttrData8(UnitBuilder, name:uint64, value:uint64)
+### AttrUData(UnitBuilder, name:uint64, value:uint64)
+### AttrSData(UnitBuilder, name:uint64, value:int64)
+### AttrString(UnitBuilder, name:uint64, text:string)
+### AttrStrp(UnitBuilder, name:uint64, text:string)
+### AttrLineStrp(UnitBuilder, name:uint64, text:string)
+### AttrSecOffset(UnitBuilder, name:uint64, offset:uint64)
+### AttrFlag(UnitBuilder, name:uint64, value:bool)
+### AttrFlagPresent(UnitBuilder, name:uint64)
+### AttrRef4(UnitBuilder, name:uint64, unitRelativeOffset:uint64)
+### AttrRefUData(UnitBuilder, name:uint64, unitRelativeOffset:uint64)
+### AttrExprloc(UnitBuilder, name:uint64, expr:list:byte)
+### AttrBlock(UnitBuilder, name:uint64, data:list:byte)
+### AttrImplicitConst(UnitBuilder, name:uint64, value:int64)
+### EndDIE(UnitBuilder) uint64
+EndDIE flushes the open DIE into the unit body and returns its
+unit-relative byte offset (suitable for DW_FORM_ref4 / DW_FORM_ref_udata).
+### EndChildren(UnitBuilder)
+### Finish(UnitBuilder) error
+Finish writes the unit's abbreviation table to .debug_abbrev and the
+complete unit header + DIE tree to .debug_info.
+### AddDirectory(LineTableBuilder, path:string) uint64
+AddDirectory appends a directory path and returns its 0-based index
+(v5) or 1-based index (v4 callers should use the returned index with
+AddFile; v4 emitter maps 0-based index i to DWARF v4 directory i+1
+when a compilation directory is not omitted).
+### AddFile(LineTableBuilder, path:string, directoryIndex:uint64, timestamp:uint64, size:uint64) uint64
+AddFile appends a source file entry and returns its 0-based index.
+### AddFileMD5(LineTableBuilder, path:string, directoryIndex:uint64, md5:list:byte) uint64
+AddFileMD5 appends a source file entry with a 16-byte MD5 digest (v5).
+### AddRow(LineTableBuilder, row:LineRow)
 ### Error(SymbolReferences) error
 Error returns an error encountered while indexing the supplied symbols.
 ### Lookup(SymbolReferences, name:string) int64, bool
@@ -315,6 +371,123 @@ Next returns the next slice, or nil with no error at the end of the table.
 ### const COFFSectionIndex:int64
 ### const COFFSecRel:int64
 ### const COFFMaxBytes:int64
+### const TagArrayType:uint64
+Standard DWARF v4/v5 tags (DW_TAG_*).
+### const TagClassType:uint64
+### const TagEntryPoint:uint64
+### const TagEnumerationType:uint64
+### const TagFormalParameter:uint64
+### const TagLabel:uint64
+### const TagLexicalBlock:uint64
+### const TagMember:uint64
+### const TagPointerType:uint64
+### const TagReferenceType:uint64
+### const TagCompileUnit:uint64
+### const TagStringType:uint64
+### const TagStructureType:uint64
+### const TagSubroutineType:uint64
+### const TagTypedef:uint64
+### const TagUnionType:uint64
+### const TagUnspecifiedParameters:uint64
+### const TagInlinedSubroutine:uint64
+### const TagModule:uint64
+### const TagSubrangeType:uint64
+### const TagBaseType:uint64
+### const TagConstType:uint64
+### const TagEnumerator:uint64
+### const TagSubprogram:uint64
+### const TagVariable:uint64
+### const TagNamespace:uint64
+### const TagPartialUnit:uint64
+### const TagTypeUnit:uint64
+### const AttrLocation:uint64
+Standard DWARF v4/v5 attributes (DW_AT_*).
+### const AttrName:uint64
+### const AttrByteSize:uint64
+### const AttrStmtList:uint64
+### const AttrLowPC:uint64
+### const AttrHighPC:uint64
+### const AttrLanguage:uint64
+### const AttrCompDir:uint64
+### const AttrConstValue:uint64
+### const AttrProducer:uint64
+### const AttrPrototyped:uint64
+### const AttrUpperBound:uint64
+### const AttrCount:uint64
+### const AttrDataMemberLocation:uint64
+### const AttrDeclColumn:uint64
+### const AttrDeclFile:uint64
+### const AttrDeclLine:uint64
+### const AttrDeclaration:uint64
+### const AttrEncoding:uint64
+### const AttrExternal:uint64
+### const AttrFrameBase:uint64
+### const AttrType:uint64
+### const AttrRanges:uint64
+### const AttrLinkageName:uint64
+### const AttrAddrBase:uint64
+### const AttrRnglistsBase:uint64
+### const AttrStrOffsetsBase:uint64
+### const AttrLoclistsBase:uint64
+### const FormAddr:uint64
+Standard DWARF v4/v5 attribute forms (DW_FORM_*).
+### const FormBlock2:uint64
+### const FormBlock4:uint64
+### const FormData2:uint64
+### const FormData4:uint64
+### const FormData8:uint64
+### const FormString:uint64
+### const FormBlock:uint64
+### const FormBlock1:uint64
+### const FormData1:uint64
+### const FormFlag:uint64
+### const FormSData:uint64
+### const FormStrp:uint64
+### const FormUData:uint64
+### const FormRefAddr:uint64
+### const FormRef1:uint64
+### const FormRef2:uint64
+### const FormRef4:uint64
+### const FormRef8:uint64
+### const FormRefUData:uint64
+### const FormIndirect:uint64
+### const FormSecOffset:uint64
+### const FormExprloc:uint64
+### const FormFlagPresent:uint64
+### const FormData16:uint64
+### const FormLineStrp:uint64
+### const FormRefSig8:uint64
+### const FormImplicitConst:uint64
+### const UnitCompile:int64
+DWARF v5 unit header types (DW_UT_*).
+### const UnitType:int64
+### const UnitPartial:int64
+### const UnitSkeleton:int64
+### const UnitSplitCompile:int64
+### const UnitSplitType:int64
+### const LNCTPath:uint64
+DWARF v5 line-header content types (DW_LNCT_*).
+### const LNCTDirectoryIndex:uint64
+### const LNCTTimestamp:uint64
+### const LNCTSize:uint64
+### const LNCTMD5:uint64
+### const LNSCopy:int64
+Standard DWARF line-number opcodes (DW_LNS_* and DW_LNE_*).
+### const LNSAdvancePC:int64
+### const LNSAdvanceLine:int64
+### const LNSSetFile:int64
+### const LNSSetColumn:int64
+### const LNSNegateStmt:int64
+### const LNSSetBasicBlock:int64
+### const LNSConstAddPC:int64
+### const LNSFixedAdvancePC:int64
+### const LNSSetPrologueEnd:int64
+### const LNSSetEpilogueBegin:int64
+### const LNSSetISA:int64
+### const LNEEndSequence:int64
+### const LNESetAddress:int64
+### const LNEDefineFile:int64
+### const LNESetDiscriminator:int64
 ### const MaxRecords:int64
 ### const MaxBytes:int64
 ### const MaxELFImageRecords:int64
@@ -525,6 +698,15 @@ AppleTable preserves a version 1 Apple name/type/namespace/ObjC index.
 ### AddressRangeSet
 AddressRangeSet is one .debug_aranges contribution. Its unit offset identifies
 a unit header, not its root DIE. Padding retains the original byte spelling.
+### Emitter
+Emitter builds uncompressed DWARF v4 or v5 sections (.debug_info,
+.debug_abbrev, .debug_str, .debug_line_str, .debug_line, .debug_aranges)
+in target byte order.
+### UnitBuilder
+UnitBuilder builds one DWARF v4 or v5 compilation unit, automatically
+deduplicating its abbreviation table entries.
+### LineTableBuilder
+LineTableBuilder constructs one DWARF v4 or v5 .debug_line program.
 ### LineFormat
 ### LineContent
 ### LineFile
@@ -564,6 +746,8 @@ in NameIndex.entries, avoiding cycles in the public ownership graph.
 ### NameIndex
 NameIndex is one DWARF 5 .debug_names contribution. All stored offsets except
 IndexedName.entryOffset are section-relative. That offset is pool-relative.
+### StringTable
+StringTable deduplicates NUL-terminated strings for .debug_str and .debug_line_str.
 ### ELFImageProgram
 ELFImageProgram retains a native program header, including physical and
 virtual addresses. File extents remain unsigned even for unused records.

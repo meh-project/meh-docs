@@ -208,6 +208,14 @@ PackELFInstructions encodes non-symbolic runs in ELF code.
 ### fn PackInstructions(items:list:Item, features:int64) list:Item, error
 PackInstructions encodes consecutive instructions without symbolic
 operands, retaining section operations and relocation sites in order.
+### fn PackFunctionInstructions(items:list:Item, features:int64, expandableCalls:map:string:bool, packSymbolic:bool) list:Item, error
+PackFunctionInstructions resolves intra-function PC-relative branches whose
+targets are defined in the same function without any intervening expandable
+direct BL (named in expandableCalls), drops unreferenced private
+Lmeh<digits> labels, and packs consecutive resolved/non-symbolic
+instructions into contiguous encoded runs. When packSymbolic is true,
+non-expandable symbolic instructions are also encoded inline with compact
+EncodedReloc entries so the 160-byte arm64.Instruction objects are freed.
 ### fn Encode(p:Program) list:byte, error
 Encode generates a native object directly from structured output.
 ### fn AssembleAMD64(path:string, text:string, apple:bool, minOS:int64) list:byte, error
@@ -530,6 +538,15 @@ Opcode values describe supported architectural instructions, not aliases.
 ### const LDRSB:int64
 ### const LDRSH:int64
 ### const LDRSW:int64
+### const LDUR:int64
+### const STUR:int64
+### const LDURB:int64
+### const STURB:int64
+### const LDURH:int64
+### const STURH:int64
+### const LDURSB:int64
+### const LDURSH:int64
+### const LDURSW:int64
 ### const UnsignedOffset:int64
 ### const UnscaledOffset:int64
 ### const PreIndex:int64
@@ -773,6 +790,9 @@ Sections form independent layout units; interposable symbols keep relocations.
 Expression names a target plus a signed byte addend, optionally subtracting
 a second symbol. Flavour selects direct, GOT or TLVP references independently
 of instruction spelling. Instruction expressions cannot contain subtraction.
+### EncodedReloc
+EncodedReloc records one symbolic instruction fixup inside a packed
+itemEncodedInstructions byte block.
 ### Item
 Item is one structured output operation. Instructions carry validated ARM64
 operands; address data carries a symbolic expression. Labels/alignment/reserve
