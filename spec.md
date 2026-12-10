@@ -514,7 +514,7 @@ x = int("42")              // x = 42
 
 ### Built-in functions
 
-Language intrinsics require no imports; runtime time and formatting APIs are in the [runtime reference](reference/runtime.md).
+Language intrinsics require no imports; higher-level time and formatting APIs are in the [time](reference/time.md) and [text](reference/text.md) references.
 
 - `print(...)` / `println(...)` — print with `{}` formatting for `string`, `error`, `int`, `uint`, `float`, `bool`, lists (`[value1, value2]`, strings quoted/escaped) and maps (`{key: value}`, sorted by rendered key). Literal `%` is escaped automatically; a single non-literal scalar prints directly (`println(value)`), and placeholder and value counts must match.
 - `error("message")` — construct an `error` value.

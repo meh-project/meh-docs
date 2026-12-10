@@ -45,6 +45,7 @@ above DEFLATE's 65535-byte limit and aligning each block's length fields.
 ### fn HuffmanBuildLong(table:list:byte, symbols:list:byte, counts:list:int64) list:byte
 Extend the primary table only when long codes exist. Each root prefix gets
 a subtable sized for its longest suffix, plus one packed offset/width word.
+### fn HuffmanBuildLongWithScratch(table:list:byte, symbols:list:byte, counts:list:int64, widthItems:uint64) list:byte
 ### fn HuffmanDecodeLong(items:uint64, braddr:uint64) int64
 A zero low nibble marks a subtable rather than a decoded symbol. Refill one
 byte at a time and test after each byte, so no whole trailer byte is consumed
@@ -66,10 +67,11 @@ The caller validates distance, output limits and capacity before copying.
 ### fn InflateCodes(br:BitReader, lit:Huffman, dist:Huffman, out:list:byte, lbase:list:int64, lextra:list:int64, dbase:list:int64, dextra:list:int64, limit:int64) error
 InflateCodes runs the literal/length-distance loop for a Huffman-coded
 block until the blockEnd-of-block symbol.
+### fn InflateCodesWithScratch(br:BitReader, lit:Huffman, dist:Huffman, out:list:byte, lbase:list:int64, lextra:list:int64, dbase:list:int64, dextra:list:int64, limit:int64, litFastBuf:list:byte, distFastBuf:list:byte) error
 ### fn InflateDynamic(br:BitReader, out:list:byte, limit:int64) error
 InflateDynamic reads the code-length trees and the literal/length and
 distance code lengths, then runs the block.
-### fn InflateDynamicWithTables(br:BitReader, out:list:byte, lbase:list:int64, lextra:list:int64, dbase:list:int64, dextra:list:int64, limit:int64) error
+### fn InflateDynamicWithWorkspace(br:BitReader, out:list:byte, lbase:list:int64, lextra:list:int64, dbase:list:int64, dextra:list:int64, limit:int64, ws:InflateWorkspace) error
 ### fn ByteValues() list:byte
 ### fn LengthBase() list:int64
 Length bases and extra bits for length codes 257-285 (RFC 1951 3.2.5).
@@ -81,6 +83,7 @@ Fixed Huffman code lengths: literals/lengths per RFC 1951 3.2.6.
 ### fn FixedDistLengths() list:int64
 ### fn ReadDynamicTrees(br:BitReader) Huffman, Huffman, error
 ReadDynamicTrees reads and validates a dynamic DEFLATE block's Huffman trees.
+### fn ReadDynamicTreesInto(br:BitReader, ws:InflateWorkspace) error
 ### fn ReverseN(code:int64, n:int64) int64
 ReverseN reverses the low n bits of code. DEFLATE emits Huffman codes most
 significant bit first but packs each stream bit least significant bit first,
@@ -108,8 +111,16 @@ Inflate decodes one complete raw RFC 1951 stream with the standard output
 limit. Trailing bytes and malformed streams are reported as errors.
 ### fn InflateLimit(data:list:byte, limit:int64) list:byte, error
 InflateLimit decodes one complete raw stream and bounds output allocation.
+### fn InflateInto(data:list:byte, dst:list:byte) list:byte, error
+InflateInto decodes one complete raw RFC 1951 stream, reusing dst's backing
+buffer when non-nil and returning the resulting slice.
+### fn InflateLimitInto(data:list:byte, dst:list:byte, limit:int64) list:byte, error
+InflateLimitInto decodes one complete raw stream into dst and bounds output.
 ### fn InflateWindowLimit(data:list:byte, limit:int64, window:int64) list:byte, error
 InflateWindowLimit also bounds how far a match can refer into prior output.
+### fn InflateWindowLimitInto(data:list:byte, dst:list:byte, limit:int64, window:int64) list:byte, error
+InflateWindowLimitInto decodes one complete raw stream into dst (reusing its
+capacity when non-nil) while bounding both output length and match window.
 ### fn InflateAt(data:list:byte, start:int64, out:list:byte, limit:int64, fixedLit:Huffman, fixedDist:Huffman) int64, error
 InflateAt decodes one raw RFC 1951 stream starting at data[start:], appending
 decoded bytes to out up to limit, and returns the byte offset immediately
@@ -157,14 +168,23 @@ NewWriter creates a streaming gzip writer targeting destination.
 Deflate encodes data as an RFC 1950 zlib stream using raw DEFLATE.
 ### fn Inflate(data:list:byte) list:byte, error
 Inflate decodes one complete RFC 1950 zlib stream.
+### fn InflateInto(data:list:byte, dst:list:byte) list:byte, error
+InflateInto decodes one complete RFC 1950 zlib stream, reusing dst's backing
+buffer when non-nil and returning the resulting slice.
 ### fn InflateLimit(data:list:byte, limit:int64) list:byte, error
 InflateLimit decodes a zlib stream and bounds decompressed output.
+### fn InflateLimitInto(data:list:byte, dst:list:byte, limit:int64) list:byte, error
+InflateLimitInto decodes a zlib stream into dst (reusing its capacity when
+non-nil) and bounds decompressed output.
 ## Methods
 
 ### Bits(BitReader, n:int64) int64
 Bits provides a standard-library operation.
 ### Error(BitReader) error
 Error provides a standard-library operation.
+### InflateInto(Inflater, data:list:byte, dst:list:byte) list:byte, error
+### InflateLimitInto(Inflater, data:list:byte, dst:list:byte, limit:int64) list:byte, error
+### InflateWindowLimitInto(Inflater, data:list:byte, dst:list:byte, limit:int64, window:int64) list:byte, error
 ### Bits(BitInput, n:int64) int64
 Bits supplies the next decoded bits.
 ### Error(BitInput) error
@@ -183,6 +203,8 @@ Build constructs a canonical decoder from one code length per symbol.
 ### Decode(HuffmanCodec, br:BitInput) int64
 Decode consumes one code and returns its symbol, or -1 on malformed or
 truncated input. The caller owns format-specific symbol validation.
+### InflateInto(Inflater, data:list:byte, dst:list:byte) list:byte, error
+### InflateLimitInto(Inflater, data:list:byte, dst:list:byte, limit:int64) list:byte, error
 ## Constants
 
 ### const LSB:int64
@@ -205,7 +227,11 @@ symbol, returning -1 and setting err on failure or when the bit reader has
 already recorded an error.
 ### InflateState
 InflateState is the persistent state for incremental raw DEFLATE decoding.
+### InflateWorkspace
 ### BitWriter
+### Inflater
+Inflater holds reusable Huffman lookup tables and scratch buffers so callers
+can decompress repeated raw DEFLATE streams without per-call table allocations.
 ### DeflateScratch
 DeflateScratch owns the reusable token and frequency buffers for one
 compressor. Keeping these lists alive across blocks avoids repeatedly
@@ -225,3 +251,6 @@ first bit occupies the low end, and for MSB the bits are returned normally.
 ### HuffmanCodec
 HuffmanCodec is a canonical code decoder. It deliberately does not assign
 meaning to any symbol, including EOS; those rules belong to the format.
+### Inflater
+Inflater holds reusable DEFLATE decode tables and scratch buffers so callers
+can decompress repeated zlib streams without per-call table allocations.

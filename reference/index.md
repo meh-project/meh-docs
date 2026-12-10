@@ -33,7 +33,6 @@ Generated from the doc comments in `stdlib/` by `docs.Generate`. Do not edit by 
 - [platform](platform.md)
 - [process](process.md)
 - [regex](regex.md)
-- [runtime](runtime.md)
 - [shell](shell.md)
 - [slog](slog.md)
 - [socket](socket.md)

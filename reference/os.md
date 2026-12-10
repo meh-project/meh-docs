@@ -66,6 +66,9 @@ Envfloat returns the float value of the environment variable key, or alt
 when it is unset or unparseable.
 ### fn Open(path:string, mode:string) File, error
 Open opens path for reading and returns a File.
+### fn ReadEmbedded(path:string) list:byte, error
+ReadEmbedded returns the decoded bytes of an embedded file, decoding
+gzip-compressed entries through compress/gzip.
 ### fn OpenFile(path:string, mode:string, perm:int64) File, error
 OpenFile opens path with the given mode and permission bits, returning a
 File.
