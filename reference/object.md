@@ -58,15 +58,35 @@ addresses, filling gaps with zeroes and omitting trailing zero-fill.
 ELFDefinitionVersions returns GNU version names for defined dynamic symbols.
 The separate hidden map distinguishes explicit-only names from default
 versions that also satisfy an unversioned reference.
+### fn DiscoverHostedELFEnv(machine:int64, osABI:int64, sysroot:string, isStatic:bool, isPIE:bool) LinuxEnv
+DiscoverHostedELFEnv locates the interpreter, library search directories,
+and CRT objects for a Linux (osABI 0) or FreeBSD (osABI 9) sysroot.
+### fn DiscoverLinuxEnv(machine:int64, sysroot:string, isStatic:bool, isPIE:bool) LinuxEnv
+DiscoverLinuxEnv locates the Linux dynamic linker, search directories, and
+CRT objects for the given machine and sysroot (empty defaults to "/").
+### fn ResolveLinuxLibrary(name:string, searchDirs:list:string, env:LinuxEnv, isStatic:bool) string, error
+ResolveLinuxLibrary resolves a -l<name> library (or -l:<filename>) against
+user searchDirs followed by env.searchDirs. Shared objects are preferred
+over static archives unless isStatic is true.
+### fn LoadLinuxInput(path:string, searchDirs:list:string, env:LinuxEnv, isStatic:bool, asNeeded:bool, wholeArchive:bool) LinuxLinkInput, error
+LoadLinuxInput loads an ELF object, archive, shared object, or GNU ld
+library script from disk into a LinuxLinkInput tree.
 ### fn EncodeLinuxExecutable(input:Object, machine:int64, entry:string) list:byte, error
 EncodeLinuxExecutable places a closed, runtime-free ELF object at a fixed
 address. It resolves references within that object and never modifies it.
 The entry symbol must identify a file-backed executable byte.
 ### fn LinkLinuxHosted(request:LinuxLinkRequest) LinuxLinkResult, error
 LinkLinuxHosted links ordered native inputs into an ELF64 executable or shared image.
+### fn ParseLibraryScript(path:string, text:string, expectedFormat:string) list:LibraryScriptOperand, error
+ParseLibraryScript parses a GNU ld ASCII library script (OUTPUT_FORMAT,
+GROUP, INPUT, AS_NEEDED). When expectedFormat is non-empty, OUTPUT_FORMAT
+must match it.
 ### fn LinkLinuxExecutable(inputs:list:Object, machine:int64, entry:string) list:byte, error
 LinkLinuxExecutable resolves ordered relocatable inputs for a closed Linux
 executable. The input objects and all of their records remain unchanged.
+### fn LinkRelocatable(machine:int64, inputs:list:LinuxLinkInput) list:byte, error
+LinkRelocatable performs a partial link (-r), combining relocatable ELF64
+objects and archives into a single relocatable (ET_REL) object.
 ### fn EncodeAMD64(o:Object) list:byte, error
 EncodeAMD64 emits a little-endian ELF64 x86_64 ET_REL object.
 ### fn ValidateAMD64(o:Object) error
@@ -782,6 +802,9 @@ ELFImageSymbolTable identifies its source section and linked string/index
 tables. Symbols retain file order; extendedIndexes includes unused zeros.
 ### ELFSeekReader
 ELFSeekReader permits reading selected file ranges without retaining the image.
+### LinuxEnv
+LinuxEnv describes discovered target directories, dynamic linker path, and
+CRT objects for a hosted Linux or FreeBSD ELF link.
 ### LinuxLinkInput
 LinuxLinkInput is one ordered input to a hosted link. A group is searched
 repeatedly for archive members. AsNeeded applies to shared objects.
@@ -791,6 +814,9 @@ is the target's runtime path. Its presence selects a PIE with entry
 at the named symbol, defaulting to _start.
 ### LinuxLinkResult
 LinuxLinkResult returns the image and the inputs that entered the link.
+### LibraryScriptOperand
+LibraryScriptOperand represents one entry or nested group parsed from a GNU
+ld ASCII linker script (such as Debian/Ubuntu/Fedora libc.so or libm.so).
 ### Relocation
 Relocation is an ELF64 RELA record. Symbol indexes the original Object.symbols
 list from zero; the writer remaps it after stable local/global grouping.
