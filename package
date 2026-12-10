@@ -32,7 +32,7 @@ done
 diff -qr "$work/reference" "$stage/reference" || { echo 'reference/: expected generated reference for the current Meh revision' >&2; exit 1; }
 ref=$revision
 case $version in v*) if git -C "$meh" rev-parse -q --verify "refs/tags/$version^{commit}" >/dev/null; then ref=$version; fi ;; esac
-(cd "$stage" && ruby "$docs/scripts/check-links.rb" --archive "$ref" "$meh")
+(cd "$stage" && "${MEHC:-mehc}" script --stdlib "$meh/stdlib" "$docs/scripts/check-links.meh" --archive "$ref" "$meh")
 printf '{"version":"%s","meh":"%s","meh-docs":"%s"}\n' "$version" "$revision" "$docs_revision" > "$stage/release.json"
 if [ -f "$archive" ]; then
 	if "$meh/scripts/release-tool" unpack "$archive" "$work/existing" && "$meh/scripts/release-tool" compare "$work/expected" "$work/existing"; then exit 0; fi

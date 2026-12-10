@@ -29,7 +29,7 @@ rm /tmp/meh-reference
 
 Edit source documentation comments in the compiler repository. Keep longer
 explanations in the tutorials or guides. Check local links and anchors with
-`ruby scripts/check-links.rb`.
+`mehc script scripts/check-links.meh`.
 
 ## Release note helper
 
