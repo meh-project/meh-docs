@@ -2,6 +2,36 @@
 
 ## Functions
 
+### fn CNew() uint64
+### fn CFree(engId:uint64)
+### fn CSetStdlib(engId:uint64, pathAddr:uint64) int64
+### fn CSetWorkdir(engId:uint64, dirAddr:uint64) int64
+### fn CSetArgs(engId:uint64, argvAddr:uint64, argc:int64) int64
+### fn CLoadPlugin(engId:uint64, pathAddr:uint64) int64
+### fn CLastError(engId:uint64) uint64
+### fn CRegisterCFunc(engId:uint64, modAddr:uint64, nameAddr:uint64, paramsAddr:uint64, resultsAddr:uint64, trampoline:uint64, fnPtr:uint64, userdata:uint64) int64
+### fn CEval(engId:uint64, srcAddr:uint64, srcLen:int64, resultAddr:uint64) int64
+### fn CEvalFile(engId:uint64, pathAddr:uint64, resultAddr:uint64) int64
+### fn CCtxFn(ctxId:uint64) uint64
+### fn CCtxUserdata(ctxId:uint64) uint64
+### fn CCtxSetStatus(ctxId:uint64, status:int64)
+### fn CArgCount(ctxId:uint64) int64
+### fn CArgStr(ctxId:uint64, idx:int64) uint64
+### fn CArgInt(ctxId:uint64, idx:int64) int64
+### fn CArgFloat(ctxId:uint64, idx:int64) float64
+### fn CArgBool(ctxId:uint64, idx:int64) int64
+### fn CArgBytes(ctxId:uint64, idx:int64, outLenAddr:uint64) uint64
+### fn CRetNil(ctxId:uint64)
+### fn CRetStr(ctxId:uint64, strAddr:uint64)
+### fn CRetStrLen(ctxId:uint64, strAddr:uint64, n:int64)
+### fn CRetInt(ctxId:uint64, v:int64)
+### fn CRetFloat(ctxId:uint64, v:float64)
+### fn CRetBool(ctxId:uint64, v:int64)
+### fn CRetBytes(ctxId:uint64, dataAddr:uint64, n:int64)
+### fn CRetErr(ctxId:uint64, msgAddr:uint64)
+### fn CResultFree(resultAddr:uint64, withStatus:bool)
+### fn CRun(pathAddr:uint64, stdlibAddr:uint64, resultAddr:uint64) int64
+### fn CRunEx(pathAddr:uint64, optionsAddr:uint64, resultAddr:uint64) int64
 ### fn NewModule(name:string) ModuleBinder
 NewModule creates a ModuleBinder for registering a native host module.
 ### fn NewKind(kind:string) KindBinder
@@ -58,6 +88,9 @@ RunSource parses, type-checks, and executes in-memory Meh source.
 ### fn RunSourceCached(content:string, virtualPath:string, baseDir:string, sourceInputs:check.SourceInputs, stdlib:string, target:string, runner:fn:string;string;string>int64, arguments:list:string, streamOutput:bool, stdoutAnsi:bool) string, string, int64
 RunSourceCached parses, type-checks, and executes in-memory Meh source while
 reusing a caller-owned SourceInputs cache (such as a REPL session).
+### fn RunSourceWithHostFns(content:string, path:string, baseDir:string, sourceInputs:check.SourceInputs, stdlib:string, target:string, runner:fn:string;string;string>int64, arguments:list:string, streamOutput:bool, stdoutAnsi:bool, hostFns:list:HostFnSpec) string, string, int64
+RunSourceWithHostFns parses, type-checks, and executes in-memory Meh source
+with optional per-invocation host function bindings.
 ### fn Run(path:string, stdlib:string, target:string, runner:fn:string;string;string>int64) string, string
 Run preserves the controller-facing interface.
 ### fn ValidateEngine(items:list:syntax.Node, e:Engine) bool
@@ -172,6 +205,10 @@ LoadPlugin. Plugins export MehScriptExtABI / meh_script_ext_abi reporting
 this value so incompatible builds are rejected before initialisation.
 ## Types
 
+### CFuncEntry
+### CEngine
+### CCallFrame
+### CAPIState
 ### ScriptChannel
 ### ScriptMutex
 ### ScriptWaitGroup
@@ -207,6 +244,9 @@ Deferred retains only the referenced lexical bindings. Each cell exposes
 its latest value at cleanup, even after its original frame has been popped.
 ### Flow
 ### Engine
+### HostFnSpec
+HostFnSpec describes a dynamically registered host function attached to an
+individual script execution (for example from C via mehscript_register_fn).
 ### DataState
 ### NetShared
 ### NetState

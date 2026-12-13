@@ -94,15 +94,8 @@ final reference was already released by the common runtime.
 ### fn AbiContainerRelease(t:SType) string
 ### fn AbiJsonString(value:string) string
 ### fn AbiEscape(value:string) string
-### fn AssignmentValues(n:syntax.Node) list:syntax.Node
-AssignmentValues returns the independently evaluated values of a literal
-parallel assignment. Grouping does not create a separate aggregate owner.
 ### fn BasicRecordResultShape(t:SType, structs:map:string:StructInfo, seen:map:string:bool) bool
 Caller-owned basic results currently cover trees of plain scalar records.
-### fn BuildTargetOS(target:string) string
-BuildTargetOS returns the OS identifier exposed by build.OS().
-### fn BuildTargetArch(target:string) string
-BuildTargetArch returns the architecture identifier exposed by build.Arch().
 ### fn StartBuildRecord()
 ### fn RecordingBuild() bool
 ### fn RecordUnit(unit:string) string
@@ -140,9 +133,6 @@ Bare class bindings allocate an object. Its pointer fields stay nullable;
 only a parameterless, non-fallible initialiser is implicit safe setup.
 ### fn ClassConstructionCallsInit(n:syntax.Node, info:StructInfo) bool
 ### fn InterfaceMethodsConform(methods:map:string:FnSig, required:map:string:FnSig) bool
-### fn ConformanceTypeKey(t:SType, identities:map:string:string) string
-### fn ConformanceMethodKeys(methods:map:string:FnSig, identities:map:string:string) list:string
-### fn ConformanceTypeIds(structs:map:string:StructInfo, interfaces:map:string:InterfaceInfo, imported:map:string:string, id:AbiIdentity) map:string:string
 ### fn IsModuleVariableDeclaration(n:syntax.Node) bool
 IsModuleVariableDeclaration identifies constants, mut globals and the
 zero-initialised mehk.Project handles shared by build lifecycle functions.
@@ -155,8 +145,6 @@ An empty target inspects the first contract-bearing slice without selecting
 the host architecture; registration supplies the consumer's actual target.
 ### fn FnTypeResultNames(fnType:string) list:string
 Split result spellings without resolving types or synthesising interfaces.
-### fn FoldLiteralFormat(parts:list:syntax.Node) string, bool
-FoldLiteralFormat applies the format family's existing literal fast path.
 ### fn Validate(value:string) int64
 Validate walks a literal {} format string and returns the number of
 value placeholders, or -1 when the format is malformed.
@@ -166,20 +154,8 @@ lists. Composite tuple lanes protect their own delimiters with brackets.
 Keep this one scanner shared by checking, generic inference and IR lowering.
 FunctionTypeNames also supplies the native backend. A malformed encoding
 returns nil; a valid empty parameter/result list returns an empty list.
-### fn IntrinsicConsumesManagedArguments(name:string) bool
-These runtime functions use ordinary consuming Meh parameter prologues.
-### fn IntrinsicBorrowsArgument(spec:IntrinsicSpec, index:int64) bool
-### fn IntrinsicRuntimeParameters(parameters:list:SType, spec:IntrinsicSpec) list:SType
-Synthetic native calls retain their own parameter descriptors: an intrinsic
-borrowing a raw runtime address must not consume the source collection.
 ### fn GeneratedIntrinsicSpecs() list:IntrinsicSpec
 ### fn GeneratedIntrinsicDeclares() string
-### fn IntrinsicCallName(name:string, modules:map:string:string) string
-IntrinsicCallName recognises only the intrinsic's owning module qualifier.
-### fn FindIntrinsicSpec(name:string) IntrinsicSpec
-FindIntrinsicSpec returns the generated runtime contract for an intrinsic.
-### fn FindIntrinsicRuntimeSpec(symbol:string) IntrinsicSpec
-FindIntrinsicRuntimeSpec resolves a generated contract by its ABI symbol.
 ### fn LibraryWordType(t:SType) bool
 LibraryWordType describes the scalar and managed pointer fields supported
 by Darwin C library wrappers. Scalar integers/floats stay widened to 64 bits.
@@ -197,10 +173,6 @@ IsNilLiteral recognises nil with optional parentheses, without treating
 expressions that merely evaluate to nil as literal initialisers.
 ### fn ManualImplicitStorageType(t:SType) bool
 Strings and function values have no explicit free operation.
-### fn MapTypeNames(t:SType) string, string
-### fn ParameterBindingName(name:string, index:int64) string
-ParameterBindingName gives discarded arguments independent storage without
-changing source names. Its private key cannot collide with a source identifier.
 ### fn TracePhasesEnabled() bool
 ### fn TracePhaseBegin(path:string, phase:string) int64
 ### fn TracePhaseEnd(path:string, phase:string, started:int64, success:bool)
@@ -214,30 +186,9 @@ RuntimePolicyName accepts both analyser keys for a runtime declaration.
 ### fn RuntimeDiagnosticKind(name:string, source:string, runtimePath:string) int64
 RuntimeDiagnosticKind identifies private payload: one is tracking, two is
 telemetry. Names alone never confer runtime authority.
-### fn RuntimeFrameAddressParameters(name:string) list:int64
-RuntimeFrameAddressParameters lists raw caller-frame addresses held across
-calls by selected SDK entries. Other raw integer parameters remain scalars.
-### fn RuntimeRawFrameSignature(name:string) int64, int64
-RuntimeRawFrameSignature describes entries with raw address parameters.
-Parameter kinds are given by RuntimeFrameEntryParameterKind; result kinds
-retain their source ABI, including owned strings. Zero means no raw entry.
-### fn RuntimeFrameEntrySignature(name:string) int64, int64
-RuntimeFrameEntrySignature includes consuming environment entries. Their
-owned string handles stay stable; only the output address is a frame root.
-### fn RuntimeFrameEntryParameterKind(name:string, index:int64) int64
-### fn RuntimeModeHelper(name:string, minimal:bool, basic:bool) bool
-RuntimeModeHelper identifies provider symbols declared without a full prelude.
 ### fn IsMutexTypeName(name:string) bool
 ### fn IsWaitGroupTypeName(name:string) bool
 ### fn IsBufferTypeName(name:string) bool
-### fn OwnershipIsManual(t:SType) bool
-### fn OwnershipIsBorrow(t:SType) bool
-### fn OwnershipIsOwned(t:SType) bool
-### fn OwnershipIsShared(t:SType) bool
-### fn OwnershipIsWeak(t:SType) bool
-### fn ScalarManagedHeapType(t:SType, structs:map:string:StructInfo) bool
-### fn ScalarCancellationOwnerType(t:SType, structs:map:string:StructInfo) bool
-### fn ScalarManualOwnershipSupported(t:SType) bool
 ### fn IrBorrowResultSource(sig:FnSig) string
 irBorrowResultSource names the parameter whose lifetime a single borrowed
 result follows. The analyser verifies that the return expression is that
@@ -274,12 +225,10 @@ BeginSourceVersionSnapshot starts one invocation's version metadata view.
 Resolve each source/worktree during build preparation; later consumers of
 those roots reuse it even if build outputs subsequently modify the tree.
 ### fn EndSourceVersionSnapshot()
-### fn CollectStringConcatOperands(n:syntax.Node, operands:list:syntax.Node)
 ### fn SysVAMD64(triple:string) bool
 ### fn SysVDataRecord(t:SType, structs:map:string:StructInfo) bool
 ### fn SysVClassifyRecord(t:SType, structs:map:string:StructInfo) SysVRecord
 ### fn SysVClassifyCall(parameters:list:SType, result:SType, structs:map:string:StructInfo) SysVCall
-### fn ResolveRegisteredTypeName(name:string, structs:map:string:StructInfo, enums:map:string:map:string:int64, interfaces:map:string:InterfaceInfo) SType
 ### fn UnionInlineRecord(t:SType, structs:map:string:StructInfo) bool
 Inline union record arms contain no pointers requiring an active-arm tag.
 Wide numeric records retain their canonical words; the bounded two-field
@@ -311,6 +260,11 @@ for empty class declarations in the consumer.
 RegisterScriptPrelude registers the minimal runtime prelude functions
 implemented directly by the script interpreter so pure scripts do not
 need to parse the full native runtime source tree.
+### RegisterScriptHostFunction(Analyzer, module:string, name:string, params:string, results:string)
+RegisterScriptHostFunction registers a dynamically bound host function
+(such as a C callback via mehscript_register_fn) on a virtual module so
+scripts can import and call it without a facade .meh file on disk.
+Passing params == "*" registers a variadic (...any) parameter list.
 ### CallTarget(ScalarExpressionTypes, n:syntax.Node) string
 CallTarget returns only a declared direct call selected by analysis.
 Builtins and callable local bindings do not acquire a function target.

@@ -40,8 +40,14 @@ HTTP2EncodeHeaders encodes validated fields or returns an error.
 ### fn HTTP2DecodeHeaders(data:list:byte) list:HttpHeader, error
 HTTP2DecodeHeaders decodes a bounded HPACK block and validates its fields.
 Dynamic references remain unsupported; the advertised table capacity is zero.
+### fn New() Mux
+New returns a new Mux instance.
 ### fn NewReverseProxyHandler(upstream:string) ReverseProxyHandler
 NewReverseProxyHandler provides a standard-library operation.
+### fn MatchURL(pattern:string, target:string) RouteMatch, error
+MatchURL applies an exact-segment or trailing catch-all ({name...}) pattern.
+A target may be a full HTTP URL or an origin-form path; query values are not
+part of path matching.
 ### fn ServeConnection(conn:Connection, handler:fn:ResponseWriter;Request>error)
 ServeConnection serves HTTP/1.1 requests on an accepted connection until it
 closes or request framing requires closure. It runs synchronously and owns
@@ -85,6 +91,42 @@ WriteHeader provides a standard-library operation.
 Write provides a standard-library operation.
 ### WriteString(Http2ResponseWriter, value:string) int64, error
 WriteString provides a standard-library operation.
+### Use(Group, mw:fn:fn:http.ResponseWriter;http.Request>error>fn:http.ResponseWriter;http.Request>error)
+Use attaches middleware applied only to routes registered on this group.
+### Group(Group, prefix:string) Group
+Group creates a nested route group inheriting this group's prefix and middleware.
+### Handle(Group, method:string, pattern:string, handler:fn:http.ResponseWriter;http.Request>error) error
+Handle registers a route under the group prefix.
+### Get(Group, pattern:string, handler:fn:http.ResponseWriter;http.Request>error) error
+### Post(Group, pattern:string, handler:fn:http.ResponseWriter;http.Request>error) error
+### Put(Group, pattern:string, handler:fn:http.ResponseWriter;http.Request>error) error
+### Patch(Group, pattern:string, handler:fn:http.ResponseWriter;http.Request>error) error
+### Delete(Group, pattern:string, handler:fn:http.ResponseWriter;http.Request>error) error
+### Head(Group, pattern:string, handler:fn:http.ResponseWriter;http.Request>error) error
+### Options(Group, pattern:string, handler:fn:http.ResponseWriter;http.Request>error) error
+### Any(Group, pattern:string, handler:fn:http.ResponseWriter;http.Request>error) error
+### Use(Mux, mw:fn:fn:http.ResponseWriter;http.Request>error>fn:http.ResponseWriter;http.Request>error)
+Use registers top-level middleware executed around matched handlers.
+### Group(Mux, prefix:string) Group
+Group creates a route group under prefix.
+### NotFound(Mux, handler:fn:http.ResponseWriter;http.Request>error)
+NotFound sets a custom 404 handler.
+### MethodNotAllowed(Mux, handler:fn:http.ResponseWriter;http.Request>error)
+MethodNotAllowed sets a custom 405 handler (Allow header is set before invocation).
+### Handle(Mux, method:string, pattern:string, handler:fn:http.ResponseWriter;http.Request>error) error
+Handle registers a method (or "*" for any method) and path pattern.
+### Get(Mux, pattern:string, handler:fn:http.ResponseWriter;http.Request>error) error
+### Post(Mux, pattern:string, handler:fn:http.ResponseWriter;http.Request>error) error
+### Put(Mux, pattern:string, handler:fn:http.ResponseWriter;http.Request>error) error
+### Patch(Mux, pattern:string, handler:fn:http.ResponseWriter;http.Request>error) error
+### Delete(Mux, pattern:string, handler:fn:http.ResponseWriter;http.Request>error) error
+### Head(Mux, pattern:string, handler:fn:http.ResponseWriter;http.Request>error) error
+### Options(Mux, pattern:string, handler:fn:http.ResponseWriter;http.Request>error) error
+### Any(Mux, pattern:string, handler:fn:http.ResponseWriter;http.Request>error) error
+### Match(Mux, method:string, target:string) http.RouteMatch, bool
+Match resolves the best route for method and target without invoking a handler.
+### ServeHTTP(Mux, writer:http.ResponseWriter, request:http.Request) error
+ServeHTTP dispatches request to the best matching route, or writes 405/404.
 ### ServeHTTP(ReverseProxyHandler, writer:ResponseWriter, incoming:Request) error
 ServeHTTP provides a standard-library operation.
 ### Get(RouteMatch, name:string) string
@@ -109,6 +151,14 @@ Get returns the first value for key, or an empty string.
 All returns every value for key in wire order.
 ### Has(QueryValues, key:string) bool
 Has reports whether key was present, including an empty value.
+### Add(QueryValues, key:string, value:string)
+Add appends a new key/value pair.
+### Set(QueryValues, key:string, value:string)
+Set replaces all existing values for key with value.
+### Del(QueryValues, key:string)
+Del removes all values associated with key.
+### Encode(QueryValues) string
+Encode serialises all pairs into an application/x-www-form-urlencoded query string.
 ## Constants
 
 ### const HTTP2FrameData:int64
@@ -154,6 +204,16 @@ Http2ResponseWriter describes a standard-library data type.
 The synchronous client and server each process one stream at a time.
 Connection credit persists across streams. A new stream inherits the
 most recent SETTINGS_INITIAL_WINDOW_SIZE from its peer.
+### Entry
+Entry is one registered route on a Mux.
+### Middleware
+Middleware wraps a handler-transforming function so lists of middleware
+remain single-word references on all native backends.
+### Group
+Group registers routes under a shared path prefix and optional middleware.
+### Mux
+Mux dispatches HTTP requests by method, exact/parameterised/catch-all path
+patterns, middleware chains, and custom 404/405 handlers.
 ### HttpReader
 HttpReader describes a standard-library data type.
 ### HttpBody

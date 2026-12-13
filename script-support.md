@@ -8,10 +8,14 @@ compiler and execute through modular host packages:
 - `script/core` — core interpreter, binding helpers (`CallCtx`, `ModuleBinder`,
   `KindBinder`), engine-scoped handles, dynamic plugin loader (`LoadPlugin`), and
   native-backed `strings` (including `strings.Builder`).
-- `script/sys` — host filesystem, environment, process, and `os`/`shell` hooks.
-- `script/net` — client-only TCP, HTTP, HTTPS, and TLS operations.
+- `script/sys` — host filesystem, environment, `os`/`shell`, `time`, `process`,
+  and `git` (`Repository`, `IgnoreMatcher`) hooks.
+- `script/net` — client-only TCP, HTTP (including `ParseURL`, `ParseQuery`,
+  `MatchURL`, `QueryValues`, `RouteMatch`), `net/url`, HTTPS, TLS, `ssh`, and
+  `ssh/keyfile` operations.
 - `script/data` — native-backed `json`, `uuid`, `docs`, `crypto`, `compress`
-  (`gzip`, `zlib`, `deflate`), and `sort`.
+  (`gzip`, `zlib`, `deflate`), `sort`, `regex` (`Regexp`), `binary`, `checksum`,
+  `utf8`, `archive/tar`, and `archive/zip`.
 - `script/conc` — native-backed coroutines (`co`, `wait`, `cancel`, `detach`),
   channels (`chan`), `select`, `mutex`, `waitgroup`, and `sleep`.
 - `script` — `@reexport` meta-module pulling in all five packages automatically
@@ -68,7 +72,7 @@ permissions and never prompt; `os.Run` invokes external deployment tools.
 | Collections | Typed map and set keys, typed `any` map lookups, map presence, indexing, deletion and slices |
 | Control flow | `if`, `match`, classic/while/range/collection loops, `break`, `continue`, `defer` and `defer each` |
 | Concurrency | Native-backed `co`, `wait`, `cancel`, `detach`, `chan`, `select`, `mutex`, `waitgroup` and `sleep` (when `script/conc` is linked) |
-| Native-backed modules | `strings` (including `strings.Builder`), `crypto`, `compress/gzip`, `compress/zlib`, `compress/deflate`, `sort`, `os`, `shell`, `json`, `uuid`, `docs`, `build`, `mehk`, `net`, `http` and `tls` |
+| Native-backed modules | `strings` (including `strings.Builder`), `crypto`, `compress/gzip`, `compress/zlib`, `compress/deflate`, `sort`, `regex`, `binary`, `checksum`, `utf8`, `archive/tar`, `archive/zip`, `time`, `process`, `git`, `os`, `shell`, `json`, `uuid`, `docs`, `build`, `mehk`, `net`, `net/url`, `http`, `tls`, `ssh` and `ssh/keyfile` |
 
 Closures capture the visible values at the point where they are created. Native
 objects remain owned by their host module, and deferred actions unwind in the
@@ -97,6 +101,8 @@ The following capabilities remain deliberate rejections in script mode:
   pool capabilities;
 - ownership operations such as `move`, `take`, `share`, `detach` (on values) and
   `free`;
+- low-level and toolchain-only modules (`kernel`, `asm`, `link`, `object`,
+  `embed`, `toolchain`);
 - unsupported compiler directives other than the script module directives.
 
 Scripts used for acceptance must use local deterministic fixtures. Public
@@ -137,6 +143,30 @@ Binaries that embed `stdlib/check` or `stdlib/script` can pass `--shared-check`
 or `--shared-script` to link against shared `libmeh_check` and `libmeh_script`
 providers instead of statically embedding the front end and interpreter. Plugins
 built with `--shared-script` share the same `libmeh_script` instance as `ms`.
+
+## C, C++, and Swift embedding (`mehscript.h`)
+
+`libmeh_script` directly exports a persistent C ABI declared in
+`mehc/mehscript.h` (`MEHSCRIPT_ABI_VERSION` 3), requiring no Meh source checkout
+at build time:
+
+- `mehscript_new()` / `mehscript_free(eng)` manage an opaque engine handle with
+  a reusable module parse cache (`mehscript_set_stdlib`, `mehscript_set_workdir`,
+  `mehscript_set_args`, `mehscript_last_error`).
+- `mehscript_eval(eng, src, len, &out)` and `mehscript_eval_file(eng, path, &out)`
+  execute Meh scripts and return captured output, diagnostics, and exit status
+  (released with `mehscript_result_ex_free`).
+- `mehscript_load_plugin(eng, path)` loads compiled `--shared-script` plugins on
+  demand.
+- `mehscript_register_fn(eng, mod, name, fn, userdata)` and
+  `mehscript_register_fn_sig(eng, mod, name, params, results, fn, userdata)`
+  register host C callbacks on virtual modules. Callbacks receive an opaque
+  `mehscript_ctx *` backed by `CallCtx` (`mehscript_arg_count`,
+  `mehscript_arg_str`/`int`/`float`/`bool`/`bytes`,
+  `mehscript_ret_nil`/`str`/`str_len`/`int`/`float`/`bool`/`bytes`/`err`) so Meh
+  ARC pointers and `Value` internals never cross the C boundary.
+- Legacy one-shot `mehscript_run` / `mehscript_run_ex` remain available as thin
+  wrappers over `mehscript_new` + `mehscript_eval_file` + `mehscript_free`.
 
 ## Acceptance coverage
 
