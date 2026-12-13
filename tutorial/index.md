@@ -79,6 +79,7 @@ when you need the full ownership and pooling model.
    - [Assembly embedding](27.8.asm-embedding.md)
    - [Toolchains and plugins](27.9.toolchains-and-plugins.md)
    - [Declarative builds](27.10.declarative-builds.md)
+   - [Scripting and plugins](27.11.scripting-and-plugins.md)
 28. [Lexical elements](28.lexical-elements.md)
    - [Identifiers](28.1.identifiers.md)
    - [Keywords](28.2.keywords.md)
