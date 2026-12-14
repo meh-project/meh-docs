@@ -18,7 +18,9 @@ compiler and execute through modular host packages:
   `utf8`, `archive/tar`, and `archive/zip`.
 - `script/conc` — native-backed coroutines (`co`, `wait`, `cancel`, `detach`),
   channels (`chan`), `select`, `mutex`, `waitgroup`, and `sleep`.
-- `script` — `@reexport` meta-module pulling in all five packages automatically
+- `script/jit` — optional in-memory ARM64/AMD64 scalar JIT for hot numeric and
+  looping script functions, enforcing W^X slab permissions.
+- `script` — `@reexport` meta-module pulling in all six packages automatically
   via `@init` registration.
 
 For a hands-on guide to running scripts with `ms`, writing host bindings, and
@@ -37,7 +39,8 @@ building native plugins, see
 
 Load native script plugins at startup with repeatable `-p`/`--plugin <path>`
 flags or the `MEH_SCRIPT_PLUGINS` environment variable (`:`-separated on Unix,
-`;`-separated on Windows).
+`;`-separated on Windows). Disable the optional in-memory JIT with `--no-jit`
+or `MEH_SCRIPT_JIT=0`.
 
 ## Declarative builds (`mehkfile`)
 
