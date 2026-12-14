@@ -63,6 +63,12 @@ registered via ModuleBinder, or an empty list if none were recorded.
 ### fn RegisterDefaultCloser(closer:fn:Engine>bool)
 RegisterDefaultCloser registers a cleanup callback invoked when an Engine
 finishes executing a script.
+### fn RegisterDefaultFunctionDispatcher(handler:fn:Engine;string;syntax.Node;list:Value;syntax.Node>HostCall)
+RegisterDefaultFunctionDispatcher registers an optional compiled-function
+dispatcher (such as stdlib/script/jit) invoked before interpreted execution.
+### fn SetDefaultJITEnabled(enabled:bool)
+SetDefaultJITEnabled enables or disables the registered script JIT for
+newly created engines.
 ### fn RegisterDefaultFacadeModule(name:string)
 RegisterDefaultFacadeModule marks a stdlib module as host-backed (or an
 internal native dependency of a host-backed module) so script validation
@@ -98,6 +104,10 @@ ValidateEngine validates both the primary items and all loaded module items.
 ### fn IsStdlibSource(path:string, stdlib:string) bool
 ### fn JsonValueOf(e:scriptcore.Engine, value:json.JsonValue) scriptcore.Value
 ### fn UnwrapJson(e:scriptcore.Engine, v:scriptcore.Value) json.JsonValue, bool
+### fn CompiledCount(e:scriptcore.Engine) int64
+CompiledCount reports how many functions have been JIT-compiled on e.
+### fn HitCount(e:scriptcore.Engine) int64
+HitCount reports how many function invocations executed via JIT on e.
 ### fn Run(path:string, stdlib:string, target:string, runner:fn:string;string;string>int64) string, string
 Run executes path with all standard script host modules registered.
 ### fn RunEx(path:string, stdlib:string, target:string, runner:fn:string;string;string>int64, arguments:list:string) string, string, int64
@@ -114,6 +124,9 @@ reusing a caller-owned SourceInputs cache.
 ### fn LoadPlugin(path:string) error
 LoadPlugin dynamically loads a compiled native extension (.dylib/.so/.dll)
 and invokes its MehScriptExtInit / meh_script_ext_init entry point.
+### fn SetJITEnabled(enabled:bool)
+SetJITEnabled enables or disables the optional in-memory script JIT for
+newly created script engines.
 ## Methods
 
 ### Fail(CallCtx, msg:string)
@@ -197,6 +210,11 @@ ReleaseHandles drops all engine-scoped native handles on teardown.
 ### Ctor(KindBinder, f:fn:CallCtx>Value)
 ### Raw(KindBinder, methodName:string, f:fn:CallCtx;Value>Value)
 ### Register(KindBinder)
+### Emit(CodeAllocator, code:list:byte) uint64
+Emit writes machine code bytes into an executable slab, enforcing W^X
+and instruction-cache coherency, and returns the entry address (or 0 on
+failure / unsupported platform).
+### Release(CodeAllocator)
 ## Constants
 
 ### const ScriptPluginABIVersion:int64
@@ -248,6 +266,19 @@ its latest value at cleanup, even after its original frame has been popped.
 HostFnSpec describes a dynamically registered host function attached to an
 individual script execution (for example from C via mehscript_register_fn).
 ### DataState
+### JType
+Scalar types supported by the v1 in-memory micro-JIT.
+### JOp
+Flat virtual-slot IR opcodes shared across ARM64 and AMD64 emitters.
+### JSlotType
+### IRInst
+### IRFunc
+### CompiledFunc
+### JITState
+### JLocal
+### IRLowerer
+### CodeSlab
+### CodeAllocator
 ### NetShared
 ### NetState
 ### SysShared
