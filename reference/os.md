@@ -66,15 +66,10 @@ Envfloat returns the float value of the environment variable key, or alt
 when it is unset or unparseable.
 ### fn Open(path:string, mode:string) File, error
 Open opens path for reading and returns a File.
-### fn ReadEmbedded(path:string) list:byte, error
-ReadEmbedded returns the decoded bytes of an embedded file, decoding
-gzip-compressed entries through compress/gzip.
 ### fn OpenFile(path:string, mode:string, perm:int64) File, error
 OpenFile opens path with the given mode and permission bits, returning a
-File.
-### fn OpenEmbedded(path:string) File, error
-OpenEmbedded opens only the immutable embedded view and never consults the
-host filesystem. It is used by the embed package's explicit API.
+File. It strictly accesses the host filesystem; use stdlib/embed for
+embedded assets or opt-in host-first overlays.
 ### fn Create(path:string, perm:int64) File, error
 Create truncates or creates path and returns a writable File.
 ### fn CreateTemp(dir:string, pattern:string, perm:int64) File, string, error
@@ -118,10 +113,6 @@ Lstat reports metadata for path itself without following a symbolic link.
 ### fn SameFile(pathA:string, pathB:string) bool, error
 SameFile reports whether pathA and pathB identify the same host filesystem
 object. Symbolic links are followed. A missing pathB is not an error.
-### fn Source(path:string) string
-Source reports which read-only source would satisfy a path. Predicates and
-metadata remain host-only; this is the explicit inspection API for callers
-that need to distinguish the immutable embedded fallback.
 ### fn Hostname() string, error
 Hostname provides a standard-library operation.
 ### fn Uname() list:string, error
@@ -312,7 +303,7 @@ WriteAll writes the complete buffer, retrying short writes.
 Name returns the path the file was opened from.
 ### StatInfo(File) FileInfo, error
 StatInfo reports metadata for this open descriptor, even after its path
-is renamed or removed. Embedded files have no host descriptor metadata.
+is renamed or removed.
 ### IsDir(FileInfo) bool
 IsDir reports whether this object is a directory.
 ### IsRegular(FileInfo) bool
