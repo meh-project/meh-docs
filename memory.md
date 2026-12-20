@@ -229,10 +229,10 @@ facilities. `--profile-symbols` retains symbols without enabling telemetry.
 it with `--runtime full` when memory statistics are also needed.
 
 Shared runtime and stdlib images must have the same diagnostic flavour.
-The ordinary names select automatic release policy; optional `_full` and
-`_leak` pairs provide diagnostics. Missing optional pairs are built from the
-selected stdlib sources into the user cache. Explicit diagnostic requests
-never fall back to an automatic provider. See
+The ordinary names select automatic release policy; optional `_full`, `_leak`
+and `_arena` pairs provide diagnostics or arena allocation. Missing optional
+pairs are built from the selected stdlib sources into the user cache. Explicit
+policy requests never fall back to an automatic provider. See
 [provider selection](../meh/docs/installation.md#shared-meh-libraries-and-static-modes).
 
 `mehc check --nil file.meh` enables optional nil-use analysis and recognises
@@ -255,3 +255,20 @@ from the target ThreadSanitizer runtime.
 The `MEH_PROFILE_*` sampler requires `--runtime full`; `os.ProfileStop()` does
 nothing when it is omitted. For scheduler tracing, use the
 [coroutine benchmark runners](../meh-bench/coro/README.md).
+
+## Build-time memory modes (`--memory`)
+
+`mehc build`, `mehc run`, `mehc test` and `mehc emit-ir` accept `--memory`:
+
+- `--memory=arc` (the default): standard deterministic reference counting with
+  bounded memory usage. On ARM64, pointer-local register allocation, inline
+  single-threaded ARC fast paths and conservative borrowed-alias elision are
+  enabled automatically on non-diagnostic builds.
+- `--memory=arena`: replaces the slab allocator with a 16-byte-aligned 4 MiB
+  chunk bump-pointer allocator, turns `rawFree` and runtime ARC entry points
+  into no-ops, and suppresses ARC retain/release codegen on ARM64. String
+  copy-on-write mutation (`strAppend`/`strPrepend`) is guarded so aliased
+  strings remain immutable, value-type `struct` deep copies are preserved, and
+  `defer` statements still execute normally. Automatic class `deinit` is not
+  invoked because ARC releases are skipped. `--memory=arena` cannot be combined
+  with `--leakcheck` or `--runtime=full`.

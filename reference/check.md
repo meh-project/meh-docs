@@ -173,6 +173,7 @@ IsNilLiteral recognises nil with optional parentheses, without treating
 expressions that merely evaluate to nil as literal initialisers.
 ### fn ManualImplicitStorageType(t:SType) bool
 Strings and function values have no explicit free operation.
+### fn SetTracePhases(enabled:bool)
 ### fn TracePhasesEnabled() bool
 ### fn TracePhaseBegin(path:string, phase:string) int64
 ### fn TracePhaseEnd(path:string, phase:string, started:int64, success:bool)

@@ -264,6 +264,14 @@ disposition for the final Cancel. ResetSignal cancels registrations instead.
 ResetSignal cancels every Meh callback for sig and restores the process's
 default disposition. A callback already copied for delivery may run once
 concurrently with ResetSignal or Cancel.
+### fn WatchSignal(sig:int64) error
+WatchSignal installs queued native delivery for sig without starting the
+coroutine signal pump. Callers retrieve pending signals with PollSignal.
+### fn PollSignal() int64, error
+PollSignal returns the next queued signal number, or 0 if none is pending.
+### fn UnwatchSignal(sig:int64) error
+UnwatchSignal restores the saved disposition for sig when no OnSignal
+callbacks remain active for it.
 ### fn DroppedSignals() int64
 DroppedSignals returns the count of deliveries coalesced after the bounded
 native signal pipe became full. The native counter saturates instead of wrapping.
