@@ -261,12 +261,13 @@ nothing when it is omitted. For scheduler tracing, use the
 `mehc build`, `mehc run`, `mehc test` and `mehc emit-ir` accept `--memory`:
 
 - `--memory=arc` (the default): standard deterministic reference counting with
-  bounded memory usage. On ARM64, pointer-local register allocation, inline
-  single-threaded ARC fast paths and conservative borrowed-alias elision are
-  enabled automatically on non-diagnostic builds.
+  bounded memory usage. Inline single-threaded ARC fast paths are enabled
+  automatically on non-diagnostic ARM64 and AMD64 builds (along with
+  pointer-local register allocation and conservative borrowed-alias elision on
+  ARM64).
 - `--memory=arena`: replaces the slab allocator with a 16-byte-aligned 4 MiB
   chunk bump-pointer allocator, turns `rawFree` and runtime ARC entry points
-  into no-ops, and suppresses ARC retain/release codegen on ARM64. String
+  into no-ops, and suppresses ARC retain/release codegen on ARM64 and AMD64. String
   copy-on-write mutation (`strAppend`/`strPrepend`) is guarded so aliased
   strings remain immutable, value-type `struct` deep copies are preserved, and
   `defer` statements still execute normally. Automatic class `deinit` is not
