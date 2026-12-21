@@ -2,6 +2,10 @@
 
 ## Functions
 
+### fn PrepareParallelParse()
+PrepareParallelParse marks the shared read-only empty slice sentinels
+immortal so concurrent SyntaxParser workers do not contend on their
+reference counts.
 ### fn NewParsedNode(kind:int64) Node
 NewParsedNode constructs a Node whose optional child lists share empty
 sentinels until populated via AddExtra/AddMore/AddTail/AddTparam/AddComment

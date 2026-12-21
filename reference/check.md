@@ -52,6 +52,7 @@ tupleLaneKey protects composite lane delimiters from tuples and callbacks.
 Scalar-only flat tuple names retain their spelling.
 ### fn EditorTypeName(t:SType) string
 EditorTypeName returns the compiler spelling for a resolved editor binding.
+### fn InitTypeCache()
 ### fn MakeType(kind:int64) SType
 ### fn HasSubstr(s:string, sub:string) bool
 ### fn StrIndexOf(s:string, c:string) int64
@@ -286,6 +287,10 @@ Type returns an independent type value, or nil for an unrecorded node.
 ### CaptureScalarExpressionTypes(Analyzer) ScalarExpressionTypes
 CaptureScalarExpressionTypes enables capture before run(). Other analysis
 clients retain no additional expression table unless they request it.
+### ParseBatch(SourceInputs, paths:list:string, contents:list:string) list:ParsedSourceBatchItem
+ParseBatch parses a batch of source snapshots in deterministic order,
+parallelising syntax lex/parse across worker coroutines for cache misses
+while keeping cache lookups and writes on the caller's thread.
 ## Constants
 
 ### const MehSharedABIVersion:int64
@@ -341,8 +346,9 @@ have closed. Interpretation opts in; ordinary compilation retains no table.
 DynLib is a verified Meh shared-library contract declared with @dynlib. It
 carries the exported functions and struct layouts a consumer must match.
 ### BuildRecord
-Build decisions belong to the active CLI invocation. Nested in-process
-builds save and restore their compilation-unit context.
+Build decisions belong to the active CLI invocation. Nested and concurrent
+in-process builds save and restore their per-coroutine compilation-unit
+context under a mutex.
 ### DeferredAnalysisState
 ### ScalarDeferBinding
 A plan refers to one declaration, even when sibling scopes reuse its name.
@@ -359,6 +365,9 @@ unroll bindings to stay within the 2 GB Linux build memory budget.
 IntrinsicSpec describes an intrinsic name, its runtime symbol, the Meh
 result type names, and the argument indices whose owned temporaries are
 released after the call.
+### ParsedSourceBatchItem
+ParsedSourceBatchItem holds the AST and diagnostics produced for one source
+file by SourceInputs.ParseBatch.
 ### SourceInputs
 SourceInputs owns exactly the text passed to parsers in one invocation.
 Paths locate snapshots; consumers must not reread them to recover identity.
