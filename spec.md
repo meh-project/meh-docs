@@ -291,7 +291,7 @@ Construction checks payload counts and types at compile time, and `match` must c
 
 ### Lists
 
-A list holds one element type (`[]T`), created with `[...]` (element type inferred) or `new([]T)` (empty). Lists grow with `append(list, value)` or `list.append(value)`, index with `[ ]` (bounds-checked; out-of-range aborts), and report size/capacity via `len(list)`/`list.len()` and `cap(list)`/`list.cap()`.
+A list holds one element type (`[]T`), created with `[...]` (element type inferred) or `new([]T)` (empty). Lists grow with `append(list, value)` or `list.append(value)`, shrink in place with `truncate(list, n)`/`list.truncate(n)` or `clear(list)`/`list.clear()` (releasing removed managed elements while preserving capacity; `truncate` traps if `n < 0` or `n > len(list)`, and both reject `ro` lists), index with `[ ]` (bounds-checked; out-of-range aborts), and report size/capacity via `len(list)`/`list.len()` and `cap(list)`/`list.cap()`.
 
 ```text
 numbers = [1, 2, 3]
@@ -299,6 +299,8 @@ append(numbers, 4)
 println(numbers[0])   // 1
 println(len(numbers)) // 4
 println(cap(numbers)) // capacity, at least len(numbers)
+truncate(numbers, 2)  // [1, 2], capacity preserved
+clear(numbers)        // [], capacity preserved
 ```
 
 Lists iterate with `for x=list` or `for i,x=list` ([loops](#loops)). Slicing `a[lo:hi]` returns a new list of elements from `lo` up to `hi`, clamping bounds safely and retaining managed element copies.
@@ -310,7 +312,7 @@ middle = numbers[1:3]    // [2, 3]
 
 ### Maps
 
-A map (`map[K]V`, Go-style with no comma) associates hashable keys (numbers, booleans, strings, enums) with values of any type. Create one with `new(map[K]V)`, read/write with `[ ]`, remove with `delete(m, key)` or `m.delete(key)`, measure with `len(m)`/`m.len()`, and iterate with `for k,v=m`.
+A map (`map[K]V`, Go-style with no comma) associates hashable keys (numbers, booleans, strings, enums) with values of any type. Create one with `new(map[K]V)`, read/write with `[ ]`, remove with `delete(m, key)`/`m.delete(key)` or `clear(m)`/`m.clear()` (retaining backing capacity while releasing managed keys and values), measure with `len(m)`/`m.len()`, and iterate with `for k,v=m`.
 
 ```text
 m = new(map[string]int64)
@@ -333,7 +335,7 @@ m = map[string]int64{ "a": 1, "b": 2, "c": 3 }
 
 ### Sets
 
-A set (`set[T]`) is an unordered collection of unique hashable values (numbers, booleans, strings, errors). There is no literal form; create one with `new(set[T])`, use `s.add(v)`, `s.delete(v)` and `s.contains(v)` (`add` remains usable as a user function name), measure with `len(s)`/`s.len()`, and iterate with `for x=set` (no indexed form).
+A set (`set[T]`) is an unordered collection of unique hashable values (numbers, booleans, strings, errors). There is no literal form; create one with `new(set[T])`, use `s.add(v)`, `s.delete(v)`, `s.clear()`/`clear(s)` (retaining backing capacity) and `s.contains(v)` (`add` remains usable as a user function name), measure with `len(s)`/`s.len()`, and iterate with `for x=set` (no indexed form).
 
 A bare `words:set[string]` declaration creates a distinct empty set (including local `const` bindings, mutable globals and set fields). Nullable sets default to nil, supporting empty reads, iteration and deletion, whereas `add` on nil reports a diagnostic.
 
@@ -528,8 +530,10 @@ Language intrinsics require no imports; higher-level time and formatting APIs ar
 - `wait(id)` — block until a coroutine finishes; `wait(id, timeout)` waits up to `timeout` ms (non-negative integer; `0` polls immediately) and returns `bool` ([coroutines](#coroutines)).
 - `cancel(id, timeout)` — request cancellation and return `true` only if the coroutine finishes within `timeout` ms; `false` leaves the handle available for a later wait.
 - `[a, b, c]` — build a list, inferring element type ([lists](#lists)).
-- `len(c)` — element count of a list/map or byte length of a string ([lists](#lists)).
+- `len(c)` — element count of a list, map or set, or byte length of a string ([lists](#lists)).
 - `cap(c)` — capacity of a list ([lists](#lists)).
+- `clear(c)` / `c.clear()` — empty a list, map or set in place while keeping its allocated capacity and releasing managed elements ([lists](#lists), [maps](#maps), [sets](#sets)).
+- `truncate(list, n)` / `list.truncate(n)` — shrink a list in place to length `n` while keeping its capacity; traps if `n < 0` or `n > len(list)` ([lists](#lists)).
 - `type(x)` — type name of `x` as a string ([type queries](#type-queries)).
 - `x.str()` — convert string, number or boolean to string.
 - `str(bytes)` — convert `[]byte` to string; `str(bytes, start, count)` converts a slice.
