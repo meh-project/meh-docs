@@ -68,9 +68,18 @@ fn Choose(a:Item, b:Item) borrow(a) Item
 ```
 
 The named source must be the parameter that keeps a source-qualified result
-alive. The analyser rejects use-after-move, double consumption, invalid borrowed
-results and ownership transfers that cannot be proved safe. It also inserts
-scope cleanup on normal returns and other structured exits.
+alive. Class methods may also return `borrow(self) T` to expose a field or slice
+without retaining it; the analyser allows read-only sibling method calls on
+`self` while a `borrow(self)` local is live, and rejects mutating calls or
+reassignment of `self`. The analyser rejects use-after-move, double consumption,
+invalid borrowed results and ownership transfers that cannot be proved safe. It
+also inserts scope cleanup on normal returns and other structured exits.
+
+`strView(source, offset, count)` creates a zero-copy, non-escaping `string` view
+into a named `[]byte` or `string` variable or field. A `strView` cannot escape
+through `return`, fields, globals, collection literals, closures or channels;
+use `str(view)` to copy into an owned string when it must outlive the local
+scope.
 
 ## Ownership qualifiers
 
@@ -263,8 +272,8 @@ nothing when it is omitted. For scheduler tracing, use the
 - `--memory=arc` (the default): standard deterministic reference counting with
   bounded memory usage. Inline single-threaded ARC fast paths are enabled
   automatically on non-diagnostic ARM64 and AMD64 builds (along with
-  pointer-local register allocation and conservative borrowed-alias elision on
-  ARM64).
+  pointer-local register allocation, conservative borrowed-alias elision, and
+  read-only `for x = list` loop ARC elision on ARM64).
 - `--memory=arena`: replaces the slab allocator with a 16-byte-aligned 4 MiB
   chunk bump-pointer allocator, turns `rawFree` and runtime ARC entry points
   into no-ops, and suppresses ARC retain/release codegen on ARM64 and AMD64. String
@@ -273,3 +282,9 @@ nothing when it is omitted. For scheduler tracing, use the
   `defer` statements still execute normally. Automatic class `deinit` is not
   invoked because ARC releases are skipped. `--memory=arena` cannot be combined
   with `--leakcheck` or `--runtime=full`.
+
+In `--memory=arena` mode, `stdlib/mem` provides scoped arena checkpoints
+(`mem.NewArena()` with `Reset()`, or `mem.Mark()` and `mem.Rewind(mark)`) so
+long-running loops or multi-pass compilers can reclaim temporary allocations
+between passes without leaking memory across iterations. Under `--memory=arc`,
+those calls are safe no-ops.

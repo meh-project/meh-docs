@@ -266,6 +266,22 @@ An optional `deinit` method runs when the last reference disappears—including 
 extend class Counter { fn Reset() { self.value = 0 } }
 ```
 
+To extend an exported class from an `@inc`-imported module, qualify the class name with its module name:
+
+```text
+@inc term/linedit
+
+extend class linedit.Editor
+{
+	fn setWrapped(prefix:string, body:string)
+	{
+		self.replace(prefix + ":" + body)
+	}
+}
+```
+
+Unqualified extension of a class from an `@inc`-imported module is rejected, and private (lowercase) classes in other modules cannot be extended unless imported with `@testinc` during `mehc test`.
+
 Extensions may add only methods—not fields, `init` or `deinit`. Method lookup spans the class body and all extensions; duplicate method names are compile-time errors. Structs cannot be extended, and extending an unknown type is a compile-time error.
 
 ### Enums and unions
@@ -291,10 +307,11 @@ Construction checks payload counts and types at compile time, and `match` must c
 
 ### Lists
 
-A list holds one element type (`[]T`), created with `[...]` (element type inferred) or `new([]T)` (empty). Lists grow with `append(list, value)` or `list.append(value)`, shrink in place with `truncate(list, n)`/`list.truncate(n)` or `clear(list)`/`list.clear()` (releasing removed managed elements while preserving capacity; `truncate` traps if `n < 0` or `n > len(list)`, and both reject `ro` lists), index with `[ ]` (bounds-checked; out-of-range aborts), and report size/capacity via `len(list)`/`list.len()` and `cap(list)`/`list.cap()`.
+A list holds one element type (`[]T`), created with `[...]` (element type inferred), `new([]T)` (empty), or pre-allocated with `make([]T, len[, cap])` / `new([]T, len[, cap])`. Pre-allocated lists trap if `len < 0`, `cap < 0`, or `len > cap`; elements are zero-initialised (`0`, `false`, `nil` for classes/errors/collections, and `""` for `[]string`). Non-zero initial lengths are rejected for value structs, tuples, and interfaces (pass `0` as the length to reserve capacity). Lists grow with `append(list, value)` or `list.append(value)`, shrink in place with `truncate(list, n)`/`list.truncate(n)` or `clear(list)`/`list.clear()` (releasing removed managed elements while preserving capacity; `truncate` traps if `n < 0` or `n > len(list)`, and both reject `ro` lists), index with `[ ]` (bounds-checked; out-of-range aborts), and report size/capacity via `len(list)`/`list.len()` and `cap(list)`/`list.cap()`.
 
 ```text
 numbers = [1, 2, 3]
+prealloc = make([]int64, 0, 64)
 append(numbers, 4)
 println(numbers[0])   // 1
 println(len(numbers)) // 4
@@ -520,7 +537,7 @@ Language intrinsics require no imports; higher-level time and formatting APIs ar
 
 - `print(...)` / `println(...)` — print with `{}` formatting for `string`, `error`, `int`, `uint`, `float`, `bool`, lists (`[value1, value2]`, strings quoted/escaped) and maps (`{key: value}`, sorted by rendered key). Literal `%` is escaped automatically; a single non-literal scalar prints directly (`println(value)`), and placeholder and value counts must match.
 - `error("message")` — construct an `error` value.
-- `new Type` / `new(Type)` — allocate a struct, class or channel ([structs and classes](#structs-and-classes), [channels](#channels)).
+- `new Type` / `new(Type)` — allocate a struct, class, collection or channel; `make([]T, len[, cap])` and `new([]T, len[, cap])` pre-allocate a list ([structs and classes](#structs-and-classes), [lists](#lists), [channels](#channels)).
 - `free(obj)` — consume and release a supported class, union value, list, map, set, channel, mutex, waitgroup or buffer handle. Unions use raw value storage rather than reference counting, so freeing a named union consumes that binding while other copies stay independent.
 - `move(value)` / `take(value)` — explicitly consume a variable and transfer ownership, invalidating the source ([ownership and transfers](#ownership-and-transfers)).
 - `share(value)` — create another managed handle to a shareable reference.
@@ -536,7 +553,8 @@ Language intrinsics require no imports; higher-level time and formatting APIs ar
 - `truncate(list, n)` / `list.truncate(n)` — shrink a list in place to length `n` while keeping its capacity; traps if `n < 0` or `n > len(list)` ([lists](#lists)).
 - `type(x)` — type name of `x` as a string ([type queries](#type-queries)).
 - `x.str()` — convert string, number or boolean to string.
-- `str(bytes)` — convert `[]byte` to string; `str(bytes, start, count)` converts a slice.
+- `str(bytes)` — convert `[]byte` to string; `str(bytes, start, count)` converts a slice; `str(s)` makes an owned string copy (including from a `strView`).
+- `strView(source, offset, count)` — create a zero-copy, non-escaping borrowed `string` view over a named `[]byte` or `string` variable or field; clamps out-of-range bounds safely to an empty view ([ownership and transfers](#ownership-and-transfers)).
 - `exit(code)` — terminate with status `code`.
 - `argv` — command-line arguments as `[]string`, excluding program name (like Go's `os.Args[1:]`), available without import.
 - `Progname()` — program name (`argv[0]`) as string, or `""` if unavailable, available without import (`os.Progname()` remains after importing `os`).
@@ -692,7 +710,7 @@ for item=items { defer each item.release() }
 
 Parameters borrow by default: the caller keeps ownership and the callee receives non-consuming access without retaining or extending lifetime. Writing `borrow T` makes this contract explicit. Values escaping a borrow must be retained or promoted into an owning destination or managed handle before the borrow ends.
 
-Results are owned by default. `borrow T` declares a result valid only for its source's lifetime, and `borrow(source) T` names the parameter that keeps it valid (the analyser rejects newly allocated values or values from other sources).
+Results are owned by default. `borrow T` declares a result valid only for its source's lifetime, and `borrow(source) T` names the parameter that keeps it valid (including `borrow(self) T` on class methods returning a field or element rooted in `self`; the analyser rejects newly allocated values or values from other sources). While a `borrow(self)` result is live, callers may invoke other read-only methods on the same receiver, while mutating methods and field writes are rejected. `strView(source, offset, count)` produces a stack-allocated borrowed `string` view tied to its named source binding; views cannot be returned, assigned to existing variables, passed to owning parameters, or stored in owning containers or literals (copy with `str(view)` to escape).
 
 A consuming parameter is `take T` (consuming the argument at the call). `shared T` marks a shareable managed reference, while `weak T` is a persistent, zeroing, non-owning class field; neither has borrow semantics. Use `move(value)`/`take(value)` to transfer ownership explicitly (invalidating the source; later uses are diagnosed) and `share(value)` to create another managed handle. `free(value)` also consumes its argument for types supporting explicit destruction. Ordinary assignment stays non-consuming in automatic mode.
 
@@ -702,13 +720,13 @@ A consuming parameter is `take T` (consuming the argument at the call). `shared 
 
 Ownership and transfers follow the parameter, result and storage contracts above.
 
-`@manual` requires accounting for every owned value and coroutine handle (string and function-value local storage remains compiler-managed since they have no `free`). `@auto` overrides manual mode for a function. A lexical `pool { ... }` block defines a lifetime boundary with optional named allocators (`name.new T`) and `heap.new T` for explicit heap allocation. Pooled values cannot escape via returns, fields, closures, channels or detached coroutines. (The function-level `@pool` directive has been removed; use a `pool { ... }` block.)
+`@manual` requires accounting for every owned value and coroutine handle (string and function-value local storage remains compiler-managed since they have no `free`). `@auto` overrides manual mode for a function. A lexical `pool { ... }` block defines a lifetime boundary with optional named allocators (`name.new T`) and `heap.new T` for explicit heap allocation. Pooled values cannot escape via returns, fields, closures, channels or detached coroutines. (The function-level `@pool` directive has been removed; use a `pool { ... }` block.) Builds compiled with `--memory=arena` use a bump-pointer arena allocator and may reclaim phase allocations in O(1) via `stdlib/mem` (`mem.NewArena()` / `Reset()`).
 
 See [memory.md](memory.md) for the full model, escape rules and debugging, and [Getting Started](getting-started.md#compiler-options) for nil analysis and diagnostic options.
 
 ### Raw memory primitives
 
-Address-based primitives: `rawAlloc(size)`, `rawFree(address)`, `rawAddr(value)`, `rawWrap(address)`, `rawLoad(address, offset)`, `rawStore(address, offset, value)`, `rawCtz64(value)`, `rawLoad8/16/32/64/U64/Ptr(address, offset)`, `rawStore8/16/32/64/Ptr(address, offset, value)`, `rawLoadVolatile8/16/32/64(address, offset)`, `rawStoreVolatile8/16/32/64(address, offset, value)`, `rawDmb()`, `rawDsb()`, `rawIsb()`, `rawAtomicAdd32/64(address, delta)`, `rawAtomicCAS32(address, expected, replacement)`, `rawAtomicLoad32/64(address)`, `rawCpuRelax()` and `rawCallFn(address, argument)`.
+Address-based primitives: `rawAlloc(size)`, `rawRealloc(address, newSize)`, `rawFree(address)`, `rawMemset(address, value, count)`, `rawMemcpy(dst, src, count)`, `rawMemcmp(a, b, count)`, `rawCopyToBytes(srcPtr, dstSlice, count)`, `rawCopyFromBytes(dstPtr, srcSlice, count)`, `rawAddr(value)`, `rawWrap(address)`, `rawLoad(address, offset)`, `rawStore(address, offset, value)`, `rawCtz64(value)`, `rawLoad8/16/32/64/U64/Ptr(address, offset)`, `rawStore8/16/32/64/Ptr(address, offset, value)`, `rawLoadVolatile8/16/32/64(address, offset)`, `rawStoreVolatile8/16/32/64(address, offset, value)`, `rawDmb()`, `rawDsb()`, `rawIsb()`, `rawAtomicAdd32/64(address, delta)`, `rawAtomicCAS32(address, expected, replacement)`, `rawAtomicLoad32/64(address)`, `rawCpuRelax()` and `rawCallFn(address, argument)`.
 
 Loads and stores use byte offsets and pair `rawAlloc`/`rawFree`. Atomics use `acq_rel` for read-modify-write and `monotonic` for plain loads. `rawCpuRelax()` relaxes the CPU in spin loops, and barriers are Arm64-only. Volatile accesses model device memory and cannot be coalesced or reordered with other volatile accesses. All primitives require an `unsafe` context (`@unsafe` or `unsafe { ... }`), except code loaded beneath the standard-library root. See [raw memory primitives](raw-memory.md) for full signatures, semantics and examples.
 

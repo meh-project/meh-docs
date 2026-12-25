@@ -28,6 +28,7 @@ Generated from the doc comments in `stdlib/` by `docs.Generate`. Do not edit by 
 - [link](link.md)
 - [math](math.md)
 - [mehk](mehk.md)
+- [mem](mem.md)
 - [net](net.md)
 - [num](num.md)
 - [object](object.md)

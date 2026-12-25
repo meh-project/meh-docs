@@ -40,6 +40,10 @@ Readdir lists the entries of a directory below the project root.
 ### Document(Project, path:string)
 ### Asset(Project, path:string)
 ### Script(Project, path:string)
+### Data(Project, source:string, destination:string)
+Data bundles a file or directory from the project into a prefix-relative
+destination during install and package staging (for example
+p.Data("include", "share/ec/include")).
 ### Version(Project, version:string)
 ### InstallBin(Project, path:string)
 ### InstallLib(Project, path:string)
@@ -67,7 +71,17 @@ A target adds dependencies through its source directives, such as
 ### LinkFlags(BuildTarget, policy:string, flags:string)
 ### Optimisation(BuildTarget, policy:string, level:string)
 ### Runtime(BuildTarget, mode:string)
+### Memory(BuildTarget, modeOrPolicy:string, mode:...string)
+Memory selects the target memory mode ("arc" or "arena"). Call
+Memory("arena") for all profiles or Memory("release", "arena") for one
+build profile.
 ### SharedRuntime(BuildTarget, mode:string)
+### StaticRuntime(BuildTarget)
+### StaticStdlib(BuildTarget)
+### Symlink(BuildTarget, name:string)
+Symlink declares an alias placed beside a binary target during install
+and package staging. On POSIX targets this creates a symbolic link to
+the binary; on Windows targets it writes a .cmd launcher shim.
 ### Triple(BuildTarget, value:string)
 ### Sysroot(BuildTarget, path:string)
 ### Linker(BuildTarget, path:string)

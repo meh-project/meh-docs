@@ -14,7 +14,13 @@ otherwise.
 | Primitive | Signature | Notes |
 |---|---|---|
 | `rawAlloc` | `rawAlloc(size) uint64` | Allocates `size` bytes from the runtime raw allocator and returns the address. The bytes are uninitialised. |
+| `rawRealloc` | `rawRealloc(address, newSize) uint64` | Resizes a `rawAlloc` block (hosted runtimes). `address == 0` allocates; `newSize == 0` frees and returns `0`. Grows in place at the arena tail under `--memory=arena` when possible. |
 | `rawFree` | `rawFree(address)` | Returns storage from `rawAlloc` to the runtime raw allocator. |
+| `rawMemset` | `rawMemset(address, value, count)` | Fills `count` bytes starting at `address` with `value & 0xff` (hosted runtimes). No-op when `address == 0` or `count <= 0`. |
+| `rawMemcpy` | `rawMemcpy(dst, src, count)` | Overlap-safe copy of `count` bytes from `src` to `dst` (hosted runtimes). |
+| `rawMemcmp` | `rawMemcmp(a, b, count) int64` | Unsigned byte comparison of `count` bytes at `a` and `b`, returning `< 0`, `0`, or `> 0` (hosted runtimes). |
+| `rawCopyToBytes` | `rawCopyToBytes(srcPtr, dstSlice, count)` | Copies `count` bytes from `srcPtr` into `dstSlice[0:count]` (hosted runtimes); traps on nil or out-of-range `count` and rejects borrowed slices. |
+| `rawCopyFromBytes` | `rawCopyFromBytes(dstPtr, srcSlice, count)` | Copies `count` bytes from `srcSlice[0:count]` into `dstPtr` (hosted runtimes); traps on nil or out-of-range `count`. |
 | `rawAddr` | `rawAddr(value) uint64` | Converts a pointer-like value to its address. Rejects numbers, floats and booleans. |
 | `rawWrap` | `rawWrap(address) T` | Reinterprets an address as the pointer type expected by the surrounding expression. The result is owned. |
 | `rawCtz64` | `rawCtz64(value) int64` | Counts trailing zero bits; `rawCtz64(0)` returns 64. |
@@ -109,9 +115,12 @@ amd64 uses the portable update without requiring optional CPU instructions.
 - **Waiting.** `rawWaitForInterrupt()` emits `wfi`, which waits for an
   interrupt. `rawAsm("wfe")` waits for an event; a matching
   `rawAsm("sev")` sends one. They are not interchangeable.
-- **Allocation pairing.** Storage from `rawAlloc` is released with `rawFree`
-  only. It is not reference counted and not visible to the ownership model, the
-  leak checker or `free(obj)` for class values.
+- **Allocation pairing.** Storage from `rawAlloc` or `rawRealloc` is released
+  with `rawFree` only. It is not reference counted and not visible to the
+  ownership model, the leak checker or `free(obj)` for class values. The bulk
+  memory helpers (`rawRealloc`, `rawMemset`, `rawMemcpy`, `rawMemcmp`,
+  `rawCopyToBytes`, `rawCopyFromBytes`) require a hosted runtime (`--runtime`
+  must not be `basic` or `minimal`).
 - **Concurrency.** Atomic primitives are safe on addresses shared between
   coroutines. Plain loads and stores remain data races unless the surrounding
   code orders them with a channel, mutex or atomic operation.
