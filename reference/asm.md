@@ -84,6 +84,10 @@ EncodedPC retains a validated encoder's RIP-relative displacement field.
 ### fn Address(width:int64, reference:Expression) Item
 ### fn Encode(p:Program) list:byte, error
 Encode generates a native object directly from structured output.
+### fn EncodeConsuming(p:Program) list:byte, error
+EncodeConsuming generates a native object while releasing p's sections and
+symbols as soon as they have been lowered, reducing peak memory during
+Mach-O serialisation.
 ### fn Encode(i:Instruction) uint32, error
 Encode validates every operand before returning one instruction word.
 It selects baseline ARMv8-A, with no optional features.
@@ -218,6 +222,10 @@ non-expandable symbolic instructions are also encoded inline with compact
 EncodedReloc entries so the 160-byte arm64.Instruction objects are freed.
 ### fn Encode(p:Program) list:byte, error
 Encode generates a native object directly from structured output.
+### fn EncodeConsuming(p:Program) list:byte, error
+EncodeConsuming generates a native object while releasing p's sections and
+symbols as soon as they have been lowered, reducing peak memory during
+Mach-O serialisation.
 ### fn AssembleAMD64(path:string, text:string, apple:bool, minOS:int64) list:byte, error
 AssembleAMD64 assembles hosted AT&T AMD64 source into an ELF64 or Mach-O relocatable
 object. It reports unsupported source constructs at their original line.

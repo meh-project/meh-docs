@@ -27,10 +27,11 @@ Shape parses Meh source and returns it in canonical form, or an error when
 the source does not parse. This is the entry point tools call. (Named shape
 rather than format, which is a built-in string formatter.)
 ### fn Lex(source:string) list:text.Token
-Lex turns Meh source into a token list for the parser. It configures the
-text module's Tokenizer for Meh's operators, strings and comments, then
-classifies keywords and integer/float literals. Comments come out as
-Tok.Comment tokens (including the marker) so a formatter can reproduce them.
+Lex turns Meh source into a token list for the parser, including comments
+as Tok.Comment tokens so formatters and doc tools can reproduce trivia.
+### fn LexCode(source:string) list:text.Token
+LexCode turns Meh source into a token list for compilation, skipping comment
+trivia while preserving unterminated block-comment diagnostics.
 ### fn CountLines(src:string) int64, int64, int64
 CountLines classifies each physical line as blank, comment or code. It
 recognises the same comment, quote and escape boundaries as Lex without
