@@ -305,6 +305,9 @@ requires. It is separate from both the shared-library ABI and the compiler
 version: two releases can share a runtime ABI while their library ABI
 changes, and vice versa. A dynamic Meh library records the runtime ABI it
 needs so a consumer can reject an incompatible runtime.
+### const BorrowFlowFallthrough:int64
+### const BorrowFlowContinue:int64
+### const BorrowFlowBreak:int64
 ## Types
 
 ### FnSig
