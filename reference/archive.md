@@ -28,10 +28,45 @@ NewTarReaderLimit creates a streaming tar reader with an archive-byte limit.
 ### fn NewTarWriter(destination:io.Writer) TarWriter
 NewTarWriter creates a streaming ustar writer.
 ### fn ParseTar(data:list:byte) list:Entry, error
-parseTar reads every entry in a tar archive. GNU long names ('L') and long
+ParseTar reads every entry in a tar archive. GNU long names ('L') and long
 link names ('K'), and pax path/linkpath overrides, are folded into the
 entry that follows them; pax header entries themselves are consumed and
 skipped.
+### fn DefaultWriteOptions() WriteOptions
+DefaultWriteOptions returns deterministic tar header options with zeroed
+timestamps and normalised uid/gid (0/0) and owner names.
+### fn FileEntry(name:string, data:list:byte, mode:int64) Entry
+FileEntry constructs a regular file Entry with the given path, data and mode.
+### fn DirEntry(name:string, mode:int64) Entry
+DirEntry constructs a directory Entry with the given path and mode.
+### fn SymlinkEntry(name:string, linkname:string) Entry
+SymlinkEntry constructs a symbolic link Entry pointing to linkname.
+### fn HardlinkEntry(name:string, linkname:string) Entry
+HardlinkEntry constructs a hard link Entry pointing to linkname.
+### fn WhiteoutEntry(path:string) Entry
+WhiteoutEntry constructs an OCI/AUFS whiteout marker (.wh.<name>) for path.
+### fn OpaqueWhiteoutEntry(dir:string) Entry
+OpaqueWhiteoutEntry constructs an OCI/AUFS opaque directory whiteout marker
+(.wh..wh..opq) inside dir (or at the archive root when dir is empty).
+### fn CleanPath(path:string) string
+CleanPath normalises an archive member path to a relative forward-slash path
+without leading slashes or redundant separators, preserving whiteout names.
+### fn PrepareEntries(entries:list:Entry) list:Entry
+PrepareEntries normalises paths, synthesises missing parent directories
+(mode 0755), deduplicates by path (last entry wins), and sorts entries
+lexicographically for deterministic archives.
+### fn WriteTar(entries:list:Entry) list:byte, error
+WriteTar encodes entries as a deterministic POSIX ustar/PAX archive with
+zero timestamps and normalised uid/gid (0/0).
+### fn WriteTarWithMtime(entries:list:Entry, mtime:int64) list:byte, error
+WriteTarWithMtime encodes entries as a POSIX ustar/PAX archive using mtime
+for every member header and normalised uid/gid (0/0).
+### fn WriteTarWithOptions(entries:list:Entry, opts:WriteOptions) list:byte, error
+WriteTarWithOptions encodes entries as a POSIX ustar/PAX archive according
+to opts (mtime, uid/gid, uname/gname, deterministic entry preparation, and
+PAX extended headers for long/non-ASCII paths or overflowing numeric fields).
+### fn WriteTarFile(path:string, entries:list:Entry) error
+WriteTarFile writes a deterministic tar archive directly to path.
 ### fn Extract(data:list:byte, dest:string) error
 Extract safely unpacks a plain ZIP archive into dest, creating dest if it
 does not yet exist. Entries that would escape dest, collide with duplicates,
@@ -94,6 +129,9 @@ Symbol associates an exported name with its zero-based regular member.
 ### TarWriter
 ### Entry
 Entry is one member of an archive.
+### WriteOptions
+WriteOptions controls deterministic header fields and formatting when
+encoding tar archives (for example, reproducible OCI image layers).
 ### ZipWriter
 ZipWriter builds a plain ZIP archive in memory.
 ### Entry

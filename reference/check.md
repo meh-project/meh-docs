@@ -314,6 +314,7 @@ VariantCaseInfo describes one arm of a tagged variant. The tag is assigned
 in source order and is part of the compiler ABI, not the public API.
 ### StructInfo
 ### VarInfo
+### BorrowContinuation
 ### ManualDeferCondition
 ### EnumInfo
 ### InterfaceInfo

@@ -48,6 +48,11 @@ fields or loading code. Malformed input returns no partial image.
 ### fn ParseELFImageLimit(data:list:byte, byteLimit:int64, recordLimit:int64) ELFImage, error
 ParseELFImageLimit accepts separate encoded-byte and decoded-record bounds.
 Extensions to fixed headers remain accessible in the original input bytes.
+### fn InspectELFExecutable(data:list:byte) ELFExecutableInfo, error
+InspectELFExecutable validates a little-endian 64-bit ELF executable or PIE
+in memory and returns its architecture ("amd64" or "arm64") and linkage info.
+### fn InspectELFExecutableFile(path:string) ELFExecutableInfo, error
+InspectELFExecutableFile reads path from disk and inspects its ELF64 header.
 ### fn ReadELFInterpreter(source:ELFSeekReader) string, error
 ReadELFInterpreter reads the encoded program interpreter of an ELF image.
 An image with no PT_INTERP has an empty result.
@@ -800,6 +805,9 @@ Info and other preserve every encoded binding/type/visibility bit.
 ### ELFImageSymbolTable
 ELFImageSymbolTable identifies its source section and linked string/index
 tables. Symbols retain file order; extendedIndexes includes unused zeros.
+### ELFExecutableInfo
+ELFExecutableInfo summarises the target architecture and linkage of a
+little-endian 64-bit ELF executable or PIE.
 ### ELFSeekReader
 ELFSeekReader permits reading selected file ranges without retaining the image.
 ### LinuxEnv

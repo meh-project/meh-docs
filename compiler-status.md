@@ -1,6 +1,6 @@
 # Compiler findings and current limits
 
-These are verified compiler findings as of **v0.93.0**. The compiler's
+These are verified compiler findings as of `ee374ea5` (post-**v0.93.0**). The compiler's
 [TODO.md](../meh/TODO.md) remains the authority for unfinished implementation
 work.
 
@@ -48,10 +48,10 @@ available for LLVM IR output and WASI targets.
 | Area | Available | Remaining |
 | --- | --- | --- |
 | CPU lowering | Scalar arithmetic, raw/checked integer lanes, bulk raw memory intrinsics (`rawRealloc`, `rawMemset`, `rawMemcpy`, `rawMemcmp`, `rawCopyToBytes`, `rawCopyFromBytes`), leaf scalar/raw inlining, counted-loop bounds-check elimination (ARM64 and AMD64), expression-form `match`, and nested plain records. | Remaining instruction families and general value layouts on AMD64. |
-| Ownership and memory | Automatic ARC lifetimes for classes, records, collections, globals, closures, weak class fields, and `@manual` ownership. `borrow(self)` getters with read-only sibling method inference, non-escaping `strView` views, ARM64 read-only `for x = list` loop ARC elision, inline single-threaded/quiescent-atomic ARC fast paths, `--memory=arena` bump allocation, and scoped `stdlib/mem` arena checkpoints. | Non-`self` borrowed field projections, last-use borrow-scope release, and isolating lazy runtime/stdlib globals from rewindable bump arenas. |
+| Ownership and memory | Automatic ARC lifetimes for classes, records, collections, globals, closures, weak class fields, and `@manual` ownership. `borrow(self)` getters (including derived locals and map lookups) with read-only sibling method inference and last-use borrow scoping, non-escaping `strView` views, ARM64 read-only `for x = list` loop ARC elision, inline single-threaded/quiescent-atomic ARC fast paths, `--memory=arena` bump allocation with a persistent allocator tier (`mem.Permanent`, `mem.EnterPersistent`, `mem.ExitPersistent`, plus automatic isolation of lazy runtime/stdlib globals), and scoped `stdlib/mem` arena checkpoints. | None blocking current hosted targets. |
 | Calls | Supported SysV (ARM64/AMD64) and Win64 (Windows AMD64) scalar, record (including `error`, `list`, `map` and `set`), and handle boundaries, including borrowed and owned managed callbacks. Hosted macOS and Linux builds accept declared C and C++ sources; macOS also accepts Objective-C and Objective-C++. | Remaining general aggregate and callable ABI combinations on AMD64. |
 | Hosted runtime | Embedded (`--static-runtime --static-stdlib`) and shared (`--shared-runtime external`) runtime and standard-library providers across macOS, Linux, FreeBSD (ARM64/AMD64), and Windows (AMD64), with coroutine, channel, and optional provider (`libmeh_check`, `libmeh_script`, `libmeh_net`, `libmeh_toolchain`, `libmeh_compress`, `libmeh_image`) support. | Windows Unix-domain sockets, native Windows thread CPU sampling counters, and broader Linux scheduler coverage. |
-| Targets | macOS, Linux and FreeBSD hosted executables (including sysroot-free dynamic ELF cross-linking for pure-Meh targets via synthetic CRT and shared-library stubs), Windows AMD64 PE executables and DLLs (with `.cmd` alias shims), Linux minimal executables, freestanding emission, and scalar NetBSD/OpenBSD objects. | Cortex-A53 (Pi Zero 2 W) profile, native WASI backend, and optional argument forwarding on Windows `Symlink` shims. |
+| Targets | macOS, Linux and FreeBSD hosted executables (including sysroot-free dynamic ELF cross-linking for pure-Meh targets via synthetic CRT and shared-library stubs), Windows AMD64 PE executables and DLLs (with `.cmd` alias shims supporting forwarded `Symlink` arguments), Linux minimal executables, freestanding emission, and scalar NetBSD/OpenBSD objects. | Cortex-A53 (Pi Zero 2 W) profile and native WASI backend. |
 | Build tools | Native assembly sidecars (`--emit-asm`), DWARF debug info (`--debug-info`), unwind tables, `-D`/`--define` assembly preprocessor macros, and macOS dSYM bundles. Hosted sanitisers (`--sanitize=undefined`, `--sanitize=address`, `--sanitize=thread`), pre-analysis build replay, target/ABI/toolchain cache isolation, `--cache-compiler-epoch`, parallel front-end/lowering/assembly/link phases, and declarative `mehkfile` target profiles (`Optimisation`, `Memory`, `StaticRuntime`, `StaticStdlib`, `Symlink`, `Data`). | Further sanitiser coverage and adopting `v0.93.0` language/stdlib primitives inside `mehc/` itself. |
 
 Use `--static-runtime --static-stdlib` to embed both providers in a hosted build.
@@ -73,24 +73,6 @@ Native compiler builds run on macOS (ARM64 and AMD64 via Rosetta), Linux
 (ARM64/AMD64), FreeBSD (ARM64/AMD64), and cross-compile cleanly to Windows
 AMD64 (`mehc`, `ms`, `mehlange`, and `runtime+stdlib`). Default `--memory=arc`
 fits comfortably on 4 GB hosts; constrained 2 GB cold builds remain open.
-
-## Known current limits
-
-- **`borrow(self)` getters:** Returning borrowed fields reached through
-  non-`self` paths is not yet permitted, and a live borrow currently extends to
-  the end of its enclosing scope rather than the borrowed local's last use, so
-  calling a mutating receiver method later in the same scope is rejected.
-- **Outer-phase `mem.Rewind` under `--memory=arena`:** Lazy runtime and stdlib
-  globals (such as `runtimeEnvEnsureState`, `asm/arm64/registers.meh`, and
-  `appletools` caches) allocate inside the rewindable bump arena. Rewinding
-  across outer driver or preprocessor phases can unmap those cached globals;
-  restrict `mem.Rewind` / `arena.Reset()` to pure inner passes until a
-  persistent allocator tier is added.
-- **Windows `Symlink` shims:** `mehc package` generates `@"%~dp0<bin>.exe" %*`
-  `.cmd` launchers for binary `Symlink` aliases on Windows without forwarding
-  alias-specific flags. Multi-call tools that dispatch on flags rather than
-  `argv[0]` still need custom `.cmd` wrappers until `Symlink` supports
-  forwarded arguments.
 
 ## Open acceptance gates
 

@@ -78,10 +78,11 @@ build profile.
 ### SharedRuntime(BuildTarget, mode:string)
 ### StaticRuntime(BuildTarget)
 ### StaticStdlib(BuildTarget)
-### Symlink(BuildTarget, name:string)
+### Symlink(BuildTarget, name:string, args:...string)
 Symlink declares an alias placed beside a binary target during install
 and package staging. On POSIX targets this creates a symbolic link to
-the binary; on Windows targets it writes a .cmd launcher shim.
+the binary; on Windows targets it writes a .cmd launcher shim, forwarding
+any optional args ahead of %* (for example b.Symlink("ecp", "--ecp")).
 ### Triple(BuildTarget, value:string)
 ### Sysroot(BuildTarget, path:string)
 ### Linker(BuildTarget, path:string)

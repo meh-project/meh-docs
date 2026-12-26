@@ -68,12 +68,14 @@ fn Choose(a:Item, b:Item) borrow(a) Item
 ```
 
 The named source must be the parameter that keeps a source-qualified result
-alive. Class methods may also return `borrow(self) T` to expose a field or slice
-without retaining it; the analyser allows read-only sibling method calls on
-`self` while a `borrow(self)` local is live, and rejects mutating calls or
-reassignment of `self`. The analyser rejects use-after-move, double consumption,
-invalid borrowed results and ownership transfers that cannot be proved safe. It
-also inserts scope cleanup on normal returns and other structured exits.
+alive. Class methods may also return `borrow(self) T` to expose a field, slice
+element, or derived local (such as a map lookup rooted in `self`) without
+retaining it; the analyser allows read-only sibling method calls on `self` while
+a `borrow(self)` local is live, rejects mutating calls or reassignment of `self`
+while the borrow is in use, and ends the borrow after the local's last use. The
+analyser rejects use-after-move, double consumption, invalid borrowed results
+and ownership transfers that cannot be proved safe. It also inserts scope
+cleanup on normal returns and other structured exits.
 
 `strView(source, offset, count)` creates a zero-copy, non-escaping `string` view
 into a named `[]byte` or `string` variable or field. A `strView` cannot escape
@@ -286,5 +288,10 @@ nothing when it is omitted. For scheduler tracing, use the
 In `--memory=arena` mode, `stdlib/mem` provides scoped arena checkpoints
 (`mem.NewArena()` with `Reset()`, or `mem.Mark()` and `mem.Rewind(mark)`) so
 long-running loops or multi-pass compilers can reclaim temporary allocations
-between passes without leaking memory across iterations. Under `--memory=arc`,
-those calls are safe no-ops.
+between passes without leaking memory across iterations. Lazy runtime and stdlib
+globals (environment caches, register tables, and direct `rawAlloc` storage)
+allocate from a separate persistent bump arena that is never unmapped by
+`Rewind` or `Reset`, and user code can opt allocations into that persistent tier
+with `mem.Permanent(fn () { ... })` or paired `mem.EnterPersistent()` /
+`mem.ExitPersistent()` calls. Under `--memory=arc`, all of those calls are safe
+no-ops.
