@@ -38,6 +38,7 @@ Generated from the doc comments in `stdlib/` by `docs.Generate`. Do not edit by 
 - [process](process.md)
 - [regex](regex.md)
 - [script](script.md)
+- [scrub](scrub.md)
 - [shell](shell.md)
 - [slog](slog.md)
 - [socket](socket.md)
