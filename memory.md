@@ -297,17 +297,27 @@ chunk chain and warm freelist:
   blocks; `a.Destroy()` immediately unmaps all chunks and large direct blocks
   owned by `a` back to the OS (and reverts the active arena to the global arena
   if `a` was active).
-- **Coroutine affinity:** Active arena selection is per coroutine (with a
-  process-global fallback outside coroutines), so `mem.SwitchArena(a)` swaps the
-  current coroutine's active allocator in O(1), returns the previous handle
-  (`nil` for the global arena), and follows that coroutine across workers
-  without bleeding into sibling tasks.
+- **Coroutine affinity and precedence:** Active arena selection is per coroutine
+  (with a process-global fallback outside coroutines), so `mem.SwitchArena(a)`
+  swaps the current coroutine's active allocator in O(1), returns the previous
+  handle (`nil` for the global arena), and follows that coroutine across workers
+  without bleeding into sibling tasks. Allocation routing follows strict
+  precedence:
+  1. Explicit persistent mode (`mem.EnterPersistent()` / `mem.ExitPersistent()`
+     or `mem.Permanent(...)`).
+  2. An explicitly selected independent `mem.Arena` (`mem.SwitchArena(a)` with
+     `a != nil`).
+  3. The persistent fallback for spawned `co` coroutines when no independent
+     arena is selected (preventing unsynchronised concurrent bumps on the global
+     arena).
+  4. The global bump arena.
 - **Escape hazard:** Any allocation while a scratch arena is active—including
-  growing a slice, map or set whose header lives in a module global or an
-  outer-phase arena—places the new backing buffer in the active scratch arena.
-  Switch back to the owning arena or bracket the mutation with
-  `mem.EnterPersistent()` / `mem.ExitPersistent()` (or `mem.Permanent(...)`) so
-  it survives `Rewind`, `Reset`, or `Destroy`.
+  growing a slice, map or set whose header lives in a module global,
+  mutex-protected cache, or outer-phase arena—places the new backing buffer in
+  the active scratch arena. Switch back to the owning arena or bracket the
+  mutation with `mem.EnterPersistent()` / `mem.ExitPersistent()` (or
+  `mem.Permanent(...)`), and copy any incoming scratch-arena strings or slices
+  before storing them, so they survive `Rewind`, `Reset`, or `Destroy`.
 
 Multi-phase programs can ping-pong allocations between phase arenas and destroy
 finished phases without monotonic memory growth. Lazy runtime and stdlib globals
