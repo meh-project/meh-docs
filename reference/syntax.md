@@ -19,6 +19,8 @@ Emit appends text to out indented by depth tab characters.
 ### fn Hex2(c:int64) string
 Hex2 returns the two lowercase hex digits for the byte value c.
 ### fn CopyEditorNodes(nodes:list:Node) list:Node
+CopyEditorNodes deep-copies parsed AST nodes so each analysis pass can
+mutate bindings without affecting the cached EditorSource.
 ### fn ShapeParsed(source:string) string, list:Node, error
 ShapeParsed parses Meh source once and returns both the canonical formatted
 text and the parsed top-level items, or an error when the source does not parse.
@@ -53,8 +55,7 @@ DeclaredNames returns the top-level names a parsed file declares.
 ## Types
 
 ### Tok
-Token kinds, mirroring the seed token definitions with Comment appended. The lexer
-assigns these to the text module's Token values.
+Token kinds assigned by the lexer to the text module's Token values.
 ### N
 Node kinds. Comments/blank-line trivia live on the node itself (line,
 endLine, comments, trailing); the printer renders from these tags.

@@ -21,26 +21,23 @@ Log emits message at level. Errors go to stderr; lower levels go to stdout unles
 ### fn LogPrefix(prefix:string, level:int64, message:string)
 LogPrefix emits a message with a caller-supplied prefix.
 ### fn DebugLog(message:string)
-DebugLog provides a standard-library operation.
+DebugLog emits a log entry at Debug severity via the default logger.
 ### fn InfoLog(message:string)
-InfoLog provides a standard-library operation.
+InfoLog emits a log entry at Info severity via the default logger.
 ### fn WarnLog(message:string)
-WarnLog provides a standard-library operation.
+WarnLog emits a log entry at Warn severity via the default logger.
 ### fn ErrorLog(message:string)
-ErrorLog provides a standard-library operation.
+ErrorLog emits a log entry at Error severity via the default logger.
 ## Methods
 
 ### WriteLog(Sink, level:int64, line:string)
 ## Constants
 
 ### const Debug:int64
-Debug identifies a standard-library constant.
+Log severity level constants ordered from most to least verbose.
 ### const Info:int64
-Info identifies a standard-library constant.
 ### const Warn:int64
-Warn identifies a standard-library constant.
 ### const Error:int64
-Error identifies a standard-library constant.
 ## Types
 
 ### Sink

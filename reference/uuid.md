@@ -23,11 +23,11 @@ from the operating system CSPRNG.
 ## Methods
 
 ### String(UUID) string
-String provides a standard-library operation.
+String formats the UUID in canonical lowercase hyphenated 8-4-4-4-12 form.
 ### Equal(UUID, other:UUID) bool
-Equal provides a standard-library operation.
+Equal reports whether self and other represent the same 128-bit UUID.
 ### Bytes(UUID) list:byte
-Bytes provides a standard-library operation.
+Bytes returns a fresh 16-byte slice containing the UUID's raw bytes.
 ### Version(UUID) int64
 Version returns the raw four-bit UUID version field.
 ### Variant(UUID) int64

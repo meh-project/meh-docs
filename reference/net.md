@@ -72,25 +72,25 @@ value restores the platform default blocking behaviour.
 SetDeadline bounds all reads and writes by an absolute clock() value
 in milliseconds. Zero clears the deadline and restores SetTimeout.
 ### LocalAddr(Conn) string, int64, error
-LocalAddr provides a standard-library operation.
+LocalAddr returns the local host address and port bound to this connection.
 ### PeerAddr(Conn) string, int64, error
-PeerAddr provides a standard-library operation.
+PeerAddr returns the remote host address and port of this connection.
 ### IsV4(IP) bool
-IsV4 provides a standard-library operation.
+IsV4 reports whether this address is an IPv4 address.
 ### IsV6(IP) bool
-IsV6 provides a standard-library operation.
+IsV6 reports whether this address is an IPv6 address.
 ### Equal(IP, other:IP) bool
-Equal provides a standard-library operation.
+Equal reports whether self and other represent the same IP address.
 ### String(IP) string
-String provides a standard-library operation.
+String formats the address or CIDR prefix in canonical textual form.
 ### Network(CIDR) IP
-Network provides a standard-library operation.
+Network returns the masked network base IP of this CIDR block.
 ### Prefix(CIDR) int64
-Prefix provides a standard-library operation.
+Prefix returns the CIDR prefix length in bits.
 ### Contains(CIDR, ip:IP) bool
-Contains provides a standard-library operation.
+Contains reports whether ip falls within this CIDR network.
 ### String(CIDR) string
-String provides a standard-library operation.
+String formats the address or CIDR prefix in canonical textual form.
 ### Accept(Listener) Conn, error
 Accept waits for and returns the next established TCP connection.
 ### Close(Listener) error
@@ -99,7 +99,7 @@ Close releases the listening socket.
 SetTimeout bounds an idle Accept call. It is useful for coroutine
 servers that need periodic scheduler time while waiting for clients.
 ### Open(Listener) bool
-Open provides a standard-library operation.
+Open reports whether the listener socket has not been closed.
 ### Get(QueryValues, key:string) string
 Get returns the first value for key, or an empty string.
 ### All(QueryValues, key:string) list:string
@@ -127,7 +127,7 @@ Resolve resolves a relative or absolute reference against self.
 ### const ResolverQueryRetries:int64
 ResolverQueryRetries sets the number of DNS query retries before failure.
 ### const ResolverQueryTimeout:int64
-ResolverQueryTimeout identifies a standard-library constant.
+ResolverQueryTimeout is the default per-query DNS timeout in seconds.
 ## Types
 
 ### Conn

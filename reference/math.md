@@ -65,9 +65,8 @@ Mod returns the floating-point remainder of x divided by y.
 ### fn IsNaN(v:float64) bool
 IsNaN reports whether v is not a number.
 ### fn IsInf(v:float64, sign:int64) bool
-The sign parameter is retained for source compatibility with the original
-intrinsic; the old implementation reported either infinity regardless of
-its value.
+IsInf reports whether v is an infinity matching sign (> 0 for +Inf, < 0 for
+-Inf, 0 for either).
 ### fn Abs[T:numeric](x:T) T
 Abs returns the absolute value of a numeric value. Unsigned values are
 returned unchanged.
@@ -78,7 +77,7 @@ Max returns the larger of a and b.
 ### fn Clamp[T](v:T, lo:T, hi:T) T
 Clamp returns v bounded to [lo, hi].
 ### fn Random(n:int64) list:uint8, error
-Random provides a standard-library operation.
+Random returns n cryptographically secure random bytes from the host RNG.
 ### fn Bytes(n:int64) list:uint8, error
 Bytes returns n cryptographically secure random bytes.
 ### fn Uint64() uint64

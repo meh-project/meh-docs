@@ -41,6 +41,7 @@ function; report() prints the collected table.
 Step spans use the runtime's monotonic nanosecond counter.
 timeCommand returns [elapsed nanoseconds, peak RSS in KiB, exit status].
 ### MedianInterval
+MedianInterval represents a distribution-free confidence interval for a median.
 ### Tester
 A Tester records the results of one test run. The runner constructs one per
 test function and calls summary() at the end; the returned failure count is

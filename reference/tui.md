@@ -33,11 +33,17 @@ NewKey constructs a keyboard input Event.
 ### fn NewMouse(column:int64, row:int64, button:int64, action:int64, shift:bool, alt:bool, ctrl:bool) Event
 NewMouse constructs a 0-based terminal mouse input Event.
 ### fn NewKey(code:int64, text:string) UIMessage
+NewKey creates a keyboard input UIMessage with key code and UTF-8 text.
 ### fn NewResize(columns:int64, rows:int64) UIMessage
+NewResize creates a terminal resize UIMessage with the new grid dimensions.
 ### fn NewTick(at:int64) UIMessage
+NewTick creates a periodic timer tick UIMessage stamped at timestamp at.
 ### fn NewQuit(reason:string) UIMessage
+NewQuit creates a termination UIMessage with an explanatory reason.
 ### fn NewFileChange(path:string) UIMessage
+NewFileChange creates a filesystem change UIMessage for path.
 ### fn NewMouse(column:int64, row:int64, button:int64, action:int64, shift:bool, alt:bool, ctrl:bool) UIMessage
+NewMouse creates a mouse event UIMessage at (column, row) with button, action, and modifiers.
 ### fn FromInputEvent(event:input.Event) UIMessage
 FromInputEvent converts a decoded input.Event into a UIMessage.
 ### fn NewProgram(model:Model, inputFd:int64, outputFd:int64) Program

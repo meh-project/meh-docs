@@ -256,6 +256,79 @@ relocatable object while enforcing strict CPU feature gating.
 ### fn StandaloneSource(path:string, text:string, amd64:bool, apple:bool) bool
 StandaloneSource checks expanded directives without opening any include.
 Callers use this for lowercase .s input to the built-in assembler.
+### fn AppendULEB(out:list:byte, value:uint64)
+AppendULEB encodes an unsigned 64-bit integer as LEB128.
+### fn AppendSLEB(out:list:byte, value:int64)
+AppendSLEB encodes a signed 64-bit integer as LEB128.
+### fn AppendF32(out:list:byte, value:float32)
+AppendF32 encodes an IEEE 754 binary32 in little-endian byte order.
+### fn AppendF64(out:list:byte, value:float64)
+AppendF64 encodes an IEEE 754 binary64 in little-endian byte order.
+### fn AppendBytes(dst:list:byte, src:list:byte)
+AppendBytes appends all bytes from src onto dst.
+### fn AppendName(out:list:byte, name:string)
+AppendName encodes a UTF-8 name vector (ULEB128 byte length + bytes).
+### fn AppendSection(out:list:byte, id:byte, payload:list:byte)
+AppendSection appends a length-prefixed WebAssembly section.
+## Methods
+
+### AddLocal(FuncBuilder, valType:byte) int64
+AddLocal allocates a new local variable and returns its Wasm local index.
+### Op(FuncBuilder, opcode:byte)
+### Block(FuncBuilder, blockType:byte)
+### Loop(FuncBuilder, blockType:byte)
+### If(FuncBuilder, blockType:byte)
+### Else(FuncBuilder)
+### End(FuncBuilder)
+### Br(FuncBuilder, depth:int64)
+### BrIf(FuncBuilder, depth:int64)
+### BrTable(FuncBuilder, targets:list:int64, defaultTarget:int64)
+### Return(FuncBuilder)
+### Unreachable(FuncBuilder)
+### Drop(FuncBuilder)
+### Select(FuncBuilder)
+### Call(FuncBuilder, funcIndex:int64)
+### CallIndirect(FuncBuilder, typeIndex:int64)
+### LocalGet(FuncBuilder, index:int64)
+### LocalSet(FuncBuilder, index:int64)
+### LocalTee(FuncBuilder, index:int64)
+### GlobalGet(FuncBuilder, index:int64)
+### GlobalSet(FuncBuilder, index:int64)
+### I32Const(FuncBuilder, value:int64)
+### I64Const(FuncBuilder, value:int64)
+### F32Const(FuncBuilder, value:float32)
+### F64Const(FuncBuilder, value:float64)
+### MemOp(FuncBuilder, opcode:byte, alignLog2:uint64, offset:uint64)
+### MemorySize(FuncBuilder)
+### MemoryGrow(FuncBuilder)
+### MemoryCopy(FuncBuilder)
+### MemoryFill(FuncBuilder)
+### TruncSat(FuncBuilder, subOpcode:uint64)
+### InternType(Module, params:list:byte, results:list:byte) int64
+InternType returns the deduplicated type section index for a signature.
+### AddImport(Module, module:string, name:string, params:list:byte, results:list:byte) int64
+AddImport registers an imported function. Must be called before AddFunc
+so imported function indices remain contiguous from 0.
+### AddFunc(Module, name:string, params:list:byte, results:list:byte) int64, FuncBuilder
+AddFunc registers a defined function and returns its global function index
+and FuncBuilder.
+### AddGlobalI32(Module, name:string, mutable:bool, initial:int64) int64
+AddGlobalI32 registers an i32 global and returns its global index.
+### AddGlobalI64(Module, name:string, mutable:bool, initial:int64) int64
+AddGlobalI64 registers an i64 global and returns its global index.
+### AddGlobalF64(Module, name:string, mutable:bool, initial:float64) int64
+AddGlobalF64 registers an f64 global and returns its global index.
+### SetGlobalI32(Module, index:int64, initial:int64)
+SetGlobalI32 updates the initialiser expression of an i32 global.
+### SetMinPages(Module, pages:int64)
+SetMinPages sets the minimum linear memory page count (64 KiB pages).
+### AddTableFunc(Module, funcIndex:int64) int64
+AddTableFunc appends funcIndex to the funcref table (slot 0 is reserved
+as a nil trap sentinel) and returns its 1-based table slot index.
+### AddExport(Module, name:string, kind:byte, index:int64)
+### AddData(Module, offset:int64, data:list:byte)
+### Encode(Module) list:byte
+Encode serialises the module into a valid WebAssembly binary.
 ## Constants
 
 ### const NOP:int64
@@ -688,6 +761,238 @@ Opcode values describe supported architectural instructions, not aliases.
 ### const Direct:int64
 ### const GOT:int64
 ### const TLVP:int64
+### const OpUnreachable:byte
+Control instructions.
+### const OpNop:byte
+### const OpBlock:byte
+### const OpLoop:byte
+### const OpIf:byte
+### const OpElse:byte
+### const OpEnd:byte
+### const OpBr:byte
+### const OpBrIf:byte
+### const OpBrTable:byte
+### const OpReturn:byte
+### const OpCall:byte
+### const OpCallIndirect:byte
+### const OpDrop:byte
+Parametric instructions.
+### const OpSelect:byte
+### const OpLocalGet:byte
+Variable instructions.
+### const OpLocalSet:byte
+### const OpLocalTee:byte
+### const OpGlobalGet:byte
+### const OpGlobalSet:byte
+### const OpI32Load:byte
+Memory instructions.
+### const OpI64Load:byte
+### const OpF32Load:byte
+### const OpF64Load:byte
+### const OpI32Load8S:byte
+### const OpI32Load8U:byte
+### const OpI32Load16S:byte
+### const OpI32Load16U:byte
+### const OpI64Load8S:byte
+### const OpI64Load8U:byte
+### const OpI64Load16S:byte
+### const OpI64Load16U:byte
+### const OpI64Load32S:byte
+### const OpI64Load32U:byte
+### const OpI32Store:byte
+### const OpI64Store:byte
+### const OpF32Store:byte
+### const OpF64Store:byte
+### const OpI32Store8:byte
+### const OpI32Store16:byte
+### const OpI64Store8:byte
+### const OpI64Store16:byte
+### const OpI64Store32:byte
+### const OpMemorySize:byte
+### const OpMemoryGrow:byte
+### const OpI32Const:byte
+Constants.
+### const OpI64Const:byte
+### const OpF32Const:byte
+### const OpF64Const:byte
+### const OpI32Eqz:byte
+i32 comparisons.
+### const OpI32Eq:byte
+### const OpI32Ne:byte
+### const OpI32LtS:byte
+### const OpI32LtU:byte
+### const OpI32GtS:byte
+### const OpI32GtU:byte
+### const OpI32LeS:byte
+### const OpI32LeU:byte
+### const OpI32GeS:byte
+### const OpI32GeU:byte
+### const OpI64Eqz:byte
+i64 comparisons.
+### const OpI64Eq:byte
+### const OpI64Ne:byte
+### const OpI64LtS:byte
+### const OpI64LtU:byte
+### const OpI64GtS:byte
+### const OpI64GtU:byte
+### const OpI64LeS:byte
+### const OpI64LeU:byte
+### const OpI64GeS:byte
+### const OpI64GeU:byte
+### const OpF32Eq:byte
+f32 comparisons.
+### const OpF32Ne:byte
+### const OpF32Lt:byte
+### const OpF32Gt:byte
+### const OpF32Le:byte
+### const OpF32Ge:byte
+### const OpF64Eq:byte
+f64 comparisons.
+### const OpF64Ne:byte
+### const OpF64Lt:byte
+### const OpF64Gt:byte
+### const OpF64Le:byte
+### const OpF64Ge:byte
+### const OpI32Clz:byte
+i32 numeric.
+### const OpI32Ctz:byte
+### const OpI32Popcnt:byte
+### const OpI32Add:byte
+### const OpI32Sub:byte
+### const OpI32Mul:byte
+### const OpI32DivS:byte
+### const OpI32DivU:byte
+### const OpI32RemS:byte
+### const OpI32RemU:byte
+### const OpI32And:byte
+### const OpI32Or:byte
+### const OpI32Xor:byte
+### const OpI32Shl:byte
+### const OpI32ShrS:byte
+### const OpI32ShrU:byte
+### const OpI32Rotl:byte
+### const OpI32Rotr:byte
+### const OpI64Clz:byte
+i64 numeric.
+### const OpI64Ctz:byte
+### const OpI64Popcnt:byte
+### const OpI64Add:byte
+### const OpI64Sub:byte
+### const OpI64Mul:byte
+### const OpI64DivS:byte
+### const OpI64DivU:byte
+### const OpI64RemS:byte
+### const OpI64RemU:byte
+### const OpI64And:byte
+### const OpI64Or:byte
+### const OpI64Xor:byte
+### const OpI64Shl:byte
+### const OpI64ShrS:byte
+### const OpI64ShrU:byte
+### const OpI64Rotl:byte
+### const OpI64Rotr:byte
+### const OpF32Abs:byte
+f32 numeric.
+### const OpF32Neg:byte
+### const OpF32Ceil:byte
+### const OpF32Floor:byte
+### const OpF32Trunc:byte
+### const OpF32Nearest:byte
+### const OpF32Sqrt:byte
+### const OpF32Add:byte
+### const OpF32Sub:byte
+### const OpF32Mul:byte
+### const OpF32Div:byte
+### const OpF32Min:byte
+### const OpF32Max:byte
+### const OpF32Copysign:byte
+### const OpF64Abs:byte
+f64 numeric.
+### const OpF64Neg:byte
+### const OpF64Ceil:byte
+### const OpF64Floor:byte
+### const OpF64Trunc:byte
+### const OpF64Nearest:byte
+### const OpF64Sqrt:byte
+### const OpF64Add:byte
+### const OpF64Sub:byte
+### const OpF64Mul:byte
+### const OpF64Div:byte
+### const OpF64Min:byte
+### const OpF64Max:byte
+### const OpF64Copysign:byte
+### const OpI32WrapI64:byte
+Conversions.
+### const OpI32TruncF32S:byte
+### const OpI32TruncF32U:byte
+### const OpI32TruncF64S:byte
+### const OpI32TruncF64U:byte
+### const OpI64ExtendI32S:byte
+### const OpI64ExtendI32U:byte
+### const OpI64TruncF32S:byte
+### const OpI64TruncF32U:byte
+### const OpI64TruncF64S:byte
+### const OpI64TruncF64U:byte
+### const OpF32ConvertI32S:byte
+### const OpF32ConvertI32U:byte
+### const OpF32ConvertI64S:byte
+### const OpF32ConvertI64U:byte
+### const OpF32DemoteF64:byte
+### const OpF64ConvertI32S:byte
+### const OpF64ConvertI32U:byte
+### const OpF64ConvertI64S:byte
+### const OpF64ConvertI64U:byte
+### const OpF64PromoteF32:byte
+### const OpI32ReinterpretF32:byte
+### const OpI64ReinterpretF64:byte
+### const OpF32ReinterpretI32:byte
+### const OpF64ReinterpretI64:byte
+### const OpI32Extend8S:byte
+Sign-extension instructions (standard in all Wasm engines).
+### const OpI32Extend16S:byte
+### const OpI64Extend8S:byte
+### const OpI64Extend16S:byte
+### const OpI64Extend32S:byte
+### const OpPrefixFC:byte
+0xFC prefix instructions (saturating truncations + bulk memory).
+### const SubI32TruncSatF32S:uint64
+### const SubI32TruncSatF32U:uint64
+### const SubI32TruncSatF64S:uint64
+### const SubI32TruncSatF64U:uint64
+### const SubI64TruncSatF32S:uint64
+### const SubI64TruncSatF32U:uint64
+### const SubI64TruncSatF64S:uint64
+### const SubI64TruncSatF64U:uint64
+### const SubMemoryCopy:uint64
+### const SubMemoryFill:uint64
+### const ValI32:byte
+### const ValI64:byte
+### const ValF32:byte
+### const ValF64:byte
+### const ValFuncRef:byte
+### const BlockEmpty:byte
+### const SectionCustom:byte
+### const SectionType:byte
+### const SectionImport:byte
+### const SectionFunction:byte
+### const SectionTable:byte
+### const SectionMemory:byte
+### const SectionGlobal:byte
+### const SectionExport:byte
+### const SectionStart:byte
+### const SectionElement:byte
+### const SectionCode:byte
+### const SectionData:byte
+### const ImportFunc:byte
+### const ImportTable:byte
+### const ImportMemory:byte
+### const ImportGlobal:byte
+### const ExportFunc:byte
+### const ExportTable:byte
+### const ExportMemory:byte
+### const ExportGlobal:byte
+### const MutConst:byte
+### const MutVar:byte
 ## Types
 
 ### Instruction
@@ -817,3 +1122,17 @@ symbol kinds and descriptors retain their Mach-O meaning. Undeclared labels
 are temporary; they do not create dead-stripping boundaries or nlist entries.
 ### AssemblyInputs
 AssemblyInputs holds the exact include contents consumed by one assembly.
+### FuncBuilder
+FuncBuilder accumulates locals and WebAssembly bytecode for one defined function.
+### Module
+Module builds and encodes a complete WebAssembly binary module.
+### FuncType
+FuncType describes a WebAssembly function signature.
+### ImportFuncDef
+ImportFuncDef describes an imported host/WASI function.
+### ExportDef
+ExportDef describes a module export.
+### GlobalDef
+GlobalDef describes a module global variable.
+### DataSegment
+DataSegment describes an active linear memory data segment.

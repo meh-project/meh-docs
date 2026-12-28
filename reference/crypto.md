@@ -67,29 +67,29 @@ Ed25519Verify verifies an Ed25519 signature over message.
 ### fn Ed25519Sign(key:Ed25519PrivateKey, message:list:byte) list:byte, error
 Ed25519Sign signs message using the deterministic Ed25519 construction.
 ### fn Field25519FromLittle(data:list:byte) Field25519Element
-Field25519FromLittle provides a standard-library operation.
+Field25519FromLittle decodes a 32-byte little-endian integer into a field element.
 ### fn Field25519ToLittle(value:Field25519Element) list:byte
-Field25519ToLittle provides a standard-library operation.
+Field25519ToLittle encodes value canonically as 32 little-endian bytes.
 ### fn Field25519Zero() Field25519Element
-Field25519Zero provides a standard-library operation.
+Field25519Zero returns the additive identity element 0.
 ### fn Field25519One() Field25519Element
-Field25519One provides a standard-library operation.
+Field25519One returns the multiplicative identity element 1.
 ### fn Field25519Copy(value:Field25519Element) Field25519Element
-Field25519Copy provides a standard-library operation.
+Field25519Copy returns a deep copy of value.
 ### fn Field25519Add(a:Field25519Element, b:Field25519Element) Field25519Element
-Field25519Add provides a standard-library operation.
+Field25519Add returns a + b mod (2^255 - 19).
 ### fn Field25519Sub(a:Field25519Element, b:Field25519Element) Field25519Element
-Field25519Sub provides a standard-library operation.
+Field25519Sub returns a - b mod (2^255 - 19).
 ### fn Field25519Mul(a:Field25519Element, b:Field25519Element) Field25519Element
-Field25519Mul provides a standard-library operation.
+Field25519Mul returns a * b mod (2^255 - 19).
 ### fn Field25519Square(a:Field25519Element) Field25519Element
-Field25519Square provides a standard-library operation.
+Field25519Square returns a^2 mod (2^255 - 19).
 ### fn Field25519CSwap(a:Field25519Element, b:Field25519Element, swap:int64)
-Field25519CSwap provides a standard-library operation.
+Field25519CSwap conditionally swaps a and b in constant time when swap != 0.
 ### fn Field25519Inverse(a:Field25519Element) Field25519Element
-Field25519Inverse provides a standard-library operation.
+Field25519Inverse returns the multiplicative inverse a^(-1) mod (2^255 - 19).
 ### fn Field25519ElementFromUint(value:uint64) Field25519Element
-Field25519ElementFromUint provides a standard-library operation.
+Field25519ElementFromUint constructs a field element from a 64-bit integer.
 ### fn HKDFExtract(salt:list:byte, ikm:list:byte) list:byte
 HKDF-SHA256 and HKDF-SHA384, RFC 5869. Expand rejects output lengths beyond
 the protocol limit instead of silently wrapping the one-byte block counter.
@@ -274,11 +274,11 @@ SHAKE256 returns length bytes from SHAKE256.
 ### fn NewTrustStore() TrustStore
 NewTrustStore returns an empty TrustStore.
 ### fn X25519(scalar:list:byte, uCoordinate:list:byte) list:byte, error
-X25519 provides a standard-library operation.
+X25519 computes the Curve25519 scalar multiplication of scalar and uCoordinate.
 ### fn X25519Public(privateKey:list:byte) list:byte, error
-X25519Public provides a standard-library operation.
+X25519Public derives the 32-byte X25519 public key for privateKey.
 ### fn X25519Shared(privateKey:list:byte, peerPublicKey:list:byte) list:byte, error
-X25519Shared provides a standard-library operation.
+X25519Shared computes the 32-byte shared secret from privateKey and peerPublicKey.
 ### fn ParseX509(data:list:byte) X509Certificate, error
 ParseX509 parses a DER-encoded X.509 certificate.
 ### fn VerifyX509Signature(cert:X509Certificate, issuerKey:RSAPublicKey) bool
@@ -291,9 +291,9 @@ VerifyX509Ed25519Signature verifies an Ed25519-signed certificate.
 ### fn VerifyX509MLDSA65Signature(cert:X509Certificate, issuerKey:MLDSA65PublicKey) bool
 VerifyX509MLDSA65Signature verifies an ML-DSA-65-signed certificate.
 ### fn VerifyX509MLDSA44Signature(cert:X509Certificate, issuerKey:MLDSA44PublicKey) bool
-VerifyX509MLDSA44Signature provides a standard-library operation.
+VerifyX509MLDSA44Signature verifies cert's ML-DSA-44 signature against issuerKey.
 ### fn VerifyX509MLDSA87Signature(cert:X509Certificate, issuerKey:MLDSA87PublicKey) bool
-VerifyX509MLDSA87Signature provides a standard-library operation.
+VerifyX509MLDSA87Signature verifies cert's ML-DSA-87 signature against issuerKey.
 ### fn VerifyX509ChainForPurpose(leaf:X509Certificate, intermediates:list:X509Certificate, roots:list:X509Certificate, now:int64, client:bool) bool
 VerifyX509Chain validates a leaf against explicitly supplied intermediates
 and trust anchors. It deliberately does not discover roots or consult a
@@ -302,9 +302,9 @@ trust anchor may omit BasicConstraints because trust is established by the
 anchor list itself, while every traversed intermediate must identify as a
 CA and permit certificate signing.
 ### fn VerifyX509Chain(leaf:X509Certificate, intermediates:list:X509Certificate, roots:list:X509Certificate, now:int64) bool
-VerifyX509Chain provides a standard-library operation.
+VerifyX509Chain validates a server certificate chain against roots at Unix time now.
 ### fn VerifyX509ClientChain(leaf:X509Certificate, intermediates:list:X509Certificate, roots:list:X509Certificate, now:int64) bool
-VerifyX509ClientChain provides a standard-library operation.
+VerifyX509ClientChain validates a client certificate chain against roots at Unix time now.
 ## Methods
 
 ### IsUniversal(DerValue, number:int64) bool
@@ -336,7 +336,7 @@ VerifyClient verifies a certificate chain for TLS client authentication.
 MatchesHostname reports whether the certificate's DNS names or common
 name match host, ignoring trailing dots and case.
 ### DER(X509Certificate) list:byte
-DER provides a standard-library operation.
+DER returns the raw DER-encoded bytes of this X.509 certificate.
 ### ValidAt(X509Certificate, epoch:int64) bool
 ValidAt reports whether the certificate is valid at the given epoch.
 ### AllowsServerAuth(X509Certificate) bool
@@ -351,14 +351,14 @@ client authentication.
 CertificateKeyAlgorithm selects the private-key algorithm used by the
 certificate generator.
 ### const CertificateKeyECDSAP256:int64
-CertificateKeyECDSAP256 identifies a standard-library constant.
+CertificateKeyECDSAP256 selects an ECDSA P-256 key for certificate generation.
 ### const CertificateKeyRSA2048:int64
-CertificateKeyRSA2048 identifies a standard-library constant.
+CertificateKeyRSA2048 selects an RSA-2048 key for certificate generation.
 ### const CertificateSelfSigned:int64
 CertificateKind selects whether the returned certificate is self-signed or
 accompanied by a local CA and leaf certificate.
 ### const CertificateLocalCA:int64
-CertificateLocalCA identifies a standard-library constant.
+CertificateLocalCA selects a CA-capable certificate profile.
 ## Types
 
 ### AESKey
@@ -374,45 +374,45 @@ ECDSAPoint is a P-256 point used for X.509 and TLS 1.3 public-key
 verification. The implementation uses the shared variable-time BigInt
 backend, so it must not be used for private-key operations.
 ### ECDSAPublicKey
-ECDSAPublicKey describes a standard-library data type.
+ECDSAPublicKey holds an uncompressed P-256 ECDSA public key.
 ### ECDSAPrivateKey
-ECDSAPrivateKey describes a standard-library data type.
+ECDSAPrivateKey holds a P-256 ECDSA private scalar and its public key.
 ### ECDSAField
-ECDSAField describes a standard-library data type.
+ECDSAField represents a P-256 prime-field element.
 ### Ed25519Point
 Ed25519Point is a public verification point using fixed-limb field
 arithmetic. BigInt coordinates are retained for public-key compatibility.
 ### Ed25519PublicKey
-Ed25519PublicKey describes a standard-library data type.
+Ed25519PublicKey holds a 32-byte RFC 8032 Ed25519 public key.
 ### Ed25519PrivateKey
-Ed25519PrivateKey describes a standard-library data type.
+Ed25519PrivateKey holds a 32-byte Ed25519 seed and derived public key.
 ### Ed25519Field
-Ed25519Field describes a standard-library data type.
+Ed25519Field represents an element of GF(2^255 - 19).
 ### Ed25519FixedPoint
-Ed25519FixedPoint describes a standard-library data type.
+Ed25519FixedPoint stores precomputed base-point multiples for Ed25519 signing.
 ### Ed25519PrivatePoint
 Complete extended Edwards addition, RFC 8032 section 5.1.4. Private
 multiplication always executes 256 double/add/selected rounds.
 ### Field25519Element
-Field25519Element describes a standard-library data type.
+Field25519Element represents an element of GF(2^255 - 19) in 5-limb form.
 ### MLDSA65PublicKey
-MLDSA65PublicKey describes a standard-library data type.
+MLDSA65PublicKey holds an encoded FIPS 204 ML-DSA-65 public key.
 ### MLDSA65PrivateKey
-MLDSA65PrivateKey describes a standard-library data type.
+MLDSA65PrivateKey holds an encoded FIPS 204 ML-DSA-65 private key.
 ### MLDSA65KeyPair
-MLDSA65KeyPair describes a standard-library data type.
+MLDSA65KeyPair pairs an ML-DSA-65 public and private key.
 ### MLDSA44PublicKey
-MLDSA44PublicKey describes a standard-library data type.
+MLDSA44PublicKey holds an encoded FIPS 204 ML-DSA-44 public key.
 ### MLDSA44PrivateKey
-MLDSA44PrivateKey describes a standard-library data type.
+MLDSA44PrivateKey holds an encoded FIPS 204 ML-DSA-44 private key.
 ### MLDSA44KeyPair
-MLDSA44KeyPair describes a standard-library data type.
+MLDSA44KeyPair pairs an ML-DSA-44 public and private key.
 ### MLDSA87PublicKey
-MLDSA87PublicKey describes a standard-library data type.
+MLDSA87PublicKey holds an encoded FIPS 204 ML-DSA-87 public key.
 ### MLDSA87PrivateKey
-MLDSA87PrivateKey describes a standard-library data type.
+MLDSA87PrivateKey holds an encoded FIPS 204 ML-DSA-87 private key.
 ### MLDSA87KeyPair
-MLDSA87KeyPair describes a standard-library data type.
+MLDSA87KeyPair pairs an ML-DSA-87 public and private key.
 ### MLKEM1024PublicKey
 MLKEM1024PublicKey is an encoded ML-KEM-1024 encapsulation key.
 ### MLKEM1024PrivateKey

@@ -28,13 +28,13 @@ GetStream sends a GET request and returns its streaming response body.
 GetStreamWithStore sends a GET request with an explicit HTTPS trust store.
 ### fn CheckRedirectScheme(originScheme:string, targetURL:string) error
 ### fn HTTP2ReadFrame(conn:Connection) Http2Frame, error
-HTTP2ReadFrame provides a standard-library operation.
+HTTP2ReadFrame reads and decodes the next HTTP/2 frame from conn.
 ### fn HTTP2WriteFrame(conn:Connection, frame:Http2Frame) error
-HTTP2WriteFrame provides a standard-library operation.
+HTTP2WriteFrame serialises and writes frame to conn.
 ### fn HTTP2DoRequest(conn:Connection, req:Request, host:string, path:string, secure:bool) Response, error
-HTTP2DoRequest provides a standard-library operation.
+HTTP2DoRequest executes a single HTTP/2 client request over conn.
 ### fn HTTP2ServeConnection(conn:Connection, handler:fn:ResponseWriter;Request>error)
-HTTP2ServeConnection provides a standard-library operation.
+HTTP2ServeConnection handles incoming HTTP/2 streams on conn via handler.
 ### fn HTTP2EncodeHeaders(headers:list:HttpHeader) list:byte, error
 HTTP2EncodeHeaders encodes validated fields or returns an error.
 ### fn HTTP2DecodeHeaders(data:list:byte) list:HttpHeader, error
@@ -43,7 +43,7 @@ Dynamic references remain unsupported; the advertised table capacity is zero.
 ### fn New() Mux
 New returns a new Mux instance.
 ### fn NewReverseProxyHandler(upstream:string) ReverseProxyHandler
-NewReverseProxyHandler provides a standard-library operation.
+NewReverseProxyHandler constructs a ReverseProxyHandler targeting upstream.
 ### fn MatchURL(pattern:string, target:string) RouteMatch, error
 MatchURL applies an exact-segment or trailing catch-all ({name...}) pattern.
 A target may be a full HTTP URL or an origin-form path; query values are not
@@ -84,13 +84,13 @@ WriteString writes a response string.
 ### SetHeader(Request, name:string, value:string)
 SetHeader replaces a request header, preserving its wire-order position.
 ### Header(Http2ResponseWriter, name:string, value:string)
-Header provides a standard-library operation.
+Header sets response header name to value before headers are sent.
 ### WriteHeader(Http2ResponseWriter, status:int64) error
-WriteHeader provides a standard-library operation.
+WriteHeader records status and commits the response header block.
 ### Write(Http2ResponseWriter, buf:list:byte) int64, error
-Write provides a standard-library operation.
+Write appends body bytes to the HTTP/2 response stream.
 ### WriteString(Http2ResponseWriter, value:string) int64, error
-WriteString provides a standard-library operation.
+WriteString appends a UTF-8 string to the HTTP/2 response stream.
 ### Use(Group, mw:fn:fn:http.ResponseWriter;http.Request>error>fn:http.ResponseWriter;http.Request>error)
 Use attaches middleware applied only to routes registered on this group.
 ### Group(Group, prefix:string) Group
@@ -128,7 +128,7 @@ Match resolves the best route for method and target without invoking a handler.
 ### ServeHTTP(Mux, writer:http.ResponseWriter, request:http.Request) error
 ServeHTTP dispatches request to the best matching route, or writes 405/404.
 ### ServeHTTP(ReverseProxyHandler, writer:ResponseWriter, incoming:Request) error
-ServeHTTP provides a standard-library operation.
+ServeHTTP forwards incoming to the configured upstream and streams the response.
 ### Get(RouteMatch, name:string) string
 Get returns a named capture, or an empty string.
 ### Has(RouteMatch, name:string) bool
@@ -162,23 +162,16 @@ Encode serialises all pairs into an application/x-www-form-urlencoded query stri
 ## Constants
 
 ### const HTTP2FrameData:int64
-HTTP2FrameData identifies a standard-library constant.
+HTTP/2 frame type codes (RFC 9113 §6).
 ### const HTTP2FrameHeaders:int64
-HTTP2FrameHeaders identifies a standard-library constant.
 ### const HTTP2FrameSettings:int64
-HTTP2FrameSettings identifies a standard-library constant.
 ### const HTTP2FrameContinuation:int64
-HTTP2FrameContinuation identifies a standard-library constant.
 ### const HTTP2FlagEndStream:int64
-HTTP2FlagEndStream identifies a standard-library constant.
+HTTP/2 frame flags and default size limits (RFC 9113).
 ### const HTTP2FlagEndHeaders:int64
-HTTP2FlagEndHeaders identifies a standard-library constant.
 ### const HTTP2FlagAck:int64
-HTTP2FlagAck identifies a standard-library constant.
 ### const HTTP2MaxFrameSize:int64
-HTTP2MaxFrameSize identifies a standard-library constant.
 ### const HTTP2MaxHeaderBlock:int64
-HTTP2MaxHeaderBlock identifies a standard-library constant.
 ## Types
 
 ### Connection
@@ -197,9 +190,9 @@ Response is the parsed result of a request.
 ### Request
 Request describes an HTTP request.
 ### Http2Frame
-Http2Frame describes a standard-library data type.
+Http2Frame holds one decoded HTTP/2 frame header and payload.
 ### Http2ResponseWriter
-Http2ResponseWriter describes a standard-library data type.
+Http2ResponseWriter buffers headers and body bytes for an HTTP/2 stream response.
 ### Http2SendWindow
 The synchronous client and server each process one stream at a time.
 Connection credit persists across streams. A new stream inherits the
@@ -215,7 +208,7 @@ Group registers routes under a shared path prefix and optional middleware.
 Mux dispatches HTTP requests by method, exact/parameterised/catch-all path
 patterns, middleware chains, and custom 404/405 handlers.
 ### HttpReader
-HttpReader describes a standard-library data type.
+HttpReader wraps an io.Reader for incremental HTTP message parsing.
 ### HttpBody
 HttpBody turns the response framing into a file-like reader. It owns the
 connection and closes it on close or deinitialization.
@@ -227,7 +220,7 @@ NewReverseProxyHandler returns an HTTP handler that forwards requests to a
 configured HTTP upstream. Hop-by-hop headers are not copied across the
 boundary. Upstream failures are reported as 502 responses.
 ### RouteParam
-RouteParam describes a standard-library data type.
+RouteParam stores a single named parameter captured from a matched URL path.
 ### RouteMatch
 RouteMatch is the result of matching a path pattern against a URL or
 origin-form request target.
@@ -241,7 +234,7 @@ ServerWriter implements ResponseWriter over one HTTP connection.
 HttpProxy is the resolved HTTP proxy for one request. It is intentionally
 private: proxy selection comes from the conventional environment variables.
 ### URL
-URL describes a standard-library data type.
+URL holds a parsed URL split into scheme, host, port, path, and query.
 ### QueryPair
 QueryPair is one decoded query key and value.
 ### QueryValues

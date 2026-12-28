@@ -40,9 +40,9 @@ StdoutFd returns the standard output descriptor (1).
 ### fn StderrFd() int64
 StderrFd returns the standard error descriptor (2).
 ### fn Home() string, error
-Home provides a standard-library operation.
+Home returns the current user's home directory.
 ### fn Tempdir() string
-Tempdir provides a standard-library operation.
+Tempdir returns the platform's default temporary directory path.
 ### fn Getenv(key:string) string, bool
 Environment calls remain ordinary Meh wrappers. Runtime owns the initial
 envp snapshot and applies mutations through its managed overlay.
@@ -114,23 +114,23 @@ Lstat reports metadata for path itself without following a symbolic link.
 SameFile reports whether pathA and pathB identify the same host filesystem
 object. Symbolic links are followed. A missing pathB is not an error.
 ### fn Hostname() string, error
-Hostname provides a standard-library operation.
+Hostname returns the host name reported by the operating system.
 ### fn Uname() list:string, error
-Uname provides a standard-library operation.
+Uname returns the host's [sysname, nodename, release, version, machine] fields.
 ### fn Strerror(err:int64) string
-Strerror provides a standard-library operation.
+Strerror returns a human-readable message for operating-system error code err.
 ### fn PathJoin(a:string, b:string) string
 PathJoin concatenates two path components, inserting a separator unless
 either side is empty or the left already ends in one. It preserves leading
 separators on the right and performs no lexical cleaning.
 ### fn Base(path:string) string
-base returns the final path component: base("/a/b") is "b", base("/") is
+Base returns the final path component: Base("/a/b") is "b", Base("/") is
 "/", and trailing slashes are ignored.
 ### fn Dir(path:string) string
-dir returns the directory part of path: dir("/a/b") is "/a", dir("/foo") is
-"/", dir("foo") is ".", and trailing slashes are ignored.
+Dir returns the directory part of path: Dir("/a/b") is "/a", Dir("/foo") is
+"/", Dir("foo") is ".", and trailing slashes are ignored.
 ### fn Ext(path:string) string
-ext returns the extension of the final path component: ext("a/b.txt") is
+Ext returns the extension of the final path component: Ext("a/b.txt") is
 ".txt", while dots in directory components and dotfiles yield "".
 ### fn Clean(path:string) string
 clean returns the shortest equivalent of path by purely lexical processing:
@@ -168,7 +168,7 @@ Mkdirall creates path and any missing parent directories.
 ### fn Link(source:string, target:string) error
 Link creates a hard link to source. An existing target is preserved.
 ### fn Cwd() string, error
-Cwd provides a standard-library operation.
+Cwd returns the current working directory.
 ### fn Remove(path:string) error
 Remove deletes the file at path.
 ### fn RemoveDir(path:string) error
@@ -190,11 +190,15 @@ Readdir lists the directory entries under path.
 ### fn Kill(pid:int64) error
 Kill sends a signal to the process with the given pid.
 ### fn Signal(pid:int64, sig:int64) error
+Signal sends signal sig to process pid.
 ### fn SignalGroup(pgid:int64, sig:int64) error
 SignalGroup sends sig to every process in process group pgid.
 ### fn ProcessGroup(pid:int64) int64, error
+ProcessGroup returns the process group ID of pid.
 ### fn SetProcessGroup(pid:int64, group:int64) error
+SetProcessGroup moves pid into process group group.
 ### fn Session(pid:int64) int64, error
+Session returns the session ID of pid.
 ### fn Spawn(args:list:string) int64, error
 Spawn starts a process using the platform raw process syscalls.
 ### fn SpawnConfigured(args:list:string, environment:list:string, cwd:string, stdin:int64, stdout:int64, stderr:int64) int64, error
@@ -288,11 +292,17 @@ Terminal controls use the platform syscall layer.
 ### fn TerminalSize(fd:int64) int64, int64, error
 TerminalSize returns terminal columns and rows for fd.
 ### fn TerminalState(fd:int64) list:byte, error
+TerminalState captures the opaque platform terminal attributes for fd.
 ### fn SetTerminalState(fd:int64, value:list:byte) error
+SetTerminalState restores a previously captured terminal state onto fd.
 ### fn RawTerminalState(value:list:byte) list:byte, error
+RawTerminalState returns a copy of value configured for raw terminal I/O.
 ### fn TerminalMode(value:list:byte, canonical:bool, echo:bool, signals:bool, input:bool, output:bool) list:byte, error
+TerminalMode returns a copy of value with the requested mode flags applied.
 ### fn TerminalControl(value:list:byte, name:string) int64, error
+TerminalControl returns the control character byte named by name in value.
 ### fn SetTerminalControl(value:list:byte, name:string, character:int64) list:byte, error
+SetTerminalControl returns a copy of value with control character name set.
 ### fn Getchar() int64, error
 Getchar reads a single byte from standard input.
 ### fn Readline() string, bool, error
@@ -300,7 +310,9 @@ Readline reads one line without its newline. eof is true when input ends
 before a newline, including an empty read, and partial input accompanies a
 read error.
 ### fn ForegroundGroup(fd:int64) int64, error
+ForegroundGroup returns the foreground process group ID of terminal fd.
 ### fn SetForegroundGroup(fd:int64, group:int64) error
+SetForegroundGroup sets the foreground process group ID of terminal fd.
 ### fn Input(prompt:string) string, error
 Input prints prompt and reads one line from standard input.
 ## Methods

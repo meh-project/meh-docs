@@ -179,9 +179,9 @@ non-nil) and bounds decompressed output.
 ## Methods
 
 ### Bits(BitReader, n:int64) int64
-Bits provides a standard-library operation.
+Bits reads and returns the next n bits from the deflate bitstream.
 ### Error(BitReader) error
-Error provides a standard-library operation.
+Error returns the first bitstream read error encountered, if any.
 ### InflateInto(Inflater, data:list:byte, dst:list:byte) list:byte, error
 ### InflateLimitInto(Inflater, data:list:byte, dst:list:byte, limit:int64) list:byte, error
 ### InflateWindowLimitInto(Inflater, data:list:byte, dst:list:byte, limit:int64, window:int64) list:byte, error

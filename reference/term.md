@@ -47,7 +47,9 @@ IsTerminal reports whether fd is attached to a terminal.
 ### fn Size(fd:int64) int64, int64, error
 Size returns the terminal dimensions in columns and rows.
 ### fn Get(fd:int64) State, error
+Get captures the current terminal State for file descriptor fd.
 ### fn Set(fd:int64, state:State) error
+Set applies terminal state to file descriptor fd.
 ### fn Raw(state:State) State, error
 Raw returns an independent state with canonical input, echo, translations
 and terminal-generated signals disabled.
