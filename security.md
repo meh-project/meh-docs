@@ -36,9 +36,8 @@ release dependency on `https://grimdork.net/`: bundled roots only, ALPN `h2`,
 one direct `GET /`, no redirects and a bounded 2xx response. Its host cannot
 be overridden; diagnostic overrides do not satisfy the gate.
 
-Follow the [Linux evidence runbook](sec3-qemu-runbook.md) for image creation,
-QEMU and native Linux preflights. It defines the Ubuntu image, QEMU/HVF
-requirements, operator-controlled images and SSH material, and report contract.
+For QEMU and native Linux preflights, use the guest scripts in `meh-tests` and
+keep operator-controlled images and SSH material outside the repository.
 Retain revision, profiles, platform and toolchain metadata and artefact hashes,
 including QEMU backing-image hashes before and after the run. Keep failure
 logs; do not copy private keys, images or credentials into release artefacts.

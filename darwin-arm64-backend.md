@@ -1,13 +1,12 @@
 # Darwin/arm64 direct backend
 
-Darwin/arm64 targets use direct native object generation by default, including
-explicit cross-build targets. Structured instructions, data, labels and
-references feed the Mach-O writer without an LLVM MC or assembly-text
-intermediate. macOS AMD64, Linux and FreeBSD ARM64 and AMD64, and Ennui ARM64
-also default to native code generation. Set `MEH_BACKEND=llvm` to select LLVM
-explicitly. An empty or unset value selects the target default. Unknown
-selectors, including the obsolete `darwin-arm64` value, are errors. Missing
-required tools fail the build without an automatic fallback.
+Darwin/arm64 targets use direct native object generation, including explicit
+cross-build targets. Structured instructions, data, labels and references feed
+the Mach-O writer directly with no external assembler or LLVM dependency.
+macOS AMD64, Linux and FreeBSD ARM64 and AMD64, Windows AMD64, WebAssembly/WASI
+and Ennui ARM64 all use Meh's built-in native code generators. Missing required
+external tools (for foreign C/C++ sources) fail the build without an automatic
+fallback.
 
 Supported pure native builds link Mach-O images in process by default.
 The exact bare `--linker=mld` selects the in-process linker explicitly.
@@ -19,39 +18,31 @@ rpaths, install names and forwarded `LinkFlags` when selecting tools.
 Object-only output skips downstream linking and finalisation.
 
 `--emit-asm` retains `<resolved-output>.s` for Darwin/ARM64 executables and
-libraries, including explicit LLVM builds. Ordinary builds retain no assembly
-sidecar. Cache hits restore the requested assembly together with the binary.
-LLVM sidecars describe the complete optimised module before shard splitting.
+libraries. Ordinary builds retain no assembly sidecar. Cache hits restore the
+requested assembly together with the binary.
 
 `--cpu=generic|cortex-a76` selects CPU policy independently of the operating
 system and output format. Generic remains the default. Cortex-A76 is accepted
-only for ARM64 targets and is passed to LLVM optimisation/code generation and
-the direct assembler, including LLVM-built runtime dependencies. The direct
+only for ARM64 targets and is passed to the direct assembler. The direct
 emitter currently shares its generic instruction selection between CPUs;
 this flag does not yet establish a Cortex-A76 scheduling or performance gain.
 CPU selection and the separately versioned platform ABI policy participate
 in artefact and dependency cache identities. External prebuilt libraries
 retain the CPU policy with which they were built.
 
-Linked executables follow the same symbol-stripping policy as the LLVM path.
 The default `--strip=auto` strips ordinary builds at the default `balanced`
 optimisation level and the other optimisation levels. Debug-info, profiling-symbol
 and sanitizer builds retain symbols automatically. Use `--strip=never` to keep
 symbols or `--strip=always` to strip them explicitly. Debug bundles are generated
 before stripping.
 
-Runtime and standard-library dependency images retain the selected backend.
-Explicit LLVM builds continue to use LLVM for their dependencies. Stage 2
-interprets declarative `mehkfile` definitions independently of the selected
-program backend. Direct and LLVM program artefacts have distinct cache identities.
 Hosted support for other operating systems remains in [TODO.md](../meh/TODO.md).
 
 ## Design
 
-
-
 The front end is shared: parsing, type analysis, module resolution, reachability
-and most ownership analysis feed both backends. The direct emitter generates structured ARM64 code for reachable functions, methods, globals and adapters.
+and ownership analysis feed the native backends. The direct emitter generates
+structured ARM64 code for reachable functions, methods, globals and adapters.
 Unsupported reachable shapes should report source-labelled errors; unused
 unsupported code should not block a build.
 
@@ -88,8 +79,7 @@ retain the existing emitter. For internal comparison only,
 `MEH_ARM64_PIPELINE=legacy` bypasses these passes; `stack` enables them under
 eligible policies. The normal default also enables the allocation and NEON
 categories below. The pipeline revision and selector are
-part of direct artefact cache identities. Backend selection and LLVM tool
-dependencies are unchanged. The broader virtual-register allocator, ARC,
+part of direct artefact cache identities. The broader virtual-register allocator, ARC,
 loop/vectorisation and tail-call work remains separate from these initial
 passes; this decoder is not a general assembly optimiser.
 
@@ -186,8 +176,8 @@ ABI does not expose this internal representation.
 
 Runtime and standard-library linking use the normal build pipeline. Static
 builds can embed both Meh libraries; shared builds use the normal runtime
-libraries. Ordinary direct builds do not invoke LLVM generation tools. `MEH_BACKEND_OBJECT_ONLY=1` emits an object;
-`MEH_CACHE_DIR` selects a cache.
+libraries. `MEH_BACKEND_OBJECT_ONLY=1` emits an object; `MEH_CACHE_DIR` selects
+a cache.
 
 ## Build and test
 
@@ -208,8 +198,7 @@ workloads off the machine.
 ## Inlining and inspection
 
 Small scalar helpers may be expanded automatically. Inlining is an optimisation,
-not a language guarantee; there is no `@inline` directive. LLVM makes its own
-inlining decisions. Exact eligibility and budgets live beside the implementation
+not a language guarantee; there is no `@inline` directive. Exact eligibility and budgets live beside the implementation
 in [arm64_scalar_inline.meh](../meh/mehc/arm64/lowering/expressions/arm64_scalar_inline.meh) and
 [arm64_scalar_calls.meh](../meh/mehc/arm64/abi/arm64_scalar_calls.meh).
 
@@ -242,14 +231,4 @@ and [self-build measurement protocol](../meh-bench/selfhost/README.md). Revalida
 ownership, ABI, debug/unwind, sanitiser and installed consumers after relevant
 changes. Measure compiler, runtime-library and standard-library costs separately;
 cache hits are not full rebuild timings. Cortex-A76 performance requires physical
-hardware. WASM remains deferred.
-
-## LLVM code-generation workers
-
-On the LLVM path, after whole-program optimisation, executable modules with at least 1,000,000
-bytes of IR are split across parallel LLVM code-generation workers. The worker
-count follows the host CPU count, capped at ten; `MEHPROCS` overrides it. Set
-`MEH_LLVM_SHARDS` from 1 to 16 for a build-specific override; `1` keeps the
-serial bitcode pipeline. Small executables stay serial unless an explicit value
-greater than one requests sharding. Libraries and ThreadSanitizer builds remain
-serial to preserve their ABI and Clang runtime path.
+hardware.

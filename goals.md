@@ -72,5 +72,4 @@ navigation and completion are goals, not an assertion of implemented features.
 The stack ownership proposal remains research under
 its stated isolation and semantic constraints.
 
-Implementation work stays in the [compiler TODO](../meh/TODO.md); wider prose,
-tutorial and reference improvements stay in the [documentation TODO](TODO.md).
+Implementation work stays in the [compiler TODO](../meh/TODO.md).

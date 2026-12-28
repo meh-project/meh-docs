@@ -41,17 +41,16 @@ Use the paired commands in the [distribution and signing guide](runbooks/distrib
   for self-hosted network fixtures. SEC-3 requires both compiler stages and all
   five profiles on native macOS Intel/ARM64, native Linux x86_64 and Apple Silicon
   Ubuntu ARM64 QEMU/HVF. Its public HTTP/2 probe is mandatory; optional HTTP smoke
-  tests do not replace it. Follow the [security contract](security.md)
-  and [Linux evidence runbook](sec3-qemu-runbook.md); passing tests or inventories
-  alone do not constitute generated-code review or certification.
+  tests do not replace it. Follow the [security contract](security.md); passing
+  tests or inventories alone do not constitute generated-code review or
+  certification.
 - **FreeBSD:** use a cross-built compiler on ARM64 and AMD64. On FreeBSD
   AMD64, run `tests/toolchain/stage2_runtime_matrix_test.sh`
   with the bootstrap compiler, then `tests/toolchain/syscall_metadata_test.sh`,
   `tests/concurrency/coro_arena_stress_test.sh` and `tests/memory/run.sh` with the
-  cross-built compiler. For ARM64 follow the
-  [preflight](qemu-bsd-arm64-preflight.md)
-  and [guest evidence contract](freebsd-arm64-qemu.md): the light gate and report/image
-  hashes are mandatory; heavy memory/coroutine suites remain opt-in.
+  cross-built compiler. For ARM64 run the FreeBSD light gate in `meh-tests` and
+  retain report and backing-image hashes; heavy memory/coroutine suites remain
+  opt-in.
 
 See [test selection and evidence retention](test-inventory.md) for detailed
 procedures. Keep failures, revision/toolchain/platform metadata, artefact hashes
