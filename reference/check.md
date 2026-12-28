@@ -287,6 +287,9 @@ Type returns an independent type value, or nil for an unrecorded node.
 ### CaptureScalarExpressionTypes(Analyzer) ScalarExpressionTypes
 CaptureScalarExpressionTypes enables capture before run(). Other analysis
 clients retain no additional expression table unless they request it.
+### ReleaseParseArenas(SourceInputs)
+ReleaseParseArenas destroys per-worker arenas allocated during ParseBatch
+once the caller has finished using the parsed ASTs.
 ### ParseBatch(SourceInputs, paths:list:string, contents:list:string) list:ParsedSourceBatchItem
 ParseBatch parses a batch of source snapshots in deterministic order,
 parallelising syntax lex/parse across worker coroutines for cache misses
