@@ -1,6 +1,6 @@
 # Compiler findings and current limits
 
-These are verified compiler findings as of `ee374ea5` (post-**v0.93.0**). The compiler's
+These are verified compiler findings as of `156fce3a` (post-**v0.96.1**). The compiler's
 [TODO.md](../meh/TODO.md) remains the authority for unfinished implementation
 work.
 
@@ -35,23 +35,23 @@ ARM native/LLVM lowering preserves those intermediates too: for example,
 zero on ARM. This intentional correction leaves canonical checksum vectors
 unchanged. Stores, explicit uint32 conversions and uint32 returns still narrow.
 
-WASI analysis, bridge assembly and executable zero-frame/coroutine identity
-contracts pass. Native frame depth is unchanged; native WebAssembly codegen and
-full WASI programme acceptance remain open.
+Native WebAssembly/WASI code generation (`-T wasi/wasm32`) is implemented in
+`mehc` with no LLVM dependency. Full hosted WASI programme acceptance remains
+an incremental goal.
 
-## Native ARM64 and AMD64 backends
+## Native ARM64, AMD64 and WebAssembly backends
 
-macOS, Linux and FreeBSD on ARM64 and AMD64, plus Windows on AMD64, use the
-native code generators by default for hosted builds. `mehc emit-ir` remains
-available for LLVM IR output and WASI targets.
+macOS, Linux and FreeBSD on ARM64 and AMD64, Windows on AMD64, and WASI on
+WebAssembly (`wasi/wasm32`) all use Meh's built-in native code generators. The
+former LLVM backend and `mehc emit-ir` have been removed.
 
 | Area | Available | Remaining |
 | --- | --- | --- |
 | CPU lowering | Scalar arithmetic, raw/checked integer lanes, bulk raw memory intrinsics (`rawRealloc`, `rawMemset`, `rawMemcpy`, `rawMemcmp`, `rawCopyToBytes`, `rawCopyFromBytes`), leaf scalar/raw inlining, counted-loop bounds-check elimination (ARM64 and AMD64), expression-form `match`, and nested plain records. | Remaining instruction families and general value layouts on AMD64. |
-| Ownership and memory | Automatic ARC lifetimes for classes, records, collections, globals, closures, weak class fields, and `@manual` ownership. `borrow(self)` getters (including derived locals and map lookups) with read-only sibling method inference and last-use borrow scoping, non-escaping `strView` views, ARM64 read-only `for x = list` loop ARC elision, inline single-threaded/quiescent-atomic ARC fast paths, `--memory=arena` bump allocation with a persistent allocator tier (`mem.Permanent`, `mem.EnterPersistent`, `mem.ExitPersistent`, plus automatic isolation of lazy runtime/stdlib globals), and scoped `stdlib/mem` arena checkpoints. | None blocking current hosted targets. |
+| Ownership and memory | Automatic ARC lifetimes for classes, records, collections, globals, closures, weak class fields, and `@manual` ownership. `borrow(self)` getters (including derived locals and map lookups) with read-only sibling method inference and last-use borrow scoping, non-escaping `strView` views, ARM64 read-only `for x = list` loop ARC elision, inline single-threaded/quiescent-atomic ARC fast paths, `--memory=arena` bump allocation with a persistent allocator tier (`mem.Permanent`, `mem.EnterPersistent`, `mem.ExitPersistent`, plus automatic isolation of lazy runtime/stdlib globals), and independent slab-owning `stdlib/mem` arenas (`NewArena`, `SwitchArena`, `Mark`/`Rewind`, `Reset`, `Destroy`). | None blocking current hosted targets. |
 | Calls | Supported SysV (ARM64/AMD64) and Win64 (Windows AMD64) scalar, record (including `error`, `list`, `map` and `set`), and handle boundaries, including borrowed and owned managed callbacks. Hosted macOS and Linux builds accept declared C and C++ sources; macOS also accepts Objective-C and Objective-C++. | Remaining general aggregate and callable ABI combinations on AMD64. |
 | Hosted runtime | Embedded (`--static-runtime --static-stdlib`) and shared (`--shared-runtime external`) runtime and standard-library providers across macOS, Linux, FreeBSD (ARM64/AMD64), and Windows (AMD64), with coroutine, channel, and optional provider (`libmeh_check`, `libmeh_script`, `libmeh_net`, `libmeh_toolchain`, `libmeh_compress`, `libmeh_image`) support. | Windows Unix-domain sockets, native Windows thread CPU sampling counters, and broader Linux scheduler coverage. |
-| Targets | macOS, Linux and FreeBSD hosted executables (including sysroot-free dynamic ELF cross-linking for pure-Meh targets via synthetic CRT and shared-library stubs), Windows AMD64 PE executables and DLLs (with `.cmd` alias shims supporting forwarded `Symlink` arguments), Linux minimal executables, freestanding emission, and scalar NetBSD/OpenBSD objects. | Cortex-A53 (Pi Zero 2 W) profile and native WASI backend. |
+| Targets | macOS, Linux and FreeBSD hosted executables (including sysroot-free dynamic ELF cross-linking for pure-Meh targets via synthetic CRT and shared-library stubs), Windows AMD64 PE executables and DLLs (with `.cmd` alias shims supporting forwarded `Symlink` arguments), native WebAssembly/WASI (`wasi/wasm32`) modules, Linux minimal executables, freestanding emission, and scalar NetBSD/OpenBSD objects. | Cortex-A53 (Pi Zero 2 W) profile and expanded WASI programme acceptance. |
 | Build tools | Native assembly sidecars (`--emit-asm`), DWARF debug info (`--debug-info`), unwind tables, `-D`/`--define` assembly preprocessor macros, and macOS dSYM bundles. Hosted sanitisers (`--sanitize=undefined`, `--sanitize=address`, `--sanitize=thread`), pre-analysis build replay, target/ABI/toolchain cache isolation, `--cache-compiler-epoch`, parallel front-end/lowering/assembly/link phases, and declarative `mehkfile` target profiles (`Optimisation`, `Memory`, `StaticRuntime`, `StaticStdlib`, `Symlink`, `Data`). | Further sanitiser coverage and adopting `v0.93.0` language/stdlib primitives inside `mehc/` itself. |
 
 Use `--static-runtime --static-stdlib` to embed both providers in a hosted build.
@@ -90,7 +90,7 @@ Remaining open gates:
 - Windows AMD64 native execution acceptance for Unix-domain sockets and thread
   CPU sampling counters.
 - Cortex-A53 (Raspberry Pi Zero 2 W) profile and hardware execution acceptance.
-- Native WebAssembly/WASI backend and full WASI programme acceptance.
+- Expanded WASI standard-library and programme acceptance.
 - Constrained 2 GB host cold self-hosted build and broader Linux scheduler /
   isolated-install coverage.
 

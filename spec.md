@@ -720,7 +720,11 @@ A consuming parameter is `take T` (consuming the argument at the call). `shared 
 
 Ownership and transfers follow the parameter, result and storage contracts above.
 
-`@manual` requires accounting for every owned value and coroutine handle (string and function-value local storage remains compiler-managed since they have no `free`). `@auto` overrides manual mode for a function. A lexical `pool { ... }` block defines a lifetime boundary with optional named allocators (`name.new T`) and `heap.new T` for explicit heap allocation. Pooled values cannot escape via returns, fields, closures, channels or detached coroutines. (The function-level `@pool` directive has been removed; use a `pool { ... }` block.) Builds compiled with `--memory=arena` use a bump-pointer arena allocator and may reclaim phase allocations in O(1) via `stdlib/mem` (`mem.NewArena()` / `Reset()` or `mem.Mark()` / `mem.Rewind()`), with `mem.Permanent` / `mem.EnterPersistent` / `mem.ExitPersistent` routing long-lived allocations to a persistent arena unaffected by rewinds.
+`@manual` requires accounting for every owned value and coroutine handle (string and function-value local storage remains compiler-managed since they have no `free`). `@auto` overrides manual mode for a function. A lexical `pool { ... }` block defines a lifetime boundary with optional named allocators (`name.new T`) and `heap.new T` for explicit heap allocation. Pooled values cannot escape via returns, fields, closures, channels or detached coroutines. (The function-level `@pool` directive has been removed; use a `pool { ... }` block.) Builds compiled with `--memory=arena` use a bump-pointer arena allocator and may reclaim phase allocations in O(1) via `stdlib/mem` (`mem.Mark()` / `mem.Rewind()` on the active arena, or independent slab-owning arenas via `mem.NewArena()`, `mem.SwitchArena()`, `a.Mark()` / `a.Rewind()`, `a.Reset()`, and `a.Destroy()`), with `mem.Permanent` / `mem.EnterPersistent` / `mem.ExitPersistent` routing long-lived allocations to a persistent tier unaffected by rewinds or destroys:
+
+- **Lifetime contract (`Rewind` vs. `Reset` vs. `Destroy`):** `Rewind(mark)` resets the arena's bump cursor and moves newer chunks to its warm freelist without `munmap` (keeping inner loops zero-syscall); `Reset()` rewinds the arena to empty while keeping at most one 4 MiB chunk warm and unmapping extra chunks and large direct blocks; `Destroy()` unmaps all chunks and direct blocks back to the OS immediately (and automatically reverts the active arena to the global arena if `Destroy()` is called on the currently active arena).
+- **Coroutine affinity:** Active arena selection is stored per coroutine (with a process-global fallback outside coroutines), so `mem.SwitchArena(a)` stays local to the current coroutine and follows it across worker threads without affecting sibling tasks.
+- **Escape hazard:** Any allocation made while an arena is active—including growing a slice, map, or set whose header lives outside that arena (such as a module-level or outer-phase container)—places the newly allocated backing buffer inside the currently active arena. Bracket such mutations with `mem.EnterPersistent()` / `mem.ExitPersistent()` (or switch back to the owning arena first) so the backing buffer is not invalidated when the scratch arena is rewound, reset, or destroyed.
 
 See [memory.md](memory.md) for the full model, escape rules and debugging, and [Getting Started](getting-started.md#compiler-options) for nil analysis and diagnostic options.
 
@@ -1027,7 +1031,7 @@ Freestanding mode defaults to `runtime=none`—omitting hosted C `main`, argv/en
 Native Linux/amd64 also supports compiler-generated startup for a parameterless `fn main()` in minimal mode:
 
 ```sh
-MEH_BACKEND=amd64-native mehc build main.meh --target linux/amd64 \
+mehc build main.meh --target linux/amd64 \
   --runtime minimal --linker-script heap.ld -o programme
 ```
 
@@ -1042,3 +1046,11 @@ Unsafe freestanding Arm64 code provides:
 - `none/arm64` function directives: `@naked`, `@section("name")`, `@align(bytes)` (positive power of two), `@noreturn` and `@unchecked` (requires `@unsafe`; removes only integer division-by-zero guards).
 
 The linker must resolve all symbols into an AArch64 ELF with no dynamic loader and no undefined symbols. Further kernel facilities are separate milestones rather than implicit compiler support.
+
+### WebAssembly and WASI builds
+
+Selecting `--target wasi/wasm32` (or `-T wasi/wasm32`) emits a binary `.wasm` module directly through `mehc`'s built-in WebAssembly code generator, with no LLVM dependency or external sysroot required.
+
+- **Execution model:** WASI Preview 1 (`wasi_snapshot_preview1`) imports provide console I/O (`fd_write`, `fd_read`), clocks (`clock_time_get`), process exit (`proc_exit`), arguments (`args_sizes_get`, `args_get`) and environment access (`environ_sizes_get`, `environ_get`).
+- **Linear memory:** Heap allocations use a linear-memory bump-and-freelist allocator backed by `memory.grow`; `stdlib/mem` arena calls compile as safe no-ops on WASI.
+- **Exports:** Top-level public functions can be called from a WASI runtime (such as `wasmtime`) or a browser JavaScript host shim alongside `_start`.

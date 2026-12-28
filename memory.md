@@ -269,7 +269,7 @@ nothing when it is omitted. For scheduler tracing, use the
 
 ## Build-time memory modes (`--memory`)
 
-`mehc build`, `mehc run`, `mehc test` and `mehc emit-ir` accept `--memory`:
+`mehc build`, `mehc run` and `mehc test` accept `--memory`:
 
 - `--memory=arc` (the default): standard deterministic reference counting with
   bounded memory usage. Inline single-threaded ARC fast paths are enabled
@@ -285,13 +285,32 @@ nothing when it is omitted. For scheduler tracing, use the
   invoked because ARC releases are skipped. `--memory=arena` cannot be combined
   with `--leakcheck` or `--runtime=full`.
 
-In `--memory=arena` mode, `stdlib/mem` provides scoped arena checkpoints
-(`mem.NewArena()` with `Reset()`, or `mem.Mark()` and `mem.Rewind(mark)`) so
-long-running loops or multi-pass compilers can reclaim temporary allocations
-between passes without leaking memory across iterations. Lazy runtime and stdlib
-globals (environment caches, register tables, and direct `rawAlloc` storage)
-allocate from a separate persistent bump arena that is never unmapped by
-`Rewind` or `Reset`, and user code can opt allocations into that persistent tier
-with `mem.Permanent(fn () { ... })` or paired `mem.EnterPersistent()` /
-`mem.ExitPersistent()` calls. Under `--memory=arc`, all of those calls are safe
-no-ops.
+In `--memory=arena` mode, `stdlib/mem` provides both checkpoints on the active
+arena (`mem.Mark()` and `mem.Rewind(mark)`) and independent, slab-owning arena
+handles (`mem.NewArena()`, `mem.SwitchArena(a)`, `a.Mark()`, `a.Rewind(m)`,
+`a.Reset()`, `a.Destroy()`, and `a.BytesUsed()`). Each `Arena` owns its own
+chunk chain and warm freelist:
+
+- **Lifetime contract:** `a.Rewind(m)` keeps rewound chunks warm in `a`'s
+  freelist without `munmap` thrashing in hot inner loops; `a.Reset()` trims back
+  to at most one warm 4 MiB chunk and unmaps extra chunks and large direct
+  blocks; `a.Destroy()` immediately unmaps all chunks and large direct blocks
+  owned by `a` back to the OS (and reverts the active arena to the global arena
+  if `a` was active).
+- **Coroutine affinity:** Active arena selection is per coroutine (with a
+  process-global fallback outside coroutines), so `mem.SwitchArena(a)` swaps the
+  current coroutine's active allocator in O(1), returns the previous handle
+  (`nil` for the global arena), and follows that coroutine across workers
+  without bleeding into sibling tasks.
+- **Escape hazard:** Any allocation while a scratch arena is active—including
+  growing a slice, map or set whose header lives in a module global or an
+  outer-phase arena—places the new backing buffer in the active scratch arena.
+  Switch back to the owning arena or bracket the mutation with
+  `mem.EnterPersistent()` / `mem.ExitPersistent()` (or `mem.Permanent(...)`) so
+  it survives `Rewind`, `Reset`, or `Destroy`.
+
+Multi-phase programs can ping-pong allocations between phase arenas and destroy
+finished phases without monotonic memory growth. Lazy runtime and stdlib globals
+(environment caches, register tables, and direct `rawAlloc` storage) allocate
+from the persistent allocator tier automatically. Under `--memory=arc`, all of
+those calls are safe no-ops.
