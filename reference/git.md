@@ -102,6 +102,9 @@ filter, not a path or revision expression. HEAD is resolved separately.
 ### Peel(Repository, id:string) string, string, error
 Peel follows annotated tags to their final object, returning its ID and
 type. Tag headers must agree with the actual target object type.
+### RemoteURL(Repository, name:string) string, error
+RemoteURL returns the configured URL for remote name (e.g. "origin"),
+applying any url.<base>.insteadOf rewrite rules.
 ### Entries(Snapshot) list:TreeEntry, error
 Entries returns fresh recursive, sorted non-directory records.
 ### ReadFile(Snapshot, path:string) list:byte, error
@@ -128,6 +131,8 @@ alternate stores. minimum=0 uses core.abbrev (or Git's automatic default).
 ### ExactDescription(Repository, commitID:string) string, error
 ExactDescription formats an exact tag, including the zero-distance long
 suffix required for aliased annotated tags. It never searches ancestors.
+### Tags(Repository) list:TagEntry, error
+Tags lists all refs/tags/* entries with peeled target IDs and tagger dates.
 ### CommitTree(Repository, id:string) string, error
 CommitTree returns the root tree ID from a commit's first header. The
 referenced tree is checked when ReadTree opens it.
@@ -184,6 +189,8 @@ must be handled separately; RawTrackedDirty does not apply them.
 TagChoice describes the exact tag selected for a commit. Annotated tag
 names come from their object header. A differing ref basename makes Git
 append a long description suffix, even with --exact-match.
+### TagEntry
+TagEntry describes a tag reference and its resolved target commit/object.
 ### TreeEntry
 TreeEntry records a tree path, object ID and canonical Git mode. DecodeTree
 returns immediate children; ReadTree returns full paths of non-directory

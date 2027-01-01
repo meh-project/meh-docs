@@ -2,6 +2,9 @@
 
 ## Functions
 
+### fn ParseAPKIndexVersions(indexText:string) map:string:string
+ParseAPKIndexVersions parses an Alpine APKINDEX file and returns a map of
+package name (P:) to package version (V:).
 ### fn CacheRoot() string
 CacheRoot resolves the shared plugin/sysroot cache directory:
 MEH_PLUGIN_DIR, else MEH_CACHE_DIR/plugins, else XDG_CACHE_HOME/meh/plugins,
